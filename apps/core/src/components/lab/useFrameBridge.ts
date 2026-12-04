@@ -2,9 +2,14 @@
 
 import { postToFrame, readFrameMessage, toOrigin, type FrameSection, type PortfolioFrameId, type ThemeMode } from "@portfolio/contracts";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { FRAME_HANDSHAKE_TIMEOUT_MS } from "@/config/site";
+import { FRAME_HANDSHAKE_TIMEOUT_MS, FRAME_HEARTBEAT_MS } from "@/config/site";
 
-export type FrameStatus = "loading" | "ready" | "error";
+/**
+ * connecting → connected (handshake FRAME_READY válido; nunca por el `load` del iframe)
+ * connected → disconnected (FRAME_DISCONNECT o latido perdido) → connected (nuevo FRAME_READY)
+ * connecting → error (timeout de handshake o FRAME_ERROR fatal) → retry
+ */
+export type FrameStatus = "connecting" | "connected" | "disconnected" | "error";
 export type LogEntry = { id: number; at: string; direction: "in" | "out"; type: string; detail?: string };
 
 const MAX_LOG = 40;
@@ -20,11 +25,11 @@ type Options = {
 
 /**
  * Puente host ↔ frame. Encapsula el ciclo de vida de un microfrontend:
- * loading → ready (handshake) → error (timeout o FRAME_ERROR fatal) → retry.
+ * ver `FrameStatus`. Cada iframe tiene su propio puente: un fallo no afecta a los demás.
  */
 export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection }: Options) {
   const origin = toOrigin(src) ?? src;
-  const [status, setStatus] = useState<FrameStatus>("loading");
+  const [status, setStatus] = useState<FrameStatus>("connecting");
   const [attempt, setAttempt] = useState(0);
   const [height, setHeight] = useState<number | null>(null);
   const [sections, setSections] = useState<FrameSection[]>([]);
@@ -36,6 +41,10 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
   const themeRef = useRef(theme);
   const pendingSection = useRef(initialSection);
   const readyRef = useRef(false);
+  /** El frame soporta latido (contestó al menos un FRAME_PONG). */
+  const heartbeatRef = useRef(false);
+  const lastPongRef = useRef(0);
+  const nonceRef = useRef(0);
 
   const addLog = useCallback((direction: LogEntry["direction"], type: string, detail?: string) => {
     const entry: LogEntry = { id: ++seq.current, at: new Date().toLocaleTimeString("es-CO", { hour12: false }), direction, type, detail };
@@ -53,12 +62,31 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
   // Escucha de mensajes + timeout de handshake. Se reinicia en cada intento.
   useEffect(() => {
     readyRef.current = false;
+    heartbeatRef.current = false;
     const timer = window.setTimeout(() => {
       if (!readyRef.current) {
         setStatus("error");
-        setLastError(`Sin respuesta de ${origin} en ${FRAME_HANDSHAKE_TIMEOUT_MS / 1000}s. ¿Está en ejecución el microfrontend?`);
+        setLastError(
+          `${origin} no completó el handshake en ${FRAME_HANDSHAKE_TIMEOUT_MS / 1000}s. ` +
+            `Causas habituales: la app no está en ejecución, o fue compilada sin autorizar este origen (${window.location.origin}) ` +
+            `en VITE_PORTFOLIO_HOST_ORIGIN / PORTFOLIO_HOST_ORIGIN.`,
+        );
+        addLog("in", "TIMEOUT", `${FRAME_HANDSHAKE_TIMEOUT_MS / 1000}s sin FRAME_READY`);
       }
     }, FRAME_HANDSHAKE_TIMEOUT_MS);
+
+    // Latido: sólo se vigila cuando el frame demostró soportarlo (compatibilidad con frames v2 previos).
+    const heartbeat = window.setInterval(() => {
+      if (!readyRef.current) return;
+      if (heartbeatRef.current && Date.now() - lastPongRef.current > FRAME_HEARTBEAT_MS * 2.5) {
+        readyRef.current = false;
+        setStatus("disconnected");
+        setLastError(`${origin} dejó de responder al latido (FRAME_PING).`);
+        addLog("in", "DISCONNECTED", "latido perdido");
+        return;
+      }
+      postToFrame(iframeRef.current?.contentWindow, { type: "FRAME_PING", frameId, nonce: ++nonceRef.current }, origin);
+    }, FRAME_HEARTBEAT_MS);
 
     const onMessage = (event: MessageEvent) => {
       const msg = readFrameMessage(event, { origin, source: iframeRef.current?.contentWindow, frameId });
@@ -71,7 +99,7 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
           window.clearTimeout(timer);
           if (first) addLog("in", "FRAME_READY", `${msg.sections.length} secciones`);
           setSections(msg.sections);
-          setStatus("ready");
+          setStatus("connected");
           setLastError(null);
           send({ type: "HOST_READY", frameId, theme: themeRef.current });
           const target = pendingSection.current;
@@ -106,6 +134,20 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
         case "INTERACTION":
           addLog("in", "INTERACTION", msg.detail ? `${msg.action} · ${msg.detail}` : msg.action);
           break;
+        case "FRAME_PONG": {
+          // Sin registro por latido (inundaría el bus); sólo el primero, como prueba de vida.
+          if (!heartbeatRef.current) addLog("in", "FRAME_PONG", "latido activo");
+          heartbeatRef.current = true;
+          lastPongRef.current = Date.now();
+          break;
+        }
+        case "FRAME_DISCONNECT":
+          readyRef.current = false;
+          heartbeatRef.current = false;
+          setStatus("disconnected");
+          addLog("in", "FRAME_DISCONNECT", msg.reason);
+          // Si el frame se recarga, volverá a anunciar FRAME_READY y se reconecta solo.
+          break;
       }
     };
 
@@ -113,6 +155,7 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
     return () => {
       window.removeEventListener("message", onMessage);
       window.clearTimeout(timer);
+      window.clearInterval(heartbeat);
     };
   }, [attempt, origin, frameId, iframeRef, addLog, send]);
 
@@ -143,7 +186,7 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
 
   const retry = useCallback(() => {
     pendingSection.current = activeSection ?? pendingSection.current;
-    setStatus("loading");
+    setStatus("connecting");
     setLastError(null);
     setHeight(null);
     addLog("out", "RETRY", `intento ${attempt + 2}`);

@@ -14,34 +14,54 @@ Cinco despliegues independientes, un dominio. Cada frame en su propio **origen**
 
 ## Configuración por entorno
 
-Todas las variables se resuelven **en build** (no hay secretos):
+Todas las variables se resuelven **en build** (no hay secretos). Tras cambiar una variable en Vercel hay que **redesplegar** ese proyecto: no basta con guardarla.
 
 ```bash
-# core
-NEXT_PUBLIC_SITE_URL=https://<dominio>
-NEXT_PUBLIC_FRAME_URL_REACT=https://react.<dominio>
-NEXT_PUBLIC_FRAME_URL_VUE=https://vue.<dominio>
-NEXT_PUBLIC_FRAME_URL_SVELTE=https://svelte.<dominio>
-NEXT_PUBLIC_FRAME_URL_ANGULAR=https://angular.<dominio>
+# core (proyecto Vercel de apps/core)
+NEXT_PUBLIC_SITE_URL=https://<core>
+NEXT_PUBLIC_FRAME_URL_REACT=https://<react>
+NEXT_PUBLIC_FRAME_URL_VUE=https://<vue>
+NEXT_PUBLIC_FRAME_URL_SVELTE=https://<svelte>
+NEXT_PUBLIC_FRAME_URL_ANGULAR=https://<angular>
 
-# React, Vue, Svelte
-VITE_PORTFOLIO_HOST_ORIGIN=https://<dominio>
+# React, Vue, Svelte (un valor por proyecto; varios orígenes separados por comas)
+VITE_PORTFOLIO_HOST_ORIGIN=https://<core>[,https://<dominio-propio>]
 
-# Angular (constante de compilación; el valor por defecto de angular.json es localhost)
-pnpm --filter @portfolio/angular exec ng build --define "PORTFOLIO_HOST_ORIGIN='https://<dominio>'"
+# Angular (lo lee scripts/build.mjs y lo inyecta como `define`)
+PORTFOLIO_HOST_ORIGIN=https://<core>[,https://<dominio-propio>]
 ```
+
+`VITE_PORTFOLIO_HOST_ORIGIN` debe contener el origen **exacto** desde el que se abre el portafolio (esquema + host, sin ruta). Si el core se sirve en varios dominios (p. ej. `*.vercel.app` y un dominio propio) hay que listarlos todos. Las URL de *preview* de Vercel cambian en cada despliegue: no se autorizan de forma genérica (no se usa `*`).
+
+### Proyectos de Vercel
+
+| Proyecto | Root Directory | Framework | Build Command | Output Directory |
+|----------|----------------|-----------|---------------|------------------|
+| core | `apps/core` | Next.js | por defecto | por defecto |
+| React | `apps/React` | Vite | por defecto (`pnpm run build`) | `dist` |
+| Vue | `apps/vue` | Vite | por defecto | `dist` |
+| Svelte | `apps/svelte` | Vite | por defecto | `dist` |
+| Angular | `apps/Angular` | Angular / Other | lo fija `apps/Angular/vercel.json` (`pnpm run build`) | lo fija `vercel.json` (`dist/angular/browser`) |
+
+Angular se sirve como estático: rutas prerenderizadas (`/overview`, `/cases`, `/architecture`) y `index.csr.html` como *fallback* (rewrite en `vercel.json`). Publicar `dist/angular` en lugar de `dist/angular/browser` produce 404 en `/` y expone el bundle de servidor.
 
 ### Cabeceras de los frames en producción
 
-`vite.config.ts` y `angular.json` sólo aplican `frame-ancestors` en `dev`/`preview`. En el hosting estático hay que declararla. Ejemplo (Netlify `_headers` / equivalente en Vercel `headers`, Cloudflare, Nginx):
+`vite.config.ts` y `angular.json` sólo aplican `frame-ancestors` en `dev`/`preview`. En Vercel hay que declararla con el dominio del core en el `vercel.json` de cada frame (no admite variables de entorno):
 
-```
-/*
-  Content-Security-Policy: frame-ancestors 'self' https://<dominio>
-  X-Content-Type-Options: nosniff
+```json
+{
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      { "key": "Content-Security-Policy", "value": "frame-ancestors 'self' https://<core>" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" }
+    ]
+  }]
+}
 ```
 
-Sin esta cabecera cualquier sitio podría incrustar los laboratorios; con un origen distinto del configurado, el host no completa el handshake (timeout + Reintentar), lo que hace visible un error de configuración.
+Sin esta cabecera cualquier sitio podría incrustar los laboratorios (aunque no podría hablar con ellos: el frame sólo responde a su lista de orígenes).
 
 ## Orden de despliegue
 

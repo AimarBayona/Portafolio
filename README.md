@@ -45,8 +45,8 @@ Por app: `pnpm --filter @portfolio/<core|react|vue|svelte|angular> dev`.
 |----------|-------|-------------|-----|
 | `NEXT_PUBLIC_SITE_URL` | core | `http://localhost:3000` | URL canónica, sitemap, Open Graph, JSON-LD |
 | `NEXT_PUBLIC_FRAME_URL_REACT` / `_VUE` / `_SVELTE` / `_ANGULAR` | core | `http://localhost:3001…3004` | `src` de cada iframe, origen esperado de sus mensajes y `frame-src` de la CSP |
-| `VITE_PORTFOLIO_HOST_ORIGIN` | React, Vue, Svelte | `http://localhost:3000` | Único origen aceptado para mensajes del host y `frame-ancestors` |
-| `PORTFOLIO_HOST_ORIGIN` (`define` en `angular.json`) | Angular | `'http://localhost:3000'` | Equivalente en Angular (constante de compilación) |
+| `VITE_PORTFOLIO_HOST_ORIGIN` | React, Vue, Svelte | `http://localhost:3000` | Orígenes del host autorizados (uno o varios separados por comas) para mensajes y `frame-ancestors` |
+| `PORTFOLIO_HOST_ORIGIN` | Angular | `http://localhost:3000` (`define` de `angular.json`) | Equivalente en Angular; `scripts/build.mjs` lo inyecta como constante de compilación |
 
 No hay secretos: todas las variables son públicas por diseño. Ver [docs/DEPLOY.md](docs/DEPLOY.md).
 

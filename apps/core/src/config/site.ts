@@ -1,4 +1,4 @@
-import { FRAME_DEV_URLS, type PortfolioFrameId } from "@portfolio/contracts";
+import { resolveFrameUrls, type PortfolioFrameId } from "@portfolio/contracts";
 
 /**
  * Configuración de despliegue. Las variables NEXT_PUBLIC_* se resuelven en build;
@@ -6,12 +6,16 @@ import { FRAME_DEV_URLS, type PortfolioFrameId } from "@portfolio/contracts";
  */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
-export const FRAME_URLS: Record<PortfolioFrameId, string> = {
-  react: process.env.NEXT_PUBLIC_FRAME_URL_REACT ?? FRAME_DEV_URLS.react,
-  angular: process.env.NEXT_PUBLIC_FRAME_URL_ANGULAR ?? FRAME_DEV_URLS.angular,
-  vue: process.env.NEXT_PUBLIC_FRAME_URL_VUE ?? FRAME_DEV_URLS.vue,
-  svelte: process.env.NEXT_PUBLIC_FRAME_URL_SVELTE ?? FRAME_DEV_URLS.svelte,
-};
+export const FRAME_URLS: Record<PortfolioFrameId, string> = resolveFrameUrls({
+  // Acceso literal a cada variable: Next.js sólo inlinea `process.env.NEXT_PUBLIC_X` escrito así.
+  react: process.env.NEXT_PUBLIC_FRAME_URL_REACT,
+  angular: process.env.NEXT_PUBLIC_FRAME_URL_ANGULAR,
+  vue: process.env.NEXT_PUBLIC_FRAME_URL_VUE,
+  svelte: process.env.NEXT_PUBLIC_FRAME_URL_SVELTE,
+});
+
+/** Intervalo del latido FRAME_PING → FRAME_PONG una vez conectado. */
+export const FRAME_HEARTBEAT_MS = 10_000;
 
 /** Tiempo máximo para completar el handshake antes de mostrar el estado de error. */
 export const FRAME_HANDSHAKE_TIMEOUT_MS = 12_000;

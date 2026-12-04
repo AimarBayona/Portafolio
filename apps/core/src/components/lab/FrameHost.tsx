@@ -4,9 +4,16 @@ import { FRAME_META, type PortfolioFrameId } from "@portfolio/contracts";
 import { useRef, useState } from "react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { Button } from "@/components/ui/button";
-import { useFrameBridge } from "./useFrameBridge";
+import { useFrameBridge, type FrameStatus } from "./useFrameBridge";
 
 type Props = { frameId: PortfolioFrameId; src: string };
+
+const STATUS_LABEL: Record<FrameStatus, string> = {
+  connecting: "Conectando…",
+  connected: "Conectado",
+  disconnected: "Desconectado",
+  error: "Sin conexión",
+};
 
 function readHash() {
   if (typeof window === "undefined") return undefined;
@@ -21,7 +28,8 @@ export function FrameHost({ frameId, src }: Props) {
   const bridge = useFrameBridge({ frameId, src, theme, iframeRef, initialSection });
   const meta = FRAME_META[frameId];
 
-  const statusLabel = bridge.status === "ready" ? "Conectado" : bridge.status === "loading" ? "Conectando…" : "Sin conexión";
+  const statusLabel = STATUS_LABEL[bridge.status];
+  const live = bridge.status === "connected" || bridge.status === "disconnected";
 
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
@@ -31,7 +39,7 @@ export function FrameHost({ frameId, src }: Props) {
           <p className="flex items-center gap-2 text-sm" role="status" aria-live="polite">
             <span
               aria-hidden="true"
-              className={`size-2 rounded-full ${bridge.status === "ready" ? "bg-success" : bridge.status === "loading" ? "animate-pulse bg-warning" : "bg-danger"}`}
+              className={`size-2 rounded-full ${bridge.status === "connected" ? "bg-success" : bridge.status === "connecting" ? "animate-pulse bg-warning" : "bg-danger"}`}
             />
             <span className="font-medium text-foreground">{statusLabel}</span>
             <span className="hidden font-mono text-xs text-subtle-foreground sm:inline">{src}</span>
@@ -75,12 +83,21 @@ export function FrameHost({ frameId, src }: Props) {
               title={`Laboratorio ${meta.label}: ${meta.tagline}`}
               sandbox="allow-scripts allow-same-origin allow-forms"
               referrerPolicy="strict-origin-when-cross-origin"
-              className={`block w-full border-0 transition-opacity duration-300 ${bridge.status === "ready" ? "opacity-100" : "opacity-0"}`}
+              className={`block w-full border-0 transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
               style={{ height: bridge.height ? `${bridge.height}px` : "70vh", minHeight: 480 }}
             />
           ) : null}
 
-          {bridge.status === "loading" ? (
+          {bridge.status === "disconnected" ? (
+            <div role="alert" className="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/95 px-4 py-3 text-sm backdrop-blur">
+              <span className="text-foreground">
+                Conexión perdida con {meta.label}.{bridge.lastError ? <span className="text-muted-foreground"> {bridge.lastError}</span> : null}
+              </span>
+              <Button onClick={bridge.retry}>Reconectar</Button>
+            </div>
+          ) : null}
+
+          {bridge.status === "connecting" ? (
             <div className="absolute inset-0 grid content-start gap-4 p-6 sm:p-10" aria-hidden="true">
               <div className="skeleton h-4 w-24 rounded-sm" />
               <div className="skeleton h-10 w-3/4 rounded-md" />
@@ -97,7 +114,7 @@ export function FrameHost({ frameId, src }: Props) {
               <p className="eyebrow">Microfrontend no disponible</p>
               <p className="mx-auto max-w-md text-foreground">{bridge.lastError}</p>
               <p className="mx-auto max-w-md text-sm text-muted-foreground">
-                El fallo queda aislado en este iframe: el resto del portafolio sigue operativo. En local, ejecuta <code className="font-mono">pnpm dev</code> en la raíz.
+                El fallo queda aislado en este iframe: el resto del portafolio sigue operativo. En local, ejecuta <code className="font-mono">pnpm dev</code> en la raíz; en producción, revisa la consola del iframe.
               </p>
               <div>
                 <Button onClick={bridge.retry}>Reintentar conexión</Button>

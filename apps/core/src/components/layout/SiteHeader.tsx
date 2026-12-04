@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { NAV_ITEMS } from "@/config/site";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { AvatarLightbox } from "./AvatarLightbox";
 
 function isActive(pathname: string, href: string) {
   if (href.startsWith("/#")) return false;
@@ -61,17 +62,13 @@ export function SiteHeader() {
       }`}
     >
       <div className="container-pf flex h-16 items-center justify-between gap-4">
-        {/* Nombre accesible = texto visible (WCAG 2.5.3): en móvil el nombre queda sólo para lectores de pantalla. */}
-        <Link href="/" className="group flex items-center gap-3 rounded-sm">
-            {/* insert image me.jpeg, and click expand img */}
-          <img
-            src="/me.jpeg"
-            alt=""
-            className="h-10 w-10 rounded-full border border-border object-cover transition-transform duration-200 group-hover:scale-105"
-          />  
-          
-          <span className="sr-only text-sm font-semibold tracking-tight text-foreground sm:not-sr-only">Aimar Bayona</span>
-        </Link>
+        <div className="flex items-center gap-3">
+          {/* La foto es un control propio (ampliar); el enlace a inicio es el nombre visible (WCAG 2.5.3). */}
+          <AvatarLightbox name="Aimar Bayona" />
+          <Link href="/" className="rounded-sm text-sm font-semibold tracking-tight text-foreground">
+            Aimar Bayona
+          </Link>
+        </div>
 
         <nav aria-label="Principal" className="hidden lg:block">
           <ul className="flex items-center gap-1">

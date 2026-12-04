@@ -4,7 +4,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { HOST_DEV_ORIGIN, connectToHost, type HostConnection, type ThemeMode } from '@portfolio/contracts';
 
-/** Inyectado en build mediante `define` (angular.json). */
+/** Inyectado en build mediante `define` (angular.json, o `scripts/build.mjs` desde PORTFOLIO_HOST_ORIGIN). Admite varios orígenes separados por comas. */
 declare const PORTFOLIO_HOST_ORIGIN: string | undefined;
 
 export const FRAME_SECTIONS = [

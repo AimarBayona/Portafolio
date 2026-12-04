@@ -4,6 +4,8 @@ import { isThemeMode, type ThemeMode } from "./theme";
 /**
  * Versión del protocolo. Se incrementa ante cualquier cambio incompatible de payload.
  * v2: namespace `channel`, handshake con tema inicial, secciones, errores e interacciones.
+ * Extensiones aditivas de v2 (FRAME_PING/FRAME_PONG/FRAME_DISCONNECT): un frame antiguo
+ * ignora FRAME_PING y el host sólo vigila el latido tras recibir el primer FRAME_PONG.
  */
 export const PORTFOLIO_MESSAGE_VERSION = 2 as const;
 
@@ -20,6 +22,8 @@ export type HostToFrameMessage = Envelope &
     | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode }
     | { type: "THEME"; theme: ThemeMode }
     | { type: "NAVIGATE"; section: string }
+    /** Latido del host: el frame debe contestar FRAME_PONG con el mismo `nonce`. */
+    | { type: "FRAME_PING"; frameId: PortfolioFrameId; nonce: number }
   );
 
 /** Frame → Host */
@@ -30,6 +34,9 @@ export type FrameToHostMessage = Envelope &
     | { type: "ROUTE"; frameId: PortfolioFrameId; section: string }
     | { type: "FRAME_ERROR"; frameId: PortfolioFrameId; message: string; fatal: boolean }
     | { type: "INTERACTION"; frameId: PortfolioFrameId; action: string; detail?: string }
+    | { type: "FRAME_PONG"; frameId: PortfolioFrameId; nonce: number }
+    /** El frame se descarga (navegación, recarga, cierre): el host pasa a DISCONNECTED. */
+    | { type: "FRAME_DISCONNECT"; frameId: PortfolioFrameId; reason: string }
   );
 
 export type PortfolioMessage = HostToFrameMessage | FrameToHostMessage;
@@ -64,6 +71,10 @@ function isSectionId(value: unknown): value is string {
   return typeof value === "string" && SECTION_ID.test(value);
 }
 
+function isNonce(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
 function isSections(value: unknown): value is FrameSection[] {
   return (
     Array.isArray(value) &&
@@ -90,6 +101,8 @@ export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage 
       return isThemeMode(data["theme"]);
     case "NAVIGATE":
       return isSectionId(data["section"]);
+    case "FRAME_PING":
+      return isPortfolioFrameId(data["frameId"]) && isNonce(data["nonce"]);
     default:
       return false;
   }
@@ -116,6 +129,10 @@ export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage 
         isShortText(data["action"], 80) &&
         (data["detail"] === undefined || isShortText(data["detail"], 200))
       );
+    case "FRAME_PONG":
+      return isNonce(data["nonce"]);
+    case "FRAME_DISCONNECT":
+      return isShortText(data["reason"], 80);
     default:
       return false;
   }

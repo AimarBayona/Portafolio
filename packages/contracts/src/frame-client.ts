@@ -1,4 +1,4 @@
-import { HOST_DEV_ORIGIN, toOrigin, type PortfolioFrameId } from "./frames";
+import { HOST_DEV_ORIGIN, detectParentOrigin, parseOriginList, resolveHostOrigin, type PortfolioFrameId } from "./frames";
 import {
   createMessage,
   isHostToFrameMessage,
@@ -12,8 +12,11 @@ export type ConnectToHostOptions = {
   frameId: PortfolioFrameId;
   /** Secciones navegables que el host puede mostrar en su propia navegación. */
   sections: FrameSection[];
-  /** Origin del host. Por defecto `HOST_DEV_ORIGIN`. */
-  hostOrigin?: string;
+  /**
+   * Orígenes del host autorizados: uno o varios separados por comas (p. ej. producción y
+   * dominio personalizado). Por defecto `HOST_DEV_ORIGIN`. Nunca se usa `*`.
+   */
+  hostOrigin?: string | readonly string[];
   /** El host solicita mostrar una sección. El frame decide cómo navegar. */
   onNavigate?: (section: string) => void;
   onTheme?: (theme: ThemeMode) => void;
@@ -26,8 +29,10 @@ export type ConnectToHostOptions = {
 };
 
 export type HostConnection = {
-  /** `true` cuando la app corre dentro de un iframe del host. */
+  /** `true` cuando la app corre dentro de un iframe. */
   readonly embedded: boolean;
+  /** Origen del host con el que se habla, o `null` si el padre no está autorizado. */
+  readonly hostOrigin: string | null;
   isConnected(): boolean;
   reportRoute(section: string): void;
   reportInteraction(action: string, detail?: string): void;
@@ -54,7 +59,17 @@ export function errorToMessage(error: unknown): string {
 export function connectToHost(options: ConnectToHostOptions): HostConnection {
   const win = options.win ?? window;
   const embedded = win.parent !== win;
-  const hostOrigin = toOrigin(options.hostOrigin ?? HOST_DEV_ORIGIN) ?? HOST_DEV_ORIGIN;
+  const configured = parseOriginList(options.hostOrigin);
+  const allowed = configured.length ? configured : [HOST_DEV_ORIGIN];
+  const detected = embedded ? detectParentOrigin(win) : null;
+  const hostOrigin = embedded ? resolveHostOrigin(allowed, detected) : null;
+  if (embedded && !hostOrigin) {
+    // Fallo de configuración visible: sin esto el frame calla y el host sólo ve un timeout.
+    console.error(
+      `[portfolio:${options.frameId}] El origen del host ${detected ?? "(desconocido)"} no está autorizado. ` +
+        `Orígenes permitidos: ${allowed.join(", ")}. Configura VITE_PORTFOLIO_HOST_ORIGIN / PORTFOLIO_HOST_ORIGIN en el build.`,
+    );
+  }
   const { frameId } = options;
   const retryMs = options.retryMs ?? 400;
   const maxRetries = options.maxRetries ?? 25;
@@ -69,7 +84,7 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
   const cleanups: Array<() => void> = [];
 
   const post = (payload: FrameToHostPayload) => {
-    if (!embedded || disposed) return;
+    if (!hostOrigin || disposed) return;
     win.parent.postMessage(createMessage(payload), hostOrigin);
   };
 
@@ -106,7 +121,7 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
     const onChange = (e: MediaQueryListEvent) => setTheme(e.matches ? "dark" : "light");
     media?.addEventListener("change", onChange);
     cleanups.push(() => media?.removeEventListener("change", onChange));
-  } else {
+  } else if (hostOrigin) {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== hostOrigin || event.source !== win.parent) return;
       const data: unknown = event.data;
@@ -129,6 +144,10 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
           break;
         case "NAVIGATE":
           options.onNavigate?.(data.section);
+          break;
+        case "FRAME_PING":
+          if (data.frameId !== frameId) return;
+          post({ type: "FRAME_PONG", frameId, nonce: data.nonce });
           break;
       }
     };
@@ -164,10 +183,16 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
       win.removeEventListener("error", onError);
       win.removeEventListener("unhandledrejection", onRejection);
     });
+
+    // Descarga del documento (recarga, navegación del iframe): el host lo sabe al instante.
+    const onPageHide = () => post({ type: "FRAME_DISCONNECT", frameId, reason: "pagehide" });
+    win.addEventListener("pagehide", onPageHide);
+    cleanups.push(() => win.removeEventListener("pagehide", onPageHide));
   }
 
   return {
     embedded,
+    hostOrigin,
     isConnected: () => connected,
     reportRoute(section) {
       if (section === lastRoute) return;

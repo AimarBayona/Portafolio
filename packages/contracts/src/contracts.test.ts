@@ -6,6 +6,8 @@ import {
   isHostToFrameMessage,
   readFrameMessage,
   PORTFOLIO_MESSAGE_VERSION,
+  parseOriginList,
+  resolveHostOrigin,
 } from "./index";
 
 const HOST = "http://localhost:3000";
@@ -50,6 +52,13 @@ describe("readFrameMessage (lado host)", () => {
     expect(readFrameMessage({ origin: "http://evil.test", source, data }, expected)).toBeNull();
     expect(readFrameMessage({ origin: expected.origin, source: {} as Window, data }, expected)).toBeNull();
     expect(readFrameMessage({ origin: expected.origin, source, data: { ...data, frameId: "vue" } }, expected)).toBeNull();
+  });
+
+  it("acepta FRAME_DISCONNECT con source nulo (documento ya descargado) y nada más", () => {
+    const bye = createMessage({ type: "FRAME_DISCONNECT", frameId: "react", reason: "pagehide" });
+    expect(readFrameMessage({ origin: expected.origin, source: null, data: bye }, expected)).toEqual(bye);
+    expect(readFrameMessage({ origin: "http://evil.test", source: null, data: bye }, expected)).toBeNull();
+    expect(readFrameMessage({ origin: expected.origin, source: null, data }, expected)).toBeNull();
   });
 });
 
@@ -124,6 +133,59 @@ describe("connectToHost (lado frame)", () => {
     expect(conn.embedded).toBe(false);
     conn.reportInteraction("click");
     expect(spy).not.toHaveBeenCalled();
+    conn.disconnect();
+  });
+});
+
+describe("orígenes del host (producción)", () => {
+  it("parsea listas separadas por comas y descarta entradas inválidas", () => {
+    expect(parseOriginList(" https://a.vercel.app/ , https://b.dev/x, nope ,")).toEqual(["https://a.vercel.app", "https://b.dev"]);
+    expect(parseOriginList(undefined)).toEqual([]);
+  });
+
+  it("usa el origen real del padre sólo si está autorizado", () => {
+    const allowed = ["https://core.vercel.app", "https://www.dominio.dev"];
+    expect(resolveHostOrigin(allowed, "https://www.dominio.dev")).toBe("https://www.dominio.dev");
+    expect(resolveHostOrigin(allowed, "https://evil.test")).toBeNull();
+    expect(resolveHostOrigin(allowed, null)).toBeNull();
+    expect(resolveHostOrigin(["https://core.vercel.app"], null)).toBe("https://core.vercel.app");
+  });
+
+  it("no publica nada si el padre no está autorizado (nunca usa localhost en producción)", () => {
+    const { win, parent } = createFrameWindow();
+    Object.assign(win, { location: { ancestorOrigins: { length: 1, 0: "https://core.vercel.app" } } });
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const conn = connectToHost({ frameId: "react", sections: [], win });
+    expect(conn.hostOrigin).toBeNull();
+    expect(parent.postMessage).not.toHaveBeenCalled();
+    expect(err).toHaveBeenCalled();
+    conn.disconnect();
+    err.mockRestore();
+  });
+
+  it("con lista de producción habla con el origen detectado", () => {
+    const { win, parent } = createFrameWindow();
+    Object.assign(win, { location: { ancestorOrigins: { length: 1, 0: "https://core.vercel.app" } } });
+    const conn = connectToHost({ frameId: "vue", sections: [], win, hostOrigin: "http://localhost:3000,https://core.vercel.app" });
+    expect(conn.hostOrigin).toBe("https://core.vercel.app");
+    expect(parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "FRAME_READY" }), "https://core.vercel.app");
+    conn.disconnect();
+  });
+});
+
+describe("latido y desconexión", () => {
+  it("responde FRAME_PONG al FRAME_PING de su frameId y anuncia FRAME_DISCONNECT en pagehide", () => {
+    const { win, parent, emit } = createFrameWindow();
+    const conn = connectToHost({ frameId: "svelte", sections: [], win, hostOrigin: HOST });
+    emit(createMessage({ type: "FRAME_PING", frameId: "vue", nonce: 1 }));
+    emit(createMessage({ type: "FRAME_PING", frameId: "svelte", nonce: 2 }));
+    const pongs = parent.postMessage.mock.calls.filter(([m]) => m.type === "FRAME_PONG");
+    expect(pongs).toHaveLength(1);
+    expect(pongs[0]?.[0]).toMatchObject({ nonce: 2 });
+    expect(isFrameToHostMessage(pongs[0]?.[0])).toBe(true);
+
+    win.dispatchEvent(new Event("pagehide"));
+    expect(parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "FRAME_DISCONNECT", reason: "pagehide" }), HOST);
     conn.disconnect();
   });
 });

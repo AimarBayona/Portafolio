@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
-import { FRAME_DEV_URLS } from "@portfolio/contracts";
+import { resolveFrameUrls } from "@portfolio/contracts";
 
-const frameOrigins = [
-  process.env.NEXT_PUBLIC_FRAME_URL_REACT ?? FRAME_DEV_URLS.react,
-  process.env.NEXT_PUBLIC_FRAME_URL_ANGULAR ?? FRAME_DEV_URLS.angular,
-  process.env.NEXT_PUBLIC_FRAME_URL_VUE ?? FRAME_DEV_URLS.vue,
-  process.env.NEXT_PUBLIC_FRAME_URL_SVELTE ?? FRAME_DEV_URLS.svelte,
-].map((url) => new URL(url).origin);
+// Misma resolución que `config/site.ts`: el `src` de cada iframe y su `frame-src` nunca divergen.
+const frameOrigins = Object.values(
+  resolveFrameUrls({
+    react: process.env.NEXT_PUBLIC_FRAME_URL_REACT,
+    angular: process.env.NEXT_PUBLIC_FRAME_URL_ANGULAR,
+    vue: process.env.NEXT_PUBLIC_FRAME_URL_VUE,
+    svelte: process.env.NEXT_PUBLIC_FRAME_URL_SVELTE,
+  }),
+).map((url) => new URL(url).origin);
 
 /**
  * CSP centrada en la superficie de riesgo real de este sitio: qué puede incrustarse
