@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Arrancar el ecosistema
+        run: |
+          pnpm dev > dev.log 2>&1 &
+          for port in 3000 3001 3002 3003 3004; do
+            for i in $(seq 1 120); do curl -sf "http://localhost:$port" > /dev/null && break; sleep 2; done
+          done
+      - run: pnpm e2e
+        env:
+          PW_CHANNEL: chrome
+      - if: failure()
+        run: tail -200 dev.log
+
+  vitals:
+    needs: quality
+    runs-on: ubuntu-latest
+    continue-on-error: true # informativo hasta cumplir el presupuesto de TBT en "/"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @portfolio/core... build
+      - name: Medir
+        run: |
+          (cd apps/core && pnpm exec next start -p 3000 &)
+          for i in $(seq 1 60); do curl -sf http://localhost:3000 > /dev/null && break; sleep 2; done
+          pnpm e2e:vitals

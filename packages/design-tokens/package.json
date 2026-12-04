@@ -1,0 +1,12 @@
+{
+  "name": "@portfolio/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./tokens.css": "./src/tokens.css",
+    "./tailwind-theme.css": "./src/tailwind-theme.css",
+    "./bootstrap-bridge.css": "./src/bootstrap-bridge.css",
+    "./app.css": "./src/app.css",
+    "./frame-base.css": "./src/frame-base.css"
+  }
+}

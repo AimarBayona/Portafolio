@@ -1,0 +1,10 @@
+[
+  { "id": "r-101", "service": "portal-clientes", "version": "2.4.0", "environment": "prod", "status": "released", "teams": ["Frontend", "Backend", "QA", "DevOps"] },
+  { "id": "r-102", "service": "sdk-componentes", "version": "1.12.3", "environment": "qa", "status": "in-review", "teams": ["Frontend", "QA"] },
+  { "id": "r-103", "service": "api-polizas", "version": "3.1.0", "environment": "dev", "status": "planned", "teams": ["Backend"] },
+  { "id": "r-104", "service": "formularios-dinamicos", "version": "0.9.1", "environment": "qa", "status": "in-review", "teams": ["Frontend", "Backend", "QA"] },
+  { "id": "r-105", "service": "sync-cores", "version": "5.0.0", "environment": "prod", "status": "blocked", "teams": ["Backend", "DevOps"] },
+  { "id": "r-106", "service": "cms-contenidos", "version": "1.3.0", "environment": "dev", "status": "planned", "teams": ["Frontend"] },
+  { "id": "r-107", "service": "portal-agentes", "version": "4.2.2", "environment": "prod", "status": "released", "teams": ["Frontend", "QA", "DevOps"] },
+  { "id": "r-108", "service": "notificaciones", "version": "1.0.0", "environment": "qa", "status": "blocked", "teams": ["Backend", "QA"] }
+]

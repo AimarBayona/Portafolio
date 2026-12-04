@@ -1,0 +1,59 @@
+// Orden: tokens → Bootstrap (sólo módulos usados) → puente (prevalece) → base compartida de frames.
+@import "@portfolio/design-tokens/tokens.css";
+
+// Bootstrap 5.3 por módulos en lugar del CSS completo precompilado: reduce el CSS inicial
+// y mantiene el presupuesto de build. Añadir aquí un módulo si se usa un componente nuevo.
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/tables";
+@import "bootstrap/scss/forms";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/button-group";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/helpers";
+@import "bootstrap/scss/utilities/api";
+
+// Sin extensión: Sass inlinea el CSS en esta posición. Con `.css` sería un @import de CSS
+// que el bundler eleva por encima de Bootstrap y el puente dejaría de prevalecer.
+@import "@portfolio/design-tokens/src/bootstrap-bridge";
+@import "@portfolio/design-tokens/src/frame-base";
+
+// Identidad del frame: sólo cambia la marca.
+:root {
+  --color-brand: var(--brand-angular);
+  --color-brand-ink: var(--brand-angular-ink);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--color-surface-inverse);
+  --bs-nav-pills-link-active-color: var(--color-text-inverse);
+  --bs-nav-link-color: var(--color-text-muted);
+  --bs-nav-link-hover-color: var(--color-text);
+}
+
+.btn {
+  min-height: 2.5rem;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+  &:active {
+    transform: scale(var(--state-pressed-scale));
+  }
+}
+
+.lead {
+  font-size: var(--text-lg);
+}

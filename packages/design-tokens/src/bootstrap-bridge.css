@@ -1,0 +1,90 @@
+/**
+ * Puente tokens → Bootstrap 5.3. Bootstrap necesita canales RGB para utilidades con
+ * opacidad (`--bs-*-rgb`), por eso tokens.css expone `--color-*-rgb`.
+ * Se importa DESPUÉS de bootstrap.css para prevalecer sobre sus `:root`.
+ */
+:root,
+:root[data-theme="dark"] {
+  --bs-primary: var(--color-primary);
+  --bs-primary-rgb: var(--color-primary-rgb);
+  --bs-secondary: var(--color-secondary);
+  --bs-secondary-rgb: var(--color-secondary-rgb);
+  --bs-body-bg: var(--color-background);
+  --bs-body-color: var(--color-text);
+  --bs-body-font-family: var(--font-sans);
+  --bs-font-monospace: var(--font-mono);
+  --bs-secondary-color: var(--color-text-muted);
+  --bs-tertiary-bg: var(--color-surface-2);
+  --bs-secondary-bg: var(--color-surface-2);
+  --bs-emphasis-color: var(--color-text);
+  --bs-heading-color: var(--color-text);
+  --bs-border-color: var(--color-border);
+  --bs-link-color: var(--color-primary);
+  --bs-link-color-rgb: var(--color-primary-rgb);
+  --bs-link-hover-color: var(--color-primary-hover);
+  --bs-border-radius: var(--radius-md);
+  --bs-border-radius-sm: var(--radius-sm);
+  --bs-border-radius-lg: var(--radius-lg);
+  --bs-danger: var(--color-danger);
+  --bs-success: var(--color-success);
+  --bs-warning: var(--color-warning);
+}
+
+/* Componentes Bootstrap que fijan colores propios: se alinean con los tokens. */
+.btn-primary {
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-color: var(--color-primary-foreground);
+  --bs-btn-hover-bg: var(--color-primary-hover);
+  --bs-btn-hover-border-color: var(--color-primary-hover);
+  --bs-btn-hover-color: var(--color-primary-foreground);
+  --bs-btn-active-bg: var(--color-primary-hover);
+  --bs-btn-active-border-color: var(--color-primary-hover);
+  --bs-btn-active-color: var(--color-primary-foreground);
+  --bs-btn-disabled-bg: var(--color-primary);
+  --bs-btn-disabled-border-color: var(--color-primary);
+  --bs-btn-disabled-color: var(--color-primary-foreground);
+  --bs-btn-focus-shadow-rgb: var(--color-primary-rgb);
+}
+.btn-outline-secondary {
+  --bs-btn-color: var(--color-text);
+  --bs-btn-border-color: var(--color-border-strong);
+  --bs-btn-hover-bg: var(--color-surface-2);
+  --bs-btn-hover-color: var(--color-text);
+  --bs-btn-hover-border-color: var(--color-border-strong);
+  --bs-btn-active-bg: var(--color-surface-2);
+  --bs-btn-active-color: var(--color-text);
+  --bs-btn-active-border-color: var(--color-border-strong);
+}
+.card {
+  --bs-card-bg: var(--color-surface);
+  --bs-card-border-color: var(--color-border);
+  --bs-card-color: var(--color-text);
+  --bs-card-cap-bg: var(--color-surface-2);
+}
+.form-control,
+.form-select {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-ring);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--color-ring) 30%, transparent);
+}
+.form-control::placeholder {
+  color: var(--color-text-subtle);
+}
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--color-text);
+  --bs-table-border-color: var(--color-border);
+  --bs-table-striped-bg: var(--color-surface-2);
+  --bs-table-striped-color: var(--color-text);
+}
+.text-body-secondary {
+  color: var(--color-text-muted) !important;
+}

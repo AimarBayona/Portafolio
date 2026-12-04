@@ -1,0 +1,128 @@
+import { isPortfolioFrameId, type PortfolioFrameId } from "./frames";
+import { isThemeMode, type ThemeMode } from "./theme";
+
+/**
+ * Versión del protocolo. Se incrementa ante cualquier cambio incompatible de payload.
+ * v2: namespace `channel`, handshake con tema inicial, secciones, errores e interacciones.
+ */
+export const PORTFOLIO_MESSAGE_VERSION = 2 as const;
+
+/** Namespace que distingue nuestros mensajes de otro tráfico postMessage (extensiones, devtools…). */
+export const PORTFOLIO_CHANNEL = "portfolio" as const;
+
+export type FrameSection = { id: string; label: string };
+
+type Envelope = { v: typeof PORTFOLIO_MESSAGE_VERSION; channel: typeof PORTFOLIO_CHANNEL };
+
+/** Host → Frame */
+export type HostToFrameMessage = Envelope &
+  (
+    | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode }
+    | { type: "THEME"; theme: ThemeMode }
+    | { type: "NAVIGATE"; section: string }
+  );
+
+/** Frame → Host */
+export type FrameToHostMessage = Envelope &
+  (
+    | { type: "FRAME_READY"; frameId: PortfolioFrameId; sections: FrameSection[] }
+    | { type: "RESIZE"; frameId: PortfolioFrameId; height: number }
+    | { type: "ROUTE"; frameId: PortfolioFrameId; section: string }
+    | { type: "FRAME_ERROR"; frameId: PortfolioFrameId; message: string; fatal: boolean }
+    | { type: "INTERACTION"; frameId: PortfolioFrameId; action: string; detail?: string }
+  );
+
+export type PortfolioMessage = HostToFrameMessage | FrameToHostMessage;
+
+type Without<T, K extends keyof T> = T extends unknown ? Omit<T, K> : never;
+export type HostToFramePayload = Without<HostToFrameMessage, "v" | "channel">;
+export type FrameToHostPayload = Without<FrameToHostMessage, "v" | "channel">;
+
+export function createMessage<T extends HostToFramePayload | FrameToHostPayload>(
+  payload: T,
+): T & Envelope {
+  return { v: PORTFOLIO_MESSAGE_VERSION, channel: PORTFOLIO_CHANNEL, ...payload };
+}
+
+/* ------------------------------------------------------------------------- */
+/* Validación de esquemas (sin dependencias: los payloads son pequeños y fijos) */
+/* ------------------------------------------------------------------------- */
+
+const MAX_TEXT = 500;
+const MAX_HEIGHT = 50_000;
+const SECTION_ID = /^[a-z0-9-]{1,40}$/;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isShortText(value: unknown, max = MAX_TEXT): value is string {
+  return typeof value === "string" && value.length > 0 && value.length <= max;
+}
+
+function isSectionId(value: unknown): value is string {
+  return typeof value === "string" && SECTION_ID.test(value);
+}
+
+function isSections(value: unknown): value is FrameSection[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= 12 &&
+    value.every((s) => isRecord(s) && isSectionId(s["id"]) && isShortText(s["label"], 60))
+  );
+}
+
+function hasEnvelope(data: unknown): data is Record<string, unknown> {
+  return (
+    isRecord(data) &&
+    data["v"] === PORTFOLIO_MESSAGE_VERSION &&
+    data["channel"] === PORTFOLIO_CHANNEL &&
+    typeof data["type"] === "string"
+  );
+}
+
+export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage {
+  if (!hasEnvelope(data)) return false;
+  switch (data["type"]) {
+    case "HOST_READY":
+      return isPortfolioFrameId(data["frameId"]) && isThemeMode(data["theme"]);
+    case "THEME":
+      return isThemeMode(data["theme"]);
+    case "NAVIGATE":
+      return isSectionId(data["section"]);
+    default:
+      return false;
+  }
+}
+
+export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage {
+  if (!hasEnvelope(data) || !isPortfolioFrameId(data["frameId"])) return false;
+  switch (data["type"]) {
+    case "FRAME_READY":
+      return isSections(data["sections"]);
+    case "RESIZE":
+      return (
+        typeof data["height"] === "number" &&
+        Number.isFinite(data["height"]) &&
+        data["height"] >= 0 &&
+        data["height"] <= MAX_HEIGHT
+      );
+    case "ROUTE":
+      return isSectionId(data["section"]);
+    case "FRAME_ERROR":
+      return isShortText(data["message"]) && typeof data["fatal"] === "boolean";
+    case "INTERACTION":
+      return (
+        isShortText(data["action"], 80) &&
+        (data["detail"] === undefined || isShortText(data["detail"], 200))
+      );
+    default:
+      return false;
+  }
+}
+
+/** Recorta textos arbitrarios (p. ej. mensajes de error) al tamaño admitido por el contrato. */
+export function truncate(text: string, max = MAX_TEXT): string {
+  const clean = text.trim() || "Error desconocido";
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}

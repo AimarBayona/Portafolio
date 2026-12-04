@@ -1,0 +1,10 @@
+@import "@portfolio/design-tokens/app.css";
+
+@source "../**/*.{svelte,ts,js}";
+@source "../../index.html";
+
+/* Identidad del frame: sólo cambia la marca; el resto del sistema es compartido. */
+:root {
+  --color-brand: var(--brand-svelte);
+  --color-brand-ink: var(--brand-svelte-ink);
+}

@@ -1,0 +1,141 @@
+<header class="mb-4">
+  <p class="pf-eyebrow mb-2">Casos técnicos · dominio de demostración «releases»</p>
+  <h1 class="h2 fw-semibold">Coordinación de releases</h1>
+  <p class="text-body-secondary mb-0">
+    Un dominio pequeño, modelado como lo haría una aplicación empresarial: datos, estado, formularios y acceso por rutas separados por
+    responsabilidad. Los datos son de ejemplo.
+  </p>
+</header>
+
+@if (locked() === 'admin') {
+  <div class="alert alert-info d-flex flex-wrap align-items-center justify-content-between gap-2" role="status">
+    <span>La ruta <code>/cases/admin</code> está protegida por el guard <code>canMatch</code> y la flag está desactivada.</span>
+    <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" (click)="toggleAdmin()">Activar flag</button>
+  </div>
+}
+
+<div class="d-grid gap-5">
+  <app-case-study
+    heading="Signals, RxJS e interceptores"
+    [code]="storeCode"
+    [info]="{
+      problem: 'Las pantallas con filtros, carga remota y métricas mezclan tiempo, estado y efectos en el mismo componente.',
+      context: 'Paneles operativos con búsqueda y filtros sobre datos servidos por APIs REST.',
+      constraints: ['Zoneless: el estado debe ser reactivo de forma explícita', 'Cabeceras y métricas sin tocar cada servicio'],
+      decision: 'Store por dominio con signals, RxJS sólo para flujos temporales y un interceptor funcional para lo transversal.',
+      advantages: ['Derivaciones memoizadas con computed', 'Componentes OnPush sin suscripciones manuales', 'Telemetría centralizada'],
+      limitations: ['Dos modelos reactivos que conviene no mezclar sin criterio'],
+      alternatives: ['NgRx Store: mayor ceremonia para un dominio de este tamaño', 'Sólo RxJS (BehaviorSubject): más verboso en plantillas']
+    }"
+  >
+    <div demo>
+      <div class="row g-3 align-items-end mb-3">
+        <div class="col-md-6">
+          <label for="rb-search" class="form-label">Buscar servicio o versión <span class="text-body-secondary">(debounce 250 ms)</span></label>
+          <input id="rb-search" class="form-control" [formControl]="search" placeholder="portal, 2.4…" />
+        </div>
+        <div class="col-md-6">
+          <span class="form-label d-block" id="rb-env">Entorno</span>
+          <div class="btn-group flex-wrap" role="group" aria-labelledby="rb-env">
+            <button type="button" class="btn btn-sm" [class.btn-primary]="store.environment() === 'all'" [class.btn-outline-secondary]="store.environment() !== 'all'" (click)="setEnvironment('all')">Todos</button>
+            @for (env of store.environments; track env) {
+              <button type="button" class="btn btn-sm" [class.btn-primary]="store.environment() === env" [class.btn-outline-secondary]="store.environment() !== env" (click)="setEnvironment(env)">{{ env }}</button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 mb-3" aria-label="Resumen por estado">
+        @for (s of statuses; track s) {
+          <span class="badge rounded-pill" [class]="statusBadge[s]">{{ statusLabel[s] }}: {{ store.byStatus()[s] }}</span>
+        }
+      </div>
+
+      @switch (store.state()) {
+        @case ('error') {
+          <div class="alert alert-danger" role="alert">
+            No se pudieron cargar los releases.
+            <button type="button" class="btn btn-sm btn-outline-secondary ms-2" (click)="store.load()">Reintentar</button>
+          </div>
+        }
+        @case ('ready') {
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <caption class="small">{{ store.filtered().length }} de {{ store.all().length }} releases · latencia simulada 400 ms</caption>
+              <thead><tr><th scope="col">Servicio</th><th scope="col">Versión</th><th scope="col">Entorno</th><th scope="col">Estado</th><th scope="col" class="d-none d-md-table-cell">Equipos</th></tr></thead>
+              <tbody>
+                @for (r of store.filtered(); track r.id) {
+                  <tr>
+                    <td class="fw-medium">{{ r.service }}</td>
+                    <td class="font-monospace small">{{ r.version }}</td>
+                    <td>{{ r.environment }}</td>
+                    <td><span class="badge rounded-pill" [class]="statusBadge[r.status]">{{ statusLabel[r.status] }}</span></td>
+                    <td class="d-none d-md-table-cell small text-body-secondary">{{ r.teams.join(', ') }}</td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="5" class="text-body-secondary">Sin coincidencias.</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        @default {
+          <div class="d-grid gap-2" role="status" aria-label="Cargando releases">
+            @for (i of [1, 2, 3, 4]; track i) { <div class="pf-skeleton" style="height: 2rem"></div> }
+          </div>
+        }
+      }
+
+      <p class="small text-body-secondary mt-3 mb-1">Peticiones registradas por el interceptor (media {{ requests.averageMs() }} ms):</p>
+      <ul class="list-unstyled small font-monospace mb-0">
+        @for (req of requests.all(); track req.id) {
+          <li>{{ req.method }} {{ req.url }} → {{ req.status }} · {{ req.durationMs }} ms · X-Portfolio-Frame: angular</li>
+        } @empty {
+          <li class="text-body-secondary">Sin peticiones todavía.</li>
+        }
+      </ul>
+    </div>
+  </app-case-study>
+
+  <app-case-study
+    heading="Formularios reactivos"
+    [code]="formCode"
+    [info]="{
+      problem: 'Las reglas de negocio que dependen de varios campos acaban dispersas en manejadores de eventos.',
+      context: 'Formularios corporativos con validaciones de formato y reglas entre campos.',
+      constraints: ['Tipado estricto de valores', 'Mensajes accesibles asociados a cada campo'],
+      decision: 'FormBuilder nonNullable con validadores de campo, de grupo y una regla cruzada a nivel de formulario.',
+      advantages: ['Reglas declarativas y testeables por separado', 'Valor del formulario tipado de extremo a extremo'],
+      limitations: ['Los validadores de grupo requieren conocer la forma del formulario'],
+      alternatives: ['Template-driven forms: menos control y tipado', 'Signal Forms: API más reciente, se evaluará cuando sea estable para este caso']
+    }"
+  >
+    <div demo>
+      <app-release-form (submitted)="onCreated($event)" />
+      <p class="small text-body-secondary mt-3 mb-0">Prueba a elegir «prod» sin QA o DevOps, o una versión como «1.2».</p>
+    </div>
+  </app-case-study>
+
+  <app-case-study
+    heading="Lazy loading y guards"
+    [code]="guardCode"
+    [info]="{
+      problem: 'Las secciones restringidas no deben descargarse ni renderizarse si el usuario no tiene acceso.',
+      context: 'Funcionalidades activadas por flags o permisos (módulos de usuarios y permisos).',
+      constraints: ['Sin coste de bundle para quien no accede', 'Redirección explicable'],
+      decision: 'Rutas lazy por feature y guard funcional canMatch que devuelve un UrlTree.',
+      advantages: ['El chunk no se descarga si la ruta no coincide', 'Guard puro e inyectable, fácil de testear'],
+      limitations: ['Una flag en cliente no sustituye la autorización del backend'],
+      alternatives: ['canActivate: el chunk se descarga igualmente', 'Ocultar enlaces: no protege la ruta']
+    }"
+  >
+    <div demo class="d-flex flex-wrap align-items-center gap-3">
+      <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" role="switch" id="flag-admin" [checked]="flags.releaseAdmin()" (change)="toggleAdmin()" />
+        <label class="form-check-label" for="flag-admin">Flag <code>releaseAdmin</code></label>
+      </div>
+      <a routerLink="/cases/admin" class="btn btn-outline-secondary rounded-pill px-4">Abrir /cases/admin</a>
+      <span class="small text-body-secondary">Con la flag apagada, el guard redirige aquí con un aviso.</span>
+    </div>
+  </app-case-study>
+</div>

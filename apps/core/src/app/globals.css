@@ -1,0 +1,161 @@
+@import "@portfolio/design-tokens/tokens.css";
+@import "tailwindcss";
+@import "@portfolio/design-tokens/tailwind-theme.css";
+
+@source "../**/*.{tsx,ts,jsx,js}";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply min-h-full bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
+    line-height: var(--leading-normal);
+    overflow-x: clip;
+  }
+
+  /* Transición de tema sólo durante el cambio (ver ThemeProvider), nunca en la carga. */
+  html[data-theme-transition] *,
+  html[data-theme-transition] *::before,
+  html[data-theme-transition] *::after {
+    transition:
+      background-color var(--motion-base) var(--motion-ease),
+      border-color var(--motion-base) var(--motion-ease),
+      color var(--motion-base) var(--motion-ease),
+      fill var(--motion-base) var(--motion-ease) !important;
+  }
+
+  /* Una pista implícita `auto` no encoge por debajo del contenido nowrap y desborda en
+     móvil; por defecto, una columna que sí puede encoger. Las utilidades grid-cols-* prevalecen. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+    border-radius: var(--radius-xs);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-primary) 25%, transparent);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@layer components {
+  .container-pf {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--container-pad);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .hairline {
+    border-color: var(--color-border);
+  }
+
+  .grid-paper {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--color-border) 55%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 55%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 30%, transparent 75%);
+  }
+
+  /* Reveal: el estado oculto sólo aplica con JS activo y sin reducción de movimiento. */
+  .reveal {
+    transition:
+      opacity var(--motion-slow) var(--motion-ease-out),
+      transform var(--motion-slow) var(--motion-ease-out);
+  }
+  html[data-js] .reveal:not([data-visible]) {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+
+  .pf-enter {
+    animation: pf-enter var(--motion-slow) var(--motion-ease-out) both;
+  }
+
+  .diagram-flow {
+    stroke-dasharray: 6 6;
+    animation: diagram-dash 1.6s linear infinite;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-surface-2) 0%, var(--color-border) 50%, var(--color-surface-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+}
+
+@keyframes diagram-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes pf-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html[data-js] .reveal:not([data-visible]) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+}

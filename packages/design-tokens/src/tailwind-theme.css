@@ -1,0 +1,60 @@
+/**
+ * Proyección de los tokens a Tailwind v4. `inline` hace que las utilidades lean la
+ * variable en tiempo de ejecución: cambiar de tema no requiere recompilar.
+ * tokens.css se importa sin capa y prevalece sobre la capa `theme` de Tailwind.
+ */
+@theme inline {
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-surface-2: var(--color-surface-2);
+  --color-surface-inverse: var(--color-surface-inverse);
+  --color-foreground: var(--color-text);
+  --color-muted-foreground: var(--color-text-muted);
+  --color-subtle-foreground: var(--color-text-subtle);
+  --color-inverse-foreground: var(--color-text-inverse);
+  --color-border: var(--color-border);
+  --color-border-strong: var(--color-border-strong);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-primary-soft: var(--color-primary-soft);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-accent: var(--color-accent);
+  --color-ring: var(--color-ring);
+  --color-danger: var(--color-danger);
+  --color-danger-surface: var(--color-danger-surface);
+  --color-success: var(--color-success);
+  --color-success-surface: var(--color-success-surface);
+  --color-warning: var(--color-warning);
+  --color-warning-surface: var(--color-warning-surface);
+  --color-brand: var(--color-brand);
+  --color-brand-ink: var(--color-brand-ink);
+  --color-ev-professional: var(--color-evidence-professional);
+  --color-ev-complementary: var(--color-evidence-complementary);
+  --color-ev-skill: var(--color-evidence-skill);
+  --color-ev-demo: var(--color-evidence-demo);
+  --color-react: var(--brand-react);
+  --color-angular: var(--brand-angular);
+  --color-vue: var(--brand-vue);
+  --color-svelte: var(--brand-svelte);
+  --color-nextjs: var(--brand-nextjs);
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --text-display: var(--text-display);
+  --text-display--line-height: var(--leading-tight);
+  --text-display--letter-spacing: var(--tracking-tight);
+
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --ease-standard: var(--motion-ease);
+  --ease-emphasized: var(--motion-ease-out);
+}

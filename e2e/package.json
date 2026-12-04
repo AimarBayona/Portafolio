@@ -1,0 +1,19 @@
+{
+  "name": "@portfolio/e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Pruebas E2E, de accesibilidad y de rendimiento contra el ecosistema en ejecución (no forman parte de `turbo test`).",
+  "scripts": {
+    "integration": "node src/integration.mjs react angular vue svelte",
+    "overflow": "node src/integration.mjs --home",
+    "scenarios": "node src/scenarios-vue.mjs && node src/scenarios-svelte.mjs",
+    "a11y": "node src/a11y.mjs",
+    "vitals": "node src/vitals.mjs",
+    "all": "pnpm integration && pnpm overflow && pnpm scenarios && pnpm a11y"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright-core": "^1.65.2"
+  }
+}

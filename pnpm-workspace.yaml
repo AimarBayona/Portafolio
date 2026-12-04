@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "e2e"
+
+# Antes en apps/core/pnpm-workspace.yaml (un workspace anidado rompía la resolución de paquetes internos).
+allowBuilds:
+  sharp: false
+  unrs-resolver: false

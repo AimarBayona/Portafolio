@@ -1,0 +1,191 @@
+import { HOST_DEV_ORIGIN, toOrigin, type PortfolioFrameId } from "./frames";
+import {
+  createMessage,
+  isHostToFrameMessage,
+  truncate,
+  type FrameSection,
+  type FrameToHostPayload,
+} from "./messages";
+import { applyPortfolioTheme, getSystemTheme, type ThemeMode } from "./theme";
+
+export type ConnectToHostOptions = {
+  frameId: PortfolioFrameId;
+  /** Secciones navegables que el host puede mostrar en su propia navegación. */
+  sections: FrameSection[];
+  /** Origin del host. Por defecto `HOST_DEV_ORIGIN`. */
+  hostOrigin?: string;
+  /** El host solicita mostrar una sección. El frame decide cómo navegar. */
+  onNavigate?: (section: string) => void;
+  onTheme?: (theme: ThemeMode) => void;
+  onConnectionChange?: (connected: boolean) => void;
+  /** Ventana a observar (inyectable para tests). */
+  win?: Window;
+  /** Intervalo de reintento de FRAME_READY hasta recibir HOST_READY. */
+  retryMs?: number;
+  maxRetries?: number;
+};
+
+export type HostConnection = {
+  /** `true` cuando la app corre dentro de un iframe del host. */
+  readonly embedded: boolean;
+  isConnected(): boolean;
+  reportRoute(section: string): void;
+  reportInteraction(action: string, detail?: string): void;
+  reportError(error: unknown, fatal?: boolean): void;
+  disconnect(): void;
+};
+
+export function errorToMessage(error: unknown): string {
+  if (error instanceof Error) return truncate(error.message);
+  if (typeof error === "string") return truncate(error);
+  return "Error desconocido";
+}
+
+/**
+ * Conecta un microfrontend con el host.
+ *
+ * - Handshake idempotente: reenvía FRAME_READY hasta recibir HOST_READY (evita la carrera
+ *   "el frame habla antes de que el host escuche").
+ * - Valida `origin`, `source` (=== window.parent) y esquema de cada mensaje.
+ * - Reporta altura (ResizeObserver + rAF, sólo cuando cambia), ruta, errores e interacciones.
+ * - Fuera de un iframe funciona en modo standalone aplicando el tema del sistema.
+ * - `disconnect()` libera todos los listeners, observers y timers.
+ */
+export function connectToHost(options: ConnectToHostOptions): HostConnection {
+  const win = options.win ?? window;
+  const embedded = win.parent !== win;
+  const hostOrigin = toOrigin(options.hostOrigin ?? HOST_DEV_ORIGIN) ?? HOST_DEV_ORIGIN;
+  const { frameId } = options;
+  const retryMs = options.retryMs ?? 400;
+  const maxRetries = options.maxRetries ?? 25;
+
+  let connected = false;
+  let disposed = false;
+  let lastHeight = -1;
+  let lastRoute = "";
+  let rafId = 0;
+  let retries = 0;
+  let retryTimer: ReturnType<typeof setInterval> | undefined;
+  const cleanups: Array<() => void> = [];
+
+  const post = (payload: FrameToHostPayload) => {
+    if (!embedded || disposed) return;
+    win.parent.postMessage(createMessage(payload), hostOrigin);
+  };
+
+  const setConnected = (value: boolean) => {
+    if (connected === value) return;
+    connected = value;
+    options.onConnectionChange?.(value);
+  };
+
+  const setTheme = (theme: ThemeMode) => {
+    applyPortfolioTheme(theme);
+    options.onTheme?.(theme);
+  };
+
+  const reportHeight = () => {
+    rafId = 0;
+    const doc = win.document;
+    const height = Math.ceil(
+      Math.max(doc.body?.scrollHeight ?? 0, doc.body?.getBoundingClientRect().height ?? 0),
+    );
+    if (height === lastHeight) return;
+    lastHeight = height;
+    post({ type: "RESIZE", frameId, height });
+  };
+
+  const scheduleHeight = () => {
+    if (rafId || disposed) return;
+    rafId = win.requestAnimationFrame(reportHeight);
+  };
+
+  if (!embedded) {
+    setTheme(getSystemTheme());
+    const media = win.matchMedia?.("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setTheme(e.matches ? "dark" : "light");
+    media?.addEventListener("change", onChange);
+    cleanups.push(() => media?.removeEventListener("change", onChange));
+  } else {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== hostOrigin || event.source !== win.parent) return;
+      const data: unknown = event.data;
+      if (!isHostToFrameMessage(data)) return;
+
+      switch (data.type) {
+        case "HOST_READY":
+          if (data.frameId !== frameId) return;
+          if (retryTimer) clearInterval(retryTimer);
+          retryTimer = undefined;
+          setTheme(data.theme);
+          setConnected(true);
+          // Tras el handshake, el host necesita el estado actual completo.
+          lastHeight = -1;
+          scheduleHeight();
+          if (lastRoute) post({ type: "ROUTE", frameId, section: lastRoute });
+          break;
+        case "THEME":
+          setTheme(data.theme);
+          break;
+        case "NAVIGATE":
+          options.onNavigate?.(data.section);
+          break;
+      }
+    };
+    win.addEventListener("message", onMessage);
+    cleanups.push(() => win.removeEventListener("message", onMessage));
+
+    const announce = () => {
+      if (connected || retries >= maxRetries) {
+        if (retryTimer) clearInterval(retryTimer);
+        retryTimer = undefined;
+        return;
+      }
+      retries += 1;
+      post({ type: "FRAME_READY", frameId, sections: options.sections });
+    };
+    announce();
+    retryTimer = setInterval(announce, retryMs);
+    cleanups.push(() => retryTimer && clearInterval(retryTimer));
+
+    const RO = (win as Window & { ResizeObserver?: typeof ResizeObserver }).ResizeObserver;
+    if (typeof RO === "function" && win.document.body) {
+      const observer = new RO(scheduleHeight);
+      observer.observe(win.document.body);
+      cleanups.push(() => observer.disconnect());
+    }
+    scheduleHeight();
+
+    const onError = (event: ErrorEvent) => post({ type: "FRAME_ERROR", frameId, message: errorToMessage(event.error ?? event.message), fatal: false });
+    const onRejection = (event: PromiseRejectionEvent) => post({ type: "FRAME_ERROR", frameId, message: errorToMessage(event.reason), fatal: false });
+    win.addEventListener("error", onError);
+    win.addEventListener("unhandledrejection", onRejection);
+    cleanups.push(() => {
+      win.removeEventListener("error", onError);
+      win.removeEventListener("unhandledrejection", onRejection);
+    });
+  }
+
+  return {
+    embedded,
+    isConnected: () => connected,
+    reportRoute(section) {
+      if (section === lastRoute) return;
+      lastRoute = section;
+      if (connected) post({ type: "ROUTE", frameId, section });
+    },
+    reportInteraction(action, detail) {
+      if (connected) post({ type: "INTERACTION", frameId, action: truncate(action, 80), ...(detail ? { detail: truncate(detail, 200) } : {}) });
+    },
+    reportError(error, fatal = false) {
+      post({ type: "FRAME_ERROR", frameId, message: errorToMessage(error), fatal });
+    },
+    disconnect() {
+      if (disposed) return;
+      disposed = true;
+      if (rafId) win.cancelAnimationFrame(rafId);
+      cleanups.splice(0).forEach((fn) => fn());
+      setConnected(false);
+    },
+  };
+}

@@ -1,0 +1,5 @@
+/** Entrada base para los microfrontends Vite (Tailwind v4). */
+@import "./tokens.css";
+@import "tailwindcss";
+@import "./tailwind-theme.css";
+@import "./frame-base.css";
