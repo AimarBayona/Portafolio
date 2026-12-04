@@ -14,10 +14,10 @@ export const HOST_DEV_ORIGIN = "http://localhost:3000";
 
 /** URLs de desarrollo por microfrontend (puertos fijos, ver scripts `dev` de cada app). */
 export const FRAME_DEV_URLS: Record<PortfolioFrameId, string> = {
-  react: "http://localhost:3001",
-  vue: "http://localhost:3002",
-  svelte: "http://localhost:3003",
-  angular: "http://localhost:3004",
+  react: "https://portafolio-react-kohl.vercel.app/",
+  vue: "https://portafolio-vue-two.vercel.app/",
+  svelte: "https://portafolio-svelte-rose.vercel.app/",
+  angular: "https://portafolio-angular-liart.vercel.app/",
 };
 
 /**
