@@ -73,7 +73,10 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "define": {
+                "PORTFOLIO_HOST_ORIGIN": "'https://portafolio-eight-eta-54.vercel.app'"
+              }
             },
             "development": {
               "optimization": false,

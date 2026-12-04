@@ -16,7 +16,6 @@ export function StackStrata() {
     <figure className="rounded-lg border border-border bg-surface p-4 shadow-md sm:p-5" aria-labelledby="strata-caption">
       <div className="flex items-center justify-between border-b border-border pb-3">
         <span className="eyebrow">Recorrido de una solución</span>
-        <span className="font-mono text-[0.6875rem] text-subtle-foreground">fuente: CV</span>
       </div>
       <ol className="relative mt-4 grid gap-2">
         <span aria-hidden="true" className="absolute bottom-4 left-[0.6875rem] top-4 w-px bg-border-strong" />

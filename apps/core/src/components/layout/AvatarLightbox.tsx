@@ -12,7 +12,7 @@ const HEIGHT = 1536;
  * foco atrapado, Escape cierra y el foco vuelve al botón sin código adicional.
  * La ampliación usa el JPEG original (sin optimizador) para no perder calidad.
  */
-export function AvatarLightbox({ name }: { name: string }) {
+export function AvatarLightbox({ name }: Readonly<{ name: string }>) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const close = () => dialogRef.current?.close();
 
