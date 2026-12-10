@@ -11,7 +11,9 @@ import "./globals.css";
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display: "swap" });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 // Serif editorial sólo para acentos (un peso, dos estilos). Sin preload: no compite con el LCP.
-const instrumentSerif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap", preload: false });
+// Sólo cursiva: es el único estilo que usa --font-display, y aparece en el enunciado del hero
+// (candidato a LCP), por eso se precarga: un único woff2 en lugar de dos tardíos.
+const instrumentSerif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: "italic", display: "swap" });
 
 const description = `${profile.name} — ${profile.headline}. ${profile.positioning}`;
 

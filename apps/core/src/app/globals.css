@@ -217,9 +217,11 @@
   }
 }
 
+/* Parte de 0,4 y no de 0: Chrome descarta para LCP lo pintado a opacidad 0, y el hero
+   contiene el elemento LCP de la portada. */
 @keyframes pf-enter {
   from {
-    opacity: 0;
+    opacity: 0.4;
     transform: translateY(var(--motion-distance));
   }
 }

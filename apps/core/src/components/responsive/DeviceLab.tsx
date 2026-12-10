@@ -15,7 +15,8 @@ const BEZEL: Record<DeviceCategory, { radius: string; px: number }> = {
 };
 const STAGE_PAD = 16;
 
-const STAGE_MAX_HEIGHT = 0.72; // fracción del alto de la ventana disponible para el escenario
+/** Alto del escenario en CSS, igual en servidor y cliente: medirlo no desplaza el contenido (CLS 0). */
+const STAGE_HEIGHT = "max(20rem, 72svh)";
 
 /**
  * Laboratorio de dispositivos. El iframe recibe el ancho y alto CSS reales del dispositivo
@@ -37,19 +38,15 @@ export function DeviceLab({ routes }: { routes: Route[] }) {
   const device: Device | undefined = DEVICES.find((d) => d.id === deviceId);
   const category: DeviceCategory = device?.category ?? (size.width < 640 ? "phone" : size.width < 1024 ? "tablet" : size.width < 1600 ? "laptop" : "desktop");
 
-  // Medición del escenario: ResizeObserver (sin listeners de scroll ni lecturas en cada frame).
+  // Medición del escenario: un ResizeObserver cubre ancho y alto (sin listeners de scroll ni resize).
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const measure = () => setStage({ width: el.clientWidth, height: Math.max(320, window.innerHeight * STAGE_MAX_HEIGHT) });
+    const measure = () => setStage({ width: el.clientWidth, height: el.clientHeight });
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
+    return () => ro.disconnect();
   }, []);
 
   const bezel = BEZEL[category];
@@ -221,7 +218,7 @@ export function DeviceLab({ routes }: { routes: Route[] }) {
         <div
           ref={stageRef}
           className="relative grid place-items-center overflow-hidden rounded-b-lg border border-border bg-surface-2"
-          style={{ minHeight: stage ? Math.min(stage.height, frameH + pad * 2 + 24) : 420 }}
+          style={{ height: STAGE_HEIGHT }}
         >
           {stage ? (
             <div className="relative my-3" style={{ width: frameW + bezel.px * 2, height: frameH + bezel.px * 2 }}>
@@ -270,7 +267,7 @@ export function DeviceLab({ routes }: { routes: Route[] }) {
               </button>
             </div>
           ) : (
-            <div aria-hidden="true" className="skeleton m-6 h-80 w-48 rounded-[1.75rem]" />
+            <div aria-hidden="true" className="skeleton h-[80%] w-48 rounded-[1.75rem]" />
           )}
         </div>
         <p className="mt-3 text-xs text-muted-foreground">
