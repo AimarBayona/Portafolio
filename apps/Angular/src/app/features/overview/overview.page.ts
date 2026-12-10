@@ -48,8 +48,8 @@ const CONCEPTS: [string, string][] = [
       <div class="card"><div class="card-body">
         <p class="pf-eyebrow mb-2">Nota de integridad</p>
         <p class="mb-0 small">
-          Angular figura en la trayectoria documentada (Fundación Progresar y proyectos orientados a microfrontends). Este laboratorio es una
-          demostración propia con datos de ejemplo.
+          Angular figura en la trayectoria profesional que se detalla en el portafolio principal. Este laboratorio es una demostración propia:
+          los servicios, versiones y equipos son ficticios y no reproducen sistemas, código ni datos de ningún cliente.
         </p>
       </div></div>
     </div>

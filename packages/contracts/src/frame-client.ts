@@ -6,6 +6,7 @@ import {
   type FrameSection,
   type FrameToHostPayload,
 } from "./messages";
+import type { PaletteSeed } from "./palette";
 import { applyPortfolioTheme, getSystemTheme, type ThemeMode, type ThemePalette } from "./theme";
 
 export type ConnectToHostOptions = {
@@ -20,7 +21,7 @@ export type ConnectToHostOptions = {
   /** El host solicita mostrar una sección. El frame decide cómo navegar. */
   onNavigate?: (section: string) => void;
   /** Tema aplicado. `palette` llega sólo si el host la envía (hosts v2 previos no lo hacen). */
-  onTheme?: (theme: ThemeMode, palette?: ThemePalette) => void;
+  onTheme?: (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed) => void;
   onConnectionChange?: (connected: boolean) => void;
   /** Ventana a observar (inyectable para tests). */
   win?: Window;
@@ -95,9 +96,9 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
     options.onConnectionChange?.(value);
   };
 
-  const setTheme = (theme: ThemeMode, palette?: ThemePalette) => {
-    applyPortfolioTheme(theme, palette);
-    options.onTheme?.(theme, palette);
+  const setTheme = (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed) => {
+    applyPortfolioTheme(theme, palette, custom);
+    options.onTheme?.(theme, palette, custom);
   };
 
   const reportHeight = () => {
@@ -133,7 +134,7 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
           if (data.frameId !== frameId) return;
           if (retryTimer) clearInterval(retryTimer);
           retryTimer = undefined;
-          setTheme(data.theme, data.palette);
+          setTheme(data.theme, data.palette, data.custom);
           setConnected(true);
           // Tras el handshake, el host necesita el estado actual completo.
           lastHeight = -1;
@@ -141,7 +142,7 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
           if (lastRoute) post({ type: "ROUTE", frameId, section: lastRoute });
           break;
         case "THEME":
-          setTheme(data.theme, data.palette);
+          setTheme(data.theme, data.palette, data.custom);
           break;
         case "NAVIGATE":
           options.onNavigate?.(data.section);

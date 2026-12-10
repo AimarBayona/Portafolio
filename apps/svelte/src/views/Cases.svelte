@@ -17,15 +17,15 @@
       title: "Lista virtualizada",
       info: {
         problem: "Renderizar miles de filas crea miles de nodos: memoria, layout y scroll se degradan, sobre todo en móviles modestos.",
-        context: "Listados operativos (órdenes, pólizas, transacciones) con búsqueda y filtros en el cliente.",
+        context: "Listados operativos extensos (registros, eventos, compilaciones) con búsqueda y filtros en el cliente.",
         constraints: ["Sin dependencias", "Filtro instantáneo", "Alto de contenedor variable según breakpoint"],
         decision: "Ventana virtual con $derived para el rango visible, $state.raw para los datos y $effect + ResizeObserver para medir el contenedor.",
         advantages: ["DOM acotado (decenas de nodos) para 10 000 filas", "Derivados sin recalcular a mano", "Limpieza del observer garantizada"],
         limitations: ["Altura de fila fija", "Buscar con Ctrl+F del navegador no encuentra filas fuera de la ventana", "Lectores de pantalla ven sólo las filas montadas (se anuncian posición y tamaño)"],
         alternatives: ["Paginación: más simple, peor exploración", "content-visibility: auto: ayuda, pero mantiene todos los nodos"],
       },
-      code: `const orders = $state.raw(makeOrders(10_000));
-const filtered = $derived.by(() => orders.filter(match));
+      code: `const builds = $state.raw(makeBuilds(10_000));
+const filtered = $derived.by(() => builds.filter(match));
 const start = $derived(Math.max(0, Math.floor(scrollTop / ROW) - OVERSCAN));
 const end   = $derived(Math.min(filtered.length, Math.ceil((scrollTop + viewport) / ROW) + OVERSCAN));
 const visible = $derived(filtered.slice(start, end));`,

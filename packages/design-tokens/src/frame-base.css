@@ -33,6 +33,20 @@ body {
   outline-offset: 2px;
 }
 
+/*
+ * Affordance de clic: Tailwind v4 dejó de poner `cursor: pointer` en los botones. Capa `base`
+ * y :where() (especificidad 0): cualquier utilidad cursor-* explícita prevalece.
+ * Misma regla en apps/core/src/app/globals.css.
+ */
+@layer base {
+  :where(button, [role="button"], [role="tab"], [role="option"], [role="switch"], summary, select, label:has(input:not(:disabled)), input[type="checkbox"], input[type="radio"], input[type="color"], input[type="range"], input[type="file"]):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :where(button, input, select, textarea, [role="button"]):is(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+}
+
 ::selection {
   background: color-mix(in srgb, var(--color-brand) 30%, transparent);
 }

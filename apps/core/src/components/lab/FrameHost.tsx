@@ -23,9 +23,9 @@ function readHash() {
 
 export function FrameHost({ frameId, src }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const { theme, palette } = useTheme();
+  const { theme, palette, customSeed } = useTheme();
   const [initialSection] = useState(readHash);
-  const bridge = useFrameBridge({ frameId, src, theme, palette, iframeRef, initialSection });
+  const bridge = useFrameBridge({ frameId, src, theme, palette, custom: customSeed, iframeRef, initialSection });
   const meta = FRAME_META[frameId];
 
   const statusLabel = STATUS_LABEL[bridge.status];

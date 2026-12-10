@@ -15,24 +15,24 @@ const f = page.frameLocator("iframe");
 const bus = () => page.locator("aside ol").innerText();
 
 // 1. Lista virtualizada
-await f.getByRole("region", { name: "Lista virtualizada de órdenes" }).waitFor();
+await f.getByRole("region", { name: "Lista virtualizada de compilaciones" }).waitFor();
 const domRows = Number(await f.getByTestId("dom-rows").innerText());
-const liCount = await f.locator('[aria-label="Lista virtualizada de órdenes"] li').count();
+const liCount = await f.locator('[aria-label="Lista virtualizada de compilaciones"] li').count();
 ok(domRows < 40 && liCount === domRows, `10 000 filas con ${liCount} nodos en el DOM`);
-await f.getByRole("region", { name: "Lista virtualizada de órdenes" }).evaluate((el) => (el.scrollTop = 44 * 5000));
+await f.getByRole("region", { name: "Lista virtualizada de compilaciones" }).evaluate((el) => (el.scrollTop = 44 * 5000));
 await page.waitForTimeout(300);
-const firstVisible = await f.locator('[aria-label="Lista virtualizada de órdenes"] li').first().getAttribute("aria-posinset");
+const firstVisible = await f.locator('[aria-label="Lista virtualizada de compilaciones"] li').first().getAttribute("aria-posinset");
 ok(Number(firstVisible) > 4900, `scroll a la fila ~5000 monta la ventana correcta (posinset ${firstVisible})`);
 await page.waitForTimeout(400);
 ok((await bus()).includes("virtual-list-scroll"), "INTERACTION virtual-list-scroll en el bus");
-await f.getByLabel("Buscar por código o cliente").fill("ORD-00042");
+await f.getByLabel("Buscar por código o proyecto").fill("BLD-00042");
 await page.waitForTimeout(200);
-ok((await f.locator('[aria-label="Lista virtualizada de órdenes"] li').count()) === 1, "filtro por código devuelve una fila");
+ok((await f.locator('[aria-label="Lista virtualizada de compilaciones"] li').count()) === 1, "filtro por código devuelve una fila");
 await f.getByLabel("Buscar por código o cliente").fill("");
-await f.getByLabel("Estado").selectOption("rechazada");
+await f.getByLabel("Estado").selectOption("fallida");
 await page.waitForTimeout(200);
-const statuses = await f.locator('[aria-label="Lista virtualizada de órdenes"] li span.rounded-full').allInnerTexts();
-ok(statuses.length > 0 && statuses.every((s) => s === "rechazada"), "filtro por estado coherente");
+const statuses = await f.locator('[aria-label="Lista virtualizada de compilaciones"] li span.rounded-full').allInnerTexts();
+ok(statuses.length > 0 && statuses.every((s) => s === "fallida"), "filtro por estado coherente");
 
 // 2. Transiciones
 await f.getByRole("tab", { name: "Transiciones con propósito" }).click();

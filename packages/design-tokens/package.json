@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test": "node --test test/contrast.test.mjs"
+    "test": "node --test test/contrast.test.mjs",
+    "palettes": "node scripts/generate-palettes.mjs"
   },
   "exports": {
     "./tokens.css": "./src/tokens.css",

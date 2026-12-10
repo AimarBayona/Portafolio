@@ -1,4 +1,5 @@
 import { isPortfolioFrameId, type PortfolioFrameId } from "./frames";
+import { isPaletteSeed, type PaletteSeed } from "./palette";
 import { isThemeMode, isThemePalette, type ThemeMode, type ThemePalette } from "./theme";
 
 /**
@@ -7,7 +8,8 @@ import { isThemeMode, isThemePalette, type ThemeMode, type ThemePalette } from "
  * Extensiones aditivas de v2 (FRAME_PING/FRAME_PONG/FRAME_DISCONNECT): un frame antiguo
  * ignora FRAME_PING y el host sólo vigila el latido tras recibir el primer FRAME_PONG.
  * `palette` (opcional en HOST_READY/THEME) también es aditivo: un frame antiguo aplica
- * sólo el modo; uno actual, modo y paleta.
+ * sólo el modo; uno actual, modo y paleta. `custom` (semilla de la paleta personalizada,
+ * tres colores hex) acompaña a `palette: "custom"`: cada frame deriva los mismos tokens.
  */
 export const PORTFOLIO_MESSAGE_VERSION = 2 as const;
 
@@ -21,8 +23,8 @@ type Envelope = { v: typeof PORTFOLIO_MESSAGE_VERSION; channel: typeof PORTFOLIO
 /** Host → Frame */
 export type HostToFrameMessage = Envelope &
   (
-    | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode; palette?: ThemePalette }
-    | { type: "THEME"; theme: ThemeMode; palette?: ThemePalette }
+    | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed }
+    | { type: "THEME"; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed }
     | { type: "NAVIGATE"; section: string }
     /** Latido del host: el frame debe contestar FRAME_PONG con el mismo `nonce`. */
     | { type: "FRAME_PING"; frameId: PortfolioFrameId; nonce: number }
@@ -90,6 +92,11 @@ function isOptionalPalette(value: unknown): boolean {
   return value === undefined || isThemePalette(value);
 }
 
+/** Semilla opcional: ausente es válida; presente, tres colores `#rrggbb` exactos. */
+function isOptionalSeed(value: unknown): boolean {
+  return value === undefined || isPaletteSeed(value);
+}
+
 function hasEnvelope(data: unknown): data is Record<string, unknown> {
   return (
     isRecord(data) &&
@@ -103,9 +110,9 @@ export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage 
   if (!hasEnvelope(data)) return false;
   switch (data["type"]) {
     case "HOST_READY":
-      return isPortfolioFrameId(data["frameId"]) && isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]);
+      return isPortfolioFrameId(data["frameId"]) && isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]) && isOptionalSeed(data["custom"]);
     case "THEME":
-      return isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]);
+      return isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]) && isOptionalSeed(data["custom"]);
     case "NAVIGATE":
       return isSectionId(data["section"]);
     case "FRAME_PING":

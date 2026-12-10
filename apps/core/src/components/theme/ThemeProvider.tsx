@@ -2,13 +2,19 @@
 
 import {
   applyPortfolioTheme,
+  CUSTOM_PALETTE_STORAGE_KEY,
+  DEFAULT_CUSTOM_SEED,
   DEFAULT_PALETTE,
+  derivePalette,
   getSystemTheme,
+  isPaletteSeed,
   isThemePalette,
   isThemePreference,
   PALETTE_STORAGE_KEY,
+  PRESET_PALETTES,
   resolveTheme,
   THEME_STORAGE_KEY,
+  type PaletteSeed,
   type ThemeMode,
   type ThemePalette,
   type ThemePreference,
@@ -19,17 +25,22 @@ type ThemeContextValue = {
   preference: ThemePreference;
   theme: ThemeMode;
   palette: ThemePalette;
+  /** Semilla de la paleta personalizada (la última guardada o la de defecto). */
+  customSeed: PaletteSeed;
   setPreference: (preference: ThemePreference) => void;
   setPalette: (palette: ThemePalette) => void;
+  /** Guarda la semilla y activa la paleta personalizada. Se aplica al instante (sin transición). */
+  setCustomSeed: (seed: PaletteSeed) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 /**
  * Script bloqueante que fija modo y paleta antes del primer pintado (sin destello).
- * Se serializa como string: debe ser autosuficiente.
+ * Para la paleta personalizada aplica los tokens ya derivados que se guardaron al elegirla
+ * (`{ seed, light, dark }`): el script no necesita el generador. Debe ser autosuficiente.
  */
-export const themeInitScript = `(function(){try{var r=document.documentElement;var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var c=localStorage.getItem(${JSON.stringify(PALETTE_STORAGE_KEY)});var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(p==='light'||p==='dark')?p:(d?'dark':'light');r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t;r.dataset.palette=(c==='ivory'||c==='forest'||c==='eclipse')?c:${JSON.stringify(DEFAULT_PALETTE)};r.dataset.js='';}catch(e){}})();`;
+export const themeInitScript = `(function(){try{var r=document.documentElement;var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var c=localStorage.getItem(${JSON.stringify(PALETTE_STORAGE_KEY)});var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(p==='light'||p==='dark')?p:(d?'dark':'light');r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t;var ok=${JSON.stringify([...PRESET_PALETTES, "custom"])};r.dataset.palette=ok.indexOf(c)>-1?c:${JSON.stringify(DEFAULT_PALETTE)};if(c==='custom'){var x=JSON.parse(localStorage.getItem(${JSON.stringify(CUSTOM_PALETTE_STORAGE_KEY)})||'null');var m=x&&x[t];if(m){for(var k in m){if(k.indexOf('--')===0)r.style.setProperty(k,String(m[k]));}r.dataset.customPalette='init';}else{r.dataset.palette=${JSON.stringify(DEFAULT_PALETTE)};}}r.dataset.js='';}catch(e){}})();`;
 
 /* Store externo: preferencias persistidas + preferencia del sistema. */
 const listeners = new Set<() => void>();
@@ -48,8 +59,19 @@ function readPreference(): ThemePreference {
   return isThemePreference(stored) ? stored : "system";
 }
 
+function readCustomSeed(): PaletteSeed | null {
+  try {
+    const parsed: unknown = JSON.parse(read(CUSTOM_PALETTE_STORAGE_KEY) ?? "null");
+    const seed = typeof parsed === "object" && parsed !== null ? (parsed as { seed?: unknown }).seed : null;
+    return isPaletteSeed(seed) ? seed : null;
+  } catch {
+    return null;
+  }
+}
+
 function readPalette(): ThemePalette {
   const stored = read(PALETTE_STORAGE_KEY);
+  if (stored === "custom" && !readCustomSeed()) return DEFAULT_PALETTE;
   return isThemePalette(stored) ? stored : DEFAULT_PALETTE;
 }
 
@@ -66,7 +88,8 @@ function subscribe(listener: () => void) {
   listeners.add(listener);
   const media = window.matchMedia("(prefers-color-scheme: dark)");
   // Otra pestaña cambió la preferencia: se sincroniza sin recargar.
-  const onStorage = (e: StorageEvent) => (e.key === THEME_STORAGE_KEY || e.key === PALETTE_STORAGE_KEY) && emit();
+  const keys = [THEME_STORAGE_KEY, PALETTE_STORAGE_KEY, CUSTOM_PALETTE_STORAGE_KEY];
+  const onStorage = (e: StorageEvent) => e.key !== null && keys.includes(e.key) && emit();
   media.addEventListener("change", emit);
   window.addEventListener("storage", onStorage);
   return () => {
@@ -76,40 +99,52 @@ function subscribe(listener: () => void) {
   };
 }
 
-const getSnapshot = () => `${readPreference()}:${getSystemTheme()}:${readPalette()}`;
-const getServerSnapshot = () => `system:light:${DEFAULT_PALETTE}`;
+const seedKey = (s: PaletteSeed | null) => (s ? `${s.base}${s.ink}${s.accent}` : "");
+const getSnapshot = () => `${readPreference()}|${getSystemTheme()}|${readPalette()}|${seedKey(readCustomSeed())}`;
+const getServerSnapshot = () => `system|light|${DEFAULT_PALETTE}|`;
+
+function parseSeedKey(key: string): PaletteSeed | null {
+  const seed = { base: key.slice(0, 7), ink: key.slice(7, 14), accent: key.slice(14, 21) };
+  return isPaletteSeed(seed) ? seed : null;
+}
 
 /**
  * Aplica el tema con una transición acotada. Con View Transitions (Chromium, Safari 18)
  * el cambio es un fundido de una sola captura; si no, se animan sólo los colores durante
- * 260 ms mediante `data-theme-transition`. Con reduced-motion, cambio inmediato.
+ * 320 ms mediante `data-theme-transition`. Con reduced-motion, cambio inmediato. Retocar la
+ * semilla personalizada (mismo modo y paleta) también es inmediato: el usuario arrastra.
  */
-function commitTheme(mode: ThemeMode, palette: ThemePalette) {
+function commitTheme(mode: ThemeMode, palette: ThemePalette, seed: PaletteSeed | null) {
   const root = document.documentElement;
-  if (root.dataset["theme"] === mode && root.dataset["palette"] === palette) return;
+  const custom = palette === "custom" ? (seed ?? undefined) : undefined;
+  const apply = () => applyPortfolioTheme(mode, palette, custom);
+  const same = root.dataset["theme"] === mode && root.dataset["palette"] === palette;
+  if (same) return apply(); // sólo la semilla (o nada) cambió: idempotente e instantáneo
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return applyPortfolioTheme(mode, palette);
+  if (reduce) return apply();
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   if (typeof doc.startViewTransition === "function") {
     root.setAttribute("data-theme-vt", "");
-    const vt = doc.startViewTransition(() => applyPortfolioTheme(mode, palette)) as { finished?: Promise<unknown> };
+    const vt = doc.startViewTransition(apply) as { finished?: Promise<unknown> };
     void vt.finished?.finally(() => root.removeAttribute("data-theme-vt"));
     return;
   }
   root.setAttribute("data-theme-transition", "");
-  applyPortfolioTheme(mode, palette);
-  window.setTimeout(() => root.removeAttribute("data-theme-transition"), 260);
+  apply();
+  window.setTimeout(() => root.removeAttribute("data-theme-transition"), 320);
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const [pref, , pal] = snapshot.split(":") as [ThemePreference, ThemeMode, ThemePalette];
+  const [pref, , pal, key] = snapshot.split("|") as [ThemePreference, ThemeMode, ThemePalette, string];
   const theme = resolveTheme(pref);
   const palette = pal;
+  // Identidad estable mientras la semilla no cambie (la clave es su valor).
+  const customSeed = useMemo(() => parseSeedKey(key) ?? DEFAULT_CUSTOM_SEED, [key]);
 
   useEffect(() => {
     // Se lee el estado real (no el snapshot de hidratación) para no aplicar un tema transitorio.
-    commitTheme(resolveTheme(readPreference()), readPalette());
+    commitTheme(resolveTheme(readPreference()), readPalette(), readCustomSeed());
   }, [snapshot]);
 
   const setPreference = useCallback((next: ThemePreference) => {
@@ -117,12 +152,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     emit();
   }, []);
 
-  const setPalette = useCallback((next: ThemePalette) => {
-    write(PALETTE_STORAGE_KEY, next === DEFAULT_PALETTE ? null : next);
+  const setCustomSeed = useCallback((seed: PaletteSeed) => {
+    if (!isPaletteSeed(seed)) return;
+    // Se guardan también los tokens derivados de ambos modos: el script sin destello los aplica tal cual.
+    write(CUSTOM_PALETTE_STORAGE_KEY, JSON.stringify({ seed, light: derivePalette(seed, "light"), dark: derivePalette(seed, "dark") }));
+    write(PALETTE_STORAGE_KEY, "custom");
     emit();
   }, []);
 
-  const value = useMemo(() => ({ preference: pref, theme, palette, setPreference, setPalette }), [pref, theme, palette, setPreference, setPalette]);
+  const setPalette = useCallback(
+    (next: ThemePalette) => {
+      if (next === "custom") return setCustomSeed(readCustomSeed() ?? DEFAULT_CUSTOM_SEED);
+      write(PALETTE_STORAGE_KEY, next === DEFAULT_PALETTE ? null : next);
+      emit();
+    },
+    [setCustomSeed],
+  );
+
+  const value = useMemo(
+    () => ({ preference: pref, theme, palette, customSeed, setPreference, setPalette, setCustomSeed }),
+    [pref, theme, palette, customSeed, setPreference, setPalette, setCustomSeed],
+  );
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }
 

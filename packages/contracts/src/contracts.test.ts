@@ -8,6 +8,10 @@ import {
   PORTFOLIO_MESSAGE_VERSION,
   parseOriginList,
   resolveHostOrigin,
+  contrast,
+  derivePalette,
+  PALETTE_TOKEN_KEYS,
+  type PaletteSeed,
 } from "./index";
 
 const HOST = "http://localhost:3000";
@@ -24,6 +28,15 @@ describe("esquemas de mensajes", () => {
     expect(isHostToFrameMessage(createMessage({ type: "HOST_READY", frameId: "vue", theme: "light", palette: "forest" }))).toBe(true);
     expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", palette: "neon" as never }))).toBe(false);
     expect(isHostToFrameMessage(createMessage({ type: "HOST_READY", frameId: "vue", theme: "light", palette: 1 as never }))).toBe(false);
+  });
+
+  it("semilla personalizada: opcional y con tres colores #rrggbb exactos", () => {
+    const custom = { base: "#f3efe7", ink: "#1d1b2e", accent: "#6c5ce7" };
+    expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", palette: "custom", custom }))).toBe(true);
+    expect(isHostToFrameMessage(createMessage({ type: "HOST_READY", frameId: "react", theme: "light", palette: "custom", custom }))).toBe(true);
+    for (const bad of [{ ...custom, accent: "red" }, { ...custom, base: "#fff" }, { base: custom.base, ink: custom.ink }, "x"]) {
+      expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", palette: "custom", custom: bad as never }))).toBe(false);
+    }
   });
 
   it("rechaza versión, canal, tipos y payloads inválidos", () => {
@@ -111,12 +124,27 @@ describe("connectToHost (lado frame)", () => {
     const conn = connectToHost({ frameId: "angular", sections: [], win, hostOrigin: HOST, onTheme });
     emit(createMessage({ type: "HOST_READY", frameId: "angular", theme: "dark", palette: "forest" }));
     expect(document.documentElement.dataset["palette"]).toBe("forest");
-    expect(onTheme).toHaveBeenLastCalledWith("dark", "forest");
+    expect(onTheme).toHaveBeenLastCalledWith("dark", "forest", undefined);
     emit(createMessage({ type: "THEME", theme: "light" }));
     expect(document.documentElement.dataset["theme"]).toBe("light");
     expect(document.documentElement.dataset["palette"]).toBe("forest");
     emit(createMessage({ type: "THEME", theme: "light", palette: "eclipse" }));
     expect(document.documentElement.dataset["palette"]).toBe("eclipse");
+    conn.disconnect();
+  });
+
+  it("paleta personalizada: aplica los tokens derivados en línea, re-deriva al cambiar de modo y los retira al salir", () => {
+    const { win, emit } = createFrameWindow();
+    const conn = connectToHost({ frameId: "vue", sections: [], win, hostOrigin: HOST });
+    const root = document.documentElement;
+    const custom = { base: "#f3efe7", ink: "#1d1b2e", accent: "#6c5ce7" };
+    emit(createMessage({ type: "HOST_READY", frameId: "vue", theme: "light", palette: "custom", custom }));
+    expect(root.dataset["palette"]).toBe("custom");
+    expect(root.style.getPropertyValue("--color-background")).toBe(derivePalette(custom, "light")["--color-background"]);
+    emit(createMessage({ type: "THEME", theme: "dark" }));
+    expect(root.style.getPropertyValue("--color-background")).toBe(derivePalette(custom, "dark")["--color-background"]);
+    emit(createMessage({ type: "THEME", theme: "dark", palette: "ivory" }));
+    expect(PALETTE_TOKEN_KEYS.every((k) => root.style.getPropertyValue(k) === "")).toBe(true);
     conn.disconnect();
   });
 
@@ -209,5 +237,42 @@ describe("latido y desconexión", () => {
     win.dispatchEvent(new Event("pagehide"));
     expect(parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "FRAME_DISCONNECT", reason: "pagehide" }), HOST);
     conn.disconnect();
+  });
+});
+
+describe("derivePalette (paleta personalizada)", () => {
+  /** PRNG determinista: los mismos 300 casos en cada ejecución. */
+  function* seeds(n: number): Generator<PaletteSeed> {
+    let x = 0x2f6b9d3;
+    const next = () => ((x = (x * 1103515245 + 12345) >>> 0) & 0xffffff).toString(16).padStart(6, "0");
+    for (let i = 0; i < n; i++) yield { base: `#${next()}`, ink: `#${next()}`, accent: `#${next()}` };
+  }
+  const AA: [string, string[]][] = [
+    ...["--color-text", "--color-text-muted", "--color-text-subtle", "--color-primary-ink"].map((fg): [string, string[]] => [fg, ["--color-background", "--color-surface", "--color-surface-2", "--color-primary-soft"]]),
+    ...["--color-danger", "--color-success", "--color-warning"].map((fg): [string, string[]] => [fg, ["--color-background", "--color-surface", "--color-surface-2", `${fg}-surface`]]),
+    ...["professional", "complementary", "skill", "demo"].map((e): [string, string[]] => [`--color-evidence-${e}`, ["--color-background", "--color-surface"]]),
+    ...["nextjs", "react", "angular", "vue", "svelte"].map((b): [string, string[]] => [`--brand-${b}-ink`, ["--color-background", "--color-surface"]]),
+    ["--color-primary-foreground", ["--color-primary", "--color-primary-hover"]],
+    ["--color-secondary-foreground", ["--color-secondary"]],
+    ["--color-text-inverse", ["--color-surface-inverse"]],
+    ["--color-accent-inverse", ["--color-surface-inverse"]],
+  ];
+
+  it("cualquier semilla produce pares AA (4,5:1) en claro y oscuro", () => {
+    const failures: string[] = [];
+    for (const seed of seeds(300)) {
+      for (const mode of ["light", "dark"] as const) {
+        const t = derivePalette(seed, mode) as Record<string, string>;
+        for (const [fg, bgs] of AA) for (const bg of bgs) {
+          const ratio = contrast(t[fg]!, t[bg]!);
+          if (ratio < 4.5) failures.push(`${JSON.stringify(seed)} ${mode} ${fg}/${bg} ${ratio.toFixed(2)}`);
+        }
+      }
+    }
+    expect(failures.slice(0, 5)).toEqual([]);
+  });
+
+  it("produce exactamente las claves declaradas", () => {
+    expect(Object.keys(derivePalette({ base: "#ffffff", ink: "#000000", accent: "#00aa55" }, "light")).sort()).toEqual([...PALETTE_TOKEN_KEYS].sort());
   });
 });

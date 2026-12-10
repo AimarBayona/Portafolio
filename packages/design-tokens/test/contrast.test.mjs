@@ -1,10 +1,11 @@
-// Verificación WCAG 2.2 AA de las seis combinaciones paleta × modo de tokens.css.
+// Verificación WCAG 2.2 AA de todas las combinaciones paleta × modo de tokens.css.
 // Resuelve la cascada tal como la aplica el navegador (ver cabecera de tokens.css) y
 // calcula el contraste de cada par texto/fondo que usan los componentes.
 // Sin dependencias: `node --test`.
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { currentGenerated, readSeeds, renderGenerated } from "../scripts/generate-palettes.mjs";
 
 const css = readFileSync(new URL("../src/tokens.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -20,7 +21,7 @@ function block(selector) {
   throw new Error(`Bloque no encontrado: ${selector}`);
 }
 
-const PALETTES = ["ivory", "forest", "eclipse"];
+const PALETTES = ["ivory", "forest", "eclipse", ...readSeeds().map((p) => p.id)];
 const MODES = ["light", "dark"];
 
 const base = block(":root");
@@ -129,4 +130,8 @@ test("las muestras del selector (PALETTE_META en contracts) coinciden con los to
     const used = new Set(MODES.flatMap((mode) => Object.values(resolveTokens(palette, mode)).map((v) => v.toLowerCase())));
     for (const hex of swatch) assert.ok(used.has(hex), `${palette}: ${hex} no está en tokens.css`);
   }
+});
+
+test("las paletas generadas de tokens.css están al día con sus semillas (pnpm palettes)", () => {
+  assert.equal(currentGenerated(), renderGenerated());
 });

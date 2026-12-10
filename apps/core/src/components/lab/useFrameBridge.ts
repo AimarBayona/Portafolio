@@ -1,6 +1,6 @@
 "use client";
 
-import { postToFrame, readFrameMessage, toOrigin, type FrameSection, type PortfolioFrameId, type ThemeMode, type ThemePalette } from "@portfolio/contracts";
+import { postToFrame, readFrameMessage, toOrigin, type FrameSection, type PaletteSeed, type PortfolioFrameId, type ThemeMode, type ThemePalette } from "@portfolio/contracts";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { FRAME_HANDSHAKE_TIMEOUT_MS, FRAME_HEARTBEAT_MS } from "@/config/site";
 
@@ -19,6 +19,8 @@ type Options = {
   src: string;
   theme: ThemeMode;
   palette: ThemePalette;
+  /** Semilla de la paleta personalizada (sólo con palette = "custom"). */
+  custom?: PaletteSeed;
   iframeRef: RefObject<HTMLIFrameElement | null>;
   /** Sección solicitada al abrir (p. ej. desde el hash de la URL). */
   initialSection?: string;
@@ -28,7 +30,7 @@ type Options = {
  * Puente host ↔ frame. Encapsula el ciclo de vida de un microfrontend:
  * ver `FrameStatus`. Cada iframe tiene su propio puente: un fallo no afecta a los demás.
  */
-export function useFrameBridge({ frameId, src, theme, palette, iframeRef, initialSection }: Options) {
+export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef, initialSection }: Options) {
   const origin = toOrigin(src) ?? src;
   const [status, setStatus] = useState<FrameStatus>("connecting");
   const [attempt, setAttempt] = useState(0);
@@ -39,7 +41,7 @@ export function useFrameBridge({ frameId, src, theme, palette, iframeRef, initia
   const [log, setLog] = useState<LogEntry[]>([]);
 
   const seq = useRef(0);
-  const themeRef = useRef({ theme, palette });
+  const themeRef = useRef<{ theme: ThemeMode; palette: ThemePalette; custom?: PaletteSeed }>({ theme, palette, ...(palette === "custom" && custom ? { custom } : {}) });
   const pendingSection = useRef(initialSection);
   const readyRef = useRef(false);
   /** El frame soporta latido (contestó al menos un FRAME_PONG). */
@@ -160,11 +162,14 @@ export function useFrameBridge({ frameId, src, theme, palette, iframeRef, initia
     };
   }, [attempt, origin, frameId, iframeRef, addLog, send]);
 
-  // Propagación de modo y paleta a un frame ya conectado.
+  // Propagación de modo y paleta a un frame ya conectado. La semilla se compara por valor
+  // (clave estable) para no reenviar THEME por una identidad de objeto nueva.
+  const customKey = palette === "custom" && custom ? `${custom.base}${custom.ink}${custom.accent}` : "";
   useEffect(() => {
-    themeRef.current = { theme, palette };
-    if (readyRef.current) send({ type: "THEME", theme, palette });
-  }, [theme, palette, send]);
+    const extra = customKey ? { custom: { base: customKey.slice(0, 7), ink: customKey.slice(7, 14), accent: customKey.slice(14, 21) } } : {};
+    themeRef.current = { theme, palette, ...extra };
+    if (readyRef.current) send({ type: "THEME", theme, palette, ...extra });
+  }, [theme, palette, customKey, send]);
 
   const navigate = useCallback(
     (section: string) => {
