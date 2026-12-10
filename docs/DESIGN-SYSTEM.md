@@ -61,7 +61,7 @@ Cascada en `tokens.css`: `:root` (ivory claro) → `[data-theme="dark"]` → `[d
 
 ## Contraste (WCAG 2.2 AA)
 
-`packages/design-tokens/test/contrast.test.mjs` (`pnpm test`) resuelve la cascada de `tokens.css` para las seis combinaciones paleta × modo y comprueba: texto, muted, subtle y primary-ink sobre todas las superficies (≥ 4,5), estados y niveles de evidencia, foregrounds de rellenos, anillo de foco (≥ 3), `accent-inverse` sobre la superficie invertida, que cada bloque oscuro redefine todas las claves del claro, que los canales `-rgb` coinciden y que las muestras de `PALETTE_META` existen en los tokens. Además, axe-core audita el host y los frames en las seis combinaciones (ver `docs/TESTING.md`).
+`packages/design-tokens/test/contrast.test.mjs` (`pnpm test`) resuelve la cascada de `tokens.css` para las 16 combinaciones paleta × modo y comprueba: texto, muted, subtle y primary-ink sobre todas las superficies (≥ 4,5), estados y niveles de evidencia, foregrounds de rellenos, anillo de foco (≥ 3), `accent-inverse` sobre la superficie invertida, que cada bloque oscuro redefine todas las claves del claro, que los canales `-rgb` coinciden y que las muestras de `PALETTE_META` existen en los tokens. Además, axe-core audita el host y los frames en cada paleta y modo (ver `docs/TESTING.md`).
 
 ## Movimiento
 

@@ -137,6 +137,22 @@ describe("mapa Full Stack", () => {
       }
   });
 
+  it("los mensajes de secuencia unen nodos del mapa; las notas son locales", () => {
+    for (const j of JOURNEYS)
+      for (const s of j.steps)
+        for (const m of s.seq ?? []) {
+          expect(ids.has(m.from) && ids.has(m.to), `${j.id}: ${m.from}>${m.to}`).toBe(true);
+          expect(m.kind === "note" ? m.from === m.to : m.from !== m.to, `${j.id}: ${m.label}`).toBe(true);
+        }
+  });
+
+  it("toda conexión asíncrona documenta su contrato y su manejo de fallos", () => {
+    for (const e of MAP_EDGES.filter((x) => x.kind === "async")) {
+      expect(e.contract, `${e.from}>${e.to}`).toBeDefined();
+      expect(e.contract!.onFailure.length, `${e.from}>${e.to}`).toBeGreaterThan(0);
+    }
+  });
+
   it("un nodo profesional sólo nombra tecnologías del stack de alguna experiencia", () => {
     // Integridad: el mapa no puede ascender a "profesional" lo que el CV no respalda.
     const stack = new Set(experiences.filter((e) => e.evidence === "professional").flatMap((e) => e.stack));

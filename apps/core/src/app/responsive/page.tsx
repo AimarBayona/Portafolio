@@ -67,11 +67,11 @@ export default function ResponsivePage() {
             </li>
             <li className="rounded-md border border-border bg-surface p-4">
               <span className="font-mono text-xs text-muted-foreground">e2e/src/a11y.mjs</span>
-              <p className="mt-1">Auditoría axe-core (WCAG 2.2 A/AA) del host y de los cuatro microfrontends en modo claro y oscuro.</p>
+              <p className="mt-1">Auditoría axe-core (WCAG 2.2 A/AA) del host y de los cuatro microfrontends en cada paleta, en modo claro y oscuro.</p>
             </li>
             <li className="rounded-md border border-border bg-surface p-4">
               <span className="font-mono text-xs text-muted-foreground">packages/design-tokens/test/contrast.test.mjs</span>
-              <p className="mt-1">Contraste AA de cada par texto/fondo en las seis combinaciones de paleta y modo, calculado desde tokens.css.</p>
+              <p className="mt-1">Contraste AA de cada par texto/fondo en las 16 combinaciones de paleta y modo, calculado desde tokens.css.</p>
             </li>
           </ul>
         </Chapter>

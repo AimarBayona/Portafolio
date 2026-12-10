@@ -483,39 +483,291 @@ export const MAP_NODES: MapNode[] = [
   },
 ];
 
+/**
+ * Contrato de una conexión: qué viaja, qué ocurre si falla y qué garantiza.
+ * Es ilustrativo (datos ficticios): describe el patrón, no el sistema de un cliente.
+ */
+export type EdgeContract = {
+  /** Protocolo o mecanismo. */
+  via: string;
+  /** Qué transporta: cabeceras, campos, metadatos. */
+  carries: string[];
+  /** Respuesta o confirmación esperada. */
+  reply: string;
+  /** Qué pasa cuando falla. */
+  onFailure: string;
+  /** Garantía o regla de diseño (idempotencia, atomicidad, quién decide…). */
+  guarantee: string;
+  sample?: { label: string; code: string };
+};
+
 /** `sync`: llamada que espera respuesta. `async`: mensaje. `flow`: secuencia de trabajo (entrega, calidad). */
-export type MapEdge = { from: string; to: string; kind: "sync" | "async" | "flow"; label?: string };
+export type MapEdge = { from: string; to: string; kind: "sync" | "async" | "flow"; label?: string; contract?: EdgeContract };
+
+const REQUEST_SAMPLE = 'PUT /api/v1/registros/DEMO-001\nCookie: sid=… (HttpOnly)\nContent-Type: application/json\nX-Correlation-ID: demo-7f3a\nIf-Match: "4"\n\n{ "estado": "ACTIVO" }';
+const MESSAGE_SAMPLE = '{\n  "messageId": "msg-0192",\n  "correlationId": "demo-7f3a",\n  "type": "RegistroActualizado",\n  "schemaVersion": 1,\n  "entityId": "DEMO-001",\n  "version": 5\n}';
+const DLQ_SAMPLE = '{\n  "messageId": "msg-0192",\n  "deliveryCount": 10,\n  "deadLetterReason": "ReferenciaInexistente",\n  "correlationId": "demo-7f3a"\n}';
 
 export const MAP_EDGES: MapEdge[] = [
-  { from: "idp", to: "session", kind: "sync", label: "identidad" },
-  { from: "session", to: "react-apps", kind: "sync", label: "sesión" },
-  { from: "session", to: "angular-apps", kind: "sync" },
-  { from: "permissions", to: "react-apps", kind: "sync", label: "permisos" },
+  {
+    from: "idp",
+    to: "session",
+    kind: "sync",
+    label: "identidad",
+    contract: {
+      via: "OIDC · authorization code + PKCE",
+      carries: ["Código de autorización de un solo uso", "state y nonce (contra CSRF y repetición)", "Intercambio de código por tokens en el servidor"],
+      reply: "ID token y access token de vida corta; el refresh token sólo en el servidor.",
+      onFailure: "Código inválido o caducado: no se crea sesión y el login vuelve a empezar.",
+      guarantee: "Los tokens nunca llegan al navegador: el backend (BFF) los custodia y emite una cookie de sesión.",
+    },
+  },
+  {
+    from: "session",
+    to: "react-apps",
+    kind: "sync",
+    label: "sesión",
+    contract: {
+      via: "Cookie de sesión HttpOnly · Secure · SameSite",
+      carries: ["Identificador de sesión opaco", "Perfil mínimo para pintar la interfaz (nombre, roles)"],
+      reply: "La app arranca con la sesión vigente o redirige al proveedor.",
+      onFailure: "Sesión expirada o revocada → 401 → redirección al login conservando la ruta de vuelta.",
+      guarantee: "La app no lee ni guarda tokens: JavaScript no puede filtrar lo que no ve.",
+      sample: { label: "Cabecera (ficticia)", code: "Set-Cookie: sid=9f2c…; HttpOnly; Secure;\n  SameSite=Lax; Path=/; Max-Age=1800" },
+    },
+  },
+  {
+    from: "session",
+    to: "angular-apps",
+    kind: "sync",
+    contract: {
+      via: "SSO: sesión vigente en el proveedor",
+      carries: ["Redirección silenciosa al proveedor", "Sesión propia de la segunda aplicación"],
+      reply: "La segunda app entra sin volver a pedir credenciales.",
+      onFailure: "Si la sesión del proveedor caducó, se pide login otra vez.",
+      guarantee: "Cada app tiene su propia sesión; ninguna comparte tokens con otra.",
+    },
+  },
+  {
+    from: "permissions",
+    to: "react-apps",
+    kind: "sync",
+    label: "permisos",
+    contract: {
+      via: "Matriz rol × acción",
+      carries: ["Permisos efectivos del perfil", "Módulos y acciones habilitados"],
+      reply: "Navegación y botones condicionados por permiso.",
+      onFailure: "Sin permiso, la acción no se ofrece; si se fuerza, el backend responde 403.",
+      guarantee: "La interfaz oculta; el servidor decide. Toda acción se vuelve a autorizar en el backend.",
+    },
+  },
   { from: "mfe", to: "angular-apps", kind: "sync", label: "integra" },
-  { from: "react-apps", to: "sdk", kind: "sync" },
-  { from: "react-apps", to: "formio", kind: "sync" },
-  { from: "react-apps", to: "prismic", kind: "sync" },
-  { from: "sdk", to: "rest", kind: "sync", label: "HTTP" },
-  { from: "formio", to: "rest", kind: "sync", label: "envío" },
+  {
+    from: "react-apps",
+    to: "sdk",
+    kind: "sync",
+    contract: {
+      via: "Llamada a una librería interna tipada",
+      carries: ["Parámetros tipados de la operación", "Contexto común: Correlation ID, idioma"],
+      reply: "Resultado tipado o error de dominio (no un código HTTP suelto).",
+      onFailure: "El SDK traduce 401, 403, 409 y 5xx a errores que la interfaz sabe mostrar.",
+      guarantee: "Una sola implementación de autenticación, errores y reintentos para todas las apps.",
+    },
+  },
+  {
+    from: "react-apps",
+    to: "formio",
+    kind: "sync",
+    contract: {
+      via: "Formulario renderizado desde un esquema JSON",
+      carries: ["Esquema versionado del formulario", "Datos iniciales del registro"],
+      reply: "Envío validado en cliente.",
+      onFailure: "Errores por campo, sin perder lo escrito.",
+      guarantee: "El esquema define la validación: no se duplica a mano en cada pantalla.",
+    },
+  },
+  {
+    from: "react-apps",
+    to: "prismic",
+    kind: "sync",
+    contract: {
+      via: "API de contenido (HTTP)",
+      carries: ["Documentos tipados por tipo y slice", "Idioma y versión publicada"],
+      reply: "Contenido listo para renderizar con componentes propios.",
+      onFailure: "Contenido no disponible: estado vacío o versión previa, nunca una pantalla rota.",
+      guarantee: "Negocio edita contenido sin desplegar código.",
+    },
+  },
+  {
+    from: "sdk",
+    to: "rest",
+    kind: "sync",
+    label: "HTTP",
+    contract: {
+      via: "HTTP/JSON · REST",
+      carries: ["Cookie de sesión", "X-Correlation-ID", "Content-Type: application/json", "If-Match con la versión (concurrencia optimista)"],
+      reply: "200/202 con el recurso o el estado de la operación, y el mismo X-Correlation-ID.",
+      onFailure: "401 → login · 403 → aviso · 409 → conflicto de versión · 5xx → reintento acotado sólo si la operación es idempotente.",
+      guarantee: "Timeouts explícitos; un PUT repetido no duplica efectos.",
+      sample: { label: "Petición (ficticia)", code: REQUEST_SAMPLE },
+    },
+  },
+  {
+    from: "formio",
+    to: "rest",
+    kind: "sync",
+    label: "envío",
+    contract: {
+      via: "HTTP/JSON · envío del formulario",
+      carries: ["Datos del formulario", "Id y versión del esquema"],
+      reply: "201/200 con el registro creado o actualizado.",
+      onFailure: "422 con errores por campo: el servidor repite la validación.",
+      guarantee: "Validación doble: en cliente por experiencia, en servidor por seguridad.",
+      sample: { label: "Error de validación (ficticio)", code: 'HTTP/1.1 422 Unprocessable Content\n\n{ "errores": [\n  { "campo": "fechaInicio", "codigo": "REQUERIDO" }\n] }' },
+    },
+  },
   { from: "angular-apps", to: "rest", kind: "sync" },
-  { from: "gateway", to: "rest", kind: "sync", label: "filtra" },
-  { from: "rest", to: "spring", kind: "sync" },
-  { from: "rest", to: "node", kind: "sync" },
-  { from: "spring", to: "servicebus", kind: "async", label: "publica" },
-  { from: "spring", to: "oracle", kind: "sync", label: "transacción" },
-  { from: "spring", to: "mongo", kind: "sync" },
+  {
+    from: "gateway",
+    to: "rest",
+    kind: "sync",
+    label: "filtra",
+    contract: {
+      via: "Proxy inverso / BFF",
+      carries: ["Validación de la sesión", "Límite de peticiones", "Enrutamiento por versión de API"],
+      reply: "La petición llega al servicio ya autenticada y con Correlation ID.",
+      onFailure: "401 o 429 antes de tocar el servicio.",
+      guarantee: "Las políticas transversales viven en un solo lugar.",
+    },
+  },
+  {
+    from: "rest",
+    to: "spring",
+    kind: "sync",
+    contract: {
+      via: "Controlador → servicio (mismo proceso)",
+      carries: ["DTO validado (Bean Validation)", "Usuario autenticado", "Correlation ID en el contexto de logs"],
+      reply: "Resultado de dominio que el controlador traduce a HTTP.",
+      onFailure: "Errores de negocio → 4xx con código; inesperados → 500 sin detalles internos.",
+      guarantee: "El permiso se comprueba otra vez aquí, no sólo en la interfaz.",
+    },
+  },
+  {
+    from: "rest",
+    to: "node",
+    kind: "sync",
+    contract: {
+      via: "Router Express → servicio",
+      carries: ["Cuerpo validado", "Correlation ID"],
+      reply: "JSON con el resultado.",
+      onFailure: "Middleware de errores centralizado: un formato de error para toda la API.",
+      guarantee: "Las rutas no contienen lógica de negocio.",
+    },
+  },
+  {
+    from: "spring",
+    to: "servicebus",
+    kind: "async",
+    label: "publica",
+    contract: {
+      via: "Azure Service Bus · tópico",
+      carries: ["messageId (deduplicación)", "correlationId", "type y schemaVersion", "Payload mínimo: id y versión de la entidad"],
+      reply: "Confirmación del broker; el emisor no espera a los consumidores.",
+      onFailure: "Publicar después de confirmar la transacción puede fallar: se reintenta; un outbox transaccional lo garantiza (patrón de referencia).",
+      guarantee: "Entrega al menos una vez: los consumidores deben ser idempotentes.",
+      sample: { label: "Mensaje (ficticio)", code: MESSAGE_SAMPLE },
+    },
+  },
+  {
+    from: "spring",
+    to: "oracle",
+    kind: "sync",
+    label: "transacción",
+    contract: {
+      via: "JDBC · transacción",
+      carries: ["Sentencias y PL/SQL", "Versión del registro (bloqueo optimista)"],
+      reply: "Commit con la nueva versión.",
+      onFailure: "Rollback completo: no queda escritura parcial ni se publica ningún evento.",
+      guarantee: "Atomicidad del cambio de negocio.",
+    },
+  },
+  {
+    from: "spring",
+    to: "mongo",
+    kind: "sync",
+    contract: {
+      via: "Driver de MongoDB",
+      carries: ["Consultas por caso de uso", "Proyecciones"],
+      reply: "Documentos ya modelados para la consulta.",
+      onFailure: "Lectura degradada: se informa sin bloquear la operación principal.",
+      guarantee: "El modelo de documentos se diseña por consulta, no por tabla.",
+    },
+  },
   { from: "node", to: "orm", kind: "sync" },
-  { from: "servicebus", to: "cores", kind: "async", label: "entrega" },
-  { from: "servicebus", to: "dlq", kind: "async", label: "agota reintentos" },
+  {
+    from: "servicebus",
+    to: "cores",
+    kind: "async",
+    label: "entrega",
+    contract: {
+      via: "Suscripción · peek-lock",
+      carries: ["El mensaje con su messageId y correlationId", "deliveryCount"],
+      reply: "Complete al procesar; Abandon si falla.",
+      onFailure: "Abandon → reentrega con deliveryCount + 1; superado el máximo, el bus lo mueve a la DLQ.",
+      guarantee: "Idempotencia: el consumidor descarta versiones ya aplicadas, así que repetir no duplica efectos.",
+    },
+  },
+  {
+    from: "servicebus",
+    to: "dlq",
+    kind: "async",
+    label: "agota reintentos",
+    contract: {
+      via: "Dead-letter queue de la suscripción",
+      carries: ["Mensaje original intacto", "deadLetterReason", "deliveryCount"],
+      reply: "Ninguna: el mensaje queda aparcado para diagnóstico.",
+      onFailure: "Una DLQ sin alerta es una pérdida silenciosa: necesita monitorización y reprocesamiento.",
+      guarantee: "Ningún mensaje se descarta sin dejar rastro.",
+      sample: { label: "Mensaje en DLQ (ficticio)", code: DLQ_SAMPLE },
+    },
+  },
   { from: "unit", to: "swagger", kind: "flow" },
   { from: "swagger", to: "postman", kind: "flow" },
   { from: "postman", to: "e2e", kind: "flow" },
-  { from: "git", to: "azdo", kind: "flow" },
-  { from: "azdo", to: "ci", kind: "flow" },
+  {
+    from: "git",
+    to: "azdo",
+    kind: "flow",
+    contract: {
+      via: "Pull request",
+      carries: ["Rama del cambio", "Revisores", "Elemento de trabajo enlazado"],
+      reply: "Aprobación o cambios solicitados.",
+      onFailure: "Conflicto o revisión rechazada: no se integra.",
+      guarantee: "Nada entra en la rama principal sin revisión.",
+    },
+  },
+  {
+    from: "azdo",
+    to: "ci",
+    kind: "flow",
+    contract: {
+      via: "Pipeline de validación",
+      carries: ["Commit del PR", "Lint, tipos, build y tests"],
+      reply: "Estado verde o rojo en el PR.",
+      onFailure: "Un paso rojo bloquea la integración.",
+      guarantee: "La calidad se comprueba igual en cada cambio. En este portafolio: .github/workflows/ci.yml.",
+    },
+  },
   { from: "ci", to: "releases", kind: "flow" },
   { from: "heartbeat", to: "logs", kind: "flow" },
   { from: "logs", to: "tracing", kind: "flow" },
 ];
+
+/**
+ * Mensaje de un diagrama de secuencia. `call`: petición síncrona. `return`: respuesta.
+ * `async`: mensaje sin espera. `note`: hecho local en una línea de vida (from === to).
+ */
+export type SeqMessage = { from: string; to: string; label: string; kind: "call" | "return" | "async" | "note" };
 
 export type JourneyStep = {
   title: string;
@@ -525,6 +777,8 @@ export type JourneyStep = {
   edges: string[];
   /** Ejemplo ilustrativo (datos ficticios). */
   sample?: { label: string; code: string };
+  /** Mensajes para la vista de secuencia. Si falta, se derivan de `edges`. */
+  seq?: SeqMessage[];
 };
 
 export type Journey = { id: string; label: string; summary: string; steps: JourneyStep[] };
@@ -596,6 +850,10 @@ export const JOURNEYS: Journey[] = [
         detail: "La API responde sin esperar a la sincronización: la interfaz informa de que el cambio quedó aceptado.",
         nodes: ["rest", "sdk", "react-apps"],
         edges: ["sdk>rest", "react-apps>sdk"],
+        seq: [
+          { from: "rest", to: "sdk", label: "202 Accepted", kind: "return" },
+          { from: "sdk", to: "react-apps", label: "resultado tipado", kind: "return" },
+        ],
         sample: {
           label: "Respuesta (ficticia)",
           code: 'HTTP/1.1 202 Accepted\nX-Correlation-ID: demo-7f3a\n\n{ "id": "DEMO-001", "estado": "ACEPTADO", "version": 5 }',
@@ -608,9 +866,33 @@ export const JOURNEYS: Journey[] = [
     label: "Fallo de un consumidor",
     summary: "Qué ocurre cuando un sistema destino no puede procesar un mensaje. Escenario de referencia, con datos ficticios.",
     steps: [
-      { title: "Se publica el mensaje", detail: "El servicio confirma su transacción y publica el cambio.", nodes: ["spring", "servicebus"], edges: ["spring>servicebus"] },
-      { title: "El consumidor falla", detail: "El sistema destino rechaza el mensaje (por ejemplo, porque falta una referencia). El mensaje no se pierde.", nodes: ["servicebus", "cores"], edges: ["servicebus>cores"] },
-      { title: "Reintentos", detail: "El bus vuelve a entregar el mensaje; el consumidor es idempotente, así que repetir no duplica efectos.", nodes: ["servicebus", "cores"], edges: ["servicebus>cores"] },
+      {
+        title: "Se publica el mensaje",
+        detail: "El servicio confirma su transacción y publica el cambio.",
+        nodes: ["spring", "servicebus"],
+        edges: ["spring>servicebus"],
+        seq: [{ from: "spring", to: "servicebus", label: "RegistroActualizado", kind: "async" }],
+      },
+      {
+        title: "El consumidor falla",
+        detail: "El sistema destino rechaza el mensaje (por ejemplo, porque falta una referencia). El mensaje no se pierde.",
+        nodes: ["servicebus", "cores"],
+        edges: ["servicebus>cores"],
+        seq: [
+          { from: "servicebus", to: "cores", label: "entrega (deliveryCount 1)", kind: "async" },
+          { from: "cores", to: "servicebus", label: "Abandon: referencia inexistente", kind: "return" },
+        ],
+      },
+      {
+        title: "Reintentos",
+        detail: "El bus vuelve a entregar el mensaje; el consumidor es idempotente, así que repetir no duplica efectos.",
+        nodes: ["servicebus", "cores"],
+        edges: ["servicebus>cores"],
+        seq: [
+          { from: "servicebus", to: "cores", label: "reentrega (2 … 10)", kind: "async" },
+          { from: "cores", to: "servicebus", label: "Abandon", kind: "return" },
+        ],
+      },
       {
         title: "A la cola de fallidos",
         detail: "Superado el límite de entregas, el mensaje pasa a la DLQ con su motivo. Patrón de referencia: no consta en el CV.",
@@ -618,8 +900,109 @@ export const JOURNEYS: Journey[] = [
         edges: ["servicebus>dlq"],
         sample: { label: "Mensaje en DLQ (ficticio)", code: '{\n  "messageId": "msg-0192",\n  "deliveryCount": 10,\n  "deadLetterReason": "ReferenciaInexistente",\n  "correlationId": "demo-7f3a"\n}' },
       },
-      { title: "Diagnóstico", detail: "El Correlation ID une la petición original, el mensaje y el error en los logs.", nodes: ["dlq", "logs"], edges: [] },
-      { title: "Corrección y reprocesamiento", detail: "Corregida la causa, el mensaje se reenvía y los sistemas vuelven a ser consistentes.", nodes: ["dlq", "cores"], edges: ["servicebus>cores"] },
+      {
+        title: "Diagnóstico",
+        detail: "El Correlation ID une la petición original, el mensaje y el error en los logs.",
+        nodes: ["dlq", "logs"],
+        edges: [],
+        seq: [
+          { from: "dlq", to: "logs", label: "alerta + correlationId demo-7f3a", kind: "async" },
+          { from: "logs", to: "logs", label: "petición → mensaje → error", kind: "note" },
+        ],
+      },
+      {
+        title: "Corrección y reprocesamiento",
+        detail: "Corregida la causa, el mensaje se reenvía y los sistemas vuelven a ser consistentes.",
+        nodes: ["dlq", "servicebus", "cores"],
+        edges: ["servicebus>cores"],
+        seq: [
+          { from: "dlq", to: "servicebus", label: "reenvío del mensaje", kind: "async" },
+          { from: "servicebus", to: "cores", label: "entrega", kind: "async" },
+          { from: "cores", to: "servicebus", label: "Complete", kind: "return" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "access",
+    label: "Sesión y acceso",
+    summary:
+      "Inicio de sesión único, permisos, una segunda aplicación sin volver a autenticarse, expiración y cierre global. Arquitectura de referencia: el SSO y la gestión de sesiones no constan en el CV; los módulos de usuarios y permisos, sí.",
+    steps: [
+      {
+        title: "Acceso sin sesión",
+        detail: "La app no encuentra sesión y redirige al proveedor de identidad. Las credenciales nunca pasan por la aplicación.",
+        nodes: ["react-apps", "session", "idp"],
+        edges: ["session>react-apps"],
+        seq: [
+          { from: "react-apps", to: "session", label: "GET /app (sin cookie)", kind: "call" },
+          { from: "session", to: "react-apps", label: "302 → proveedor", kind: "return" },
+        ],
+      },
+      {
+        title: "Autenticación única",
+        detail: "El usuario se autentica en el proveedor. El backend intercambia el código por tokens: el navegador no los ve.",
+        nodes: ["idp", "session"],
+        edges: ["idp>session"],
+        seq: [
+          { from: "react-apps", to: "idp", label: "login (sólo en el proveedor)", kind: "call" },
+          { from: "idp", to: "session", label: "código de autorización", kind: "call" },
+          { from: "session", to: "session", label: "código → tokens (PKCE)", kind: "note" },
+        ],
+      },
+      {
+        title: "Sesión en el servidor",
+        detail: "La app recibe una cookie HttpOnly: un identificador opaco, no un token.",
+        nodes: ["session", "react-apps"],
+        edges: ["session>react-apps"],
+        seq: [{ from: "session", to: "react-apps", label: "Set-Cookie: sid (HttpOnly)", kind: "return" }],
+        sample: { label: "Cabecera (ficticia)", code: "Set-Cookie: sid=9f2c…; HttpOnly; Secure;\n  SameSite=Lax; Path=/; Max-Age=1800" },
+      },
+      {
+        title: "Permisos efectivos",
+        detail: "La interfaz muestra sólo lo que el perfil puede hacer. Esta pieza sí es experiencia profesional: módulos de usuarios, permisos y trazabilidad.",
+        nodes: ["permissions", "react-apps"],
+        edges: ["permissions>react-apps"],
+        seq: [
+          { from: "react-apps", to: "permissions", label: "¿qué puede hacer este perfil?", kind: "call" },
+          { from: "permissions", to: "react-apps", label: "módulos y acciones", kind: "return" },
+        ],
+      },
+      {
+        title: "Segunda aplicación sin login",
+        detail: "Otra app del ecosistema detecta la sesión vigente del proveedor y crea la suya, sin pedir credenciales.",
+        nodes: ["angular-apps", "session", "idp"],
+        edges: ["session>angular-apps"],
+        seq: [
+          { from: "angular-apps", to: "idp", label: "redirección silenciosa", kind: "call" },
+          { from: "idp", to: "session", label: "sesión del proveedor vigente", kind: "call" },
+          { from: "session", to: "angular-apps", label: "sesión propia de la app", kind: "return" },
+        ],
+      },
+      {
+        title: "Inactividad y expiración",
+        detail: "El servidor decide que la sesión caducó. El SDK recibe 401 y la app redirige al login conservando la ruta.",
+        nodes: ["react-apps", "sdk", "rest", "session"],
+        edges: ["react-apps>sdk", "sdk>rest"],
+        seq: [
+          { from: "react-apps", to: "sdk", label: "guardar cambios", kind: "call" },
+          { from: "sdk", to: "rest", label: "PUT (cookie caducada)", kind: "call" },
+          { from: "rest", to: "sdk", label: "401 sesión expirada", kind: "return" },
+          { from: "sdk", to: "react-apps", label: "SesionExpirada → login", kind: "return" },
+        ],
+        sample: { label: "Respuesta (ficticia)", code: 'HTTP/1.1 401 Unauthorized\nX-Correlation-ID: demo-91bd\n\n{ "codigo": "SESION_EXPIRADA" }' },
+      },
+      {
+        title: "Cierre de sesión global",
+        detail: "Cerrar sesión invalida la sesión en el proveedor; las demás aplicaciones la pierden en su siguiente petición.",
+        nodes: ["react-apps", "session", "idp", "angular-apps"],
+        edges: ["idp>session", "session>angular-apps"],
+        seq: [
+          { from: "react-apps", to: "session", label: "logout", kind: "call" },
+          { from: "session", to: "idp", label: "fin de sesión en el proveedor", kind: "call" },
+          { from: "idp", to: "angular-apps", label: "sesión invalidada", kind: "async" },
+        ],
+      },
     ],
   },
   {

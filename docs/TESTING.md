@@ -13,7 +13,7 @@ Pirámide pragmática: la lógica sin UI se prueba en unidad; la integración en
 | Integración E2E | Handshake, bus, altura, NAVIGATE→ROUTE, hash, THEME claro/oscuro desde el selector, paleta propagada (`data-palette`) y restaurada, deep link, overflow 320/375/768 (host y frame), consola limpia — por frame | `e2e/src/integration.mjs` (17 × 4) | `pnpm e2e` |
 | Responsive | Sin desbordamiento horizontal en 13 rutas (`/`, `/projects`, 3 historias, `/engineering` y sus 3 dominios, `/architecture`, `/lab`, `/responsive`, `/cv`) a 320–1920 px (8 anchos) | `e2e/src/integration.mjs --home` | `pnpm e2e` |
 | Escenarios | Formulario por esquema, borrador persistido, componentes asíncronos, ErrorBoundary→FRAME_ERROR, reactividad medida (Vue) · virtualización 10 000 filas, filtros, FLIP, `svelte:boundary`, reduced motion (Svelte) | `e2e/src/scenarios-*.mjs` (16 + 18) | `pnpm e2e` |
-| Accesibilidad | axe-core, reglas WCAG 2.0/2.1/2.2 A y AA, 3 paletas × 2 modos (`PALETTES=` para acotar), 13 rutas del host + 3 secciones de cada frame | `e2e/src/a11y.mjs` (150 auditorías) | `pnpm e2e` |
+| Accesibilidad | axe-core, reglas WCAG 2.0/2.1/2.2 A y AA, 8 paletas × 2 modos (`PALETTES=` para acotar), 13 rutas del host + 3 secciones de cada frame | `e2e/src/a11y.mjs` (150 auditorías) | `pnpm e2e` |
 | Rendimiento | FCP, LCP, TBT, CLS, JS transferido con CPU 4× y red lenta | `e2e/src/vitals.mjs` | `pnpm e2e:vitals` |
 
 `pnpm e2e` requiere el ecosistema en marcha (`pnpm dev`). Para otros puertos: `HOST_URL` y `NEXT_PUBLIC_FRAME_URL_*`.

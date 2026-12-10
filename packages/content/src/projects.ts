@@ -178,8 +178,8 @@ export const projects: Project[] = [
         solution: "Timeout de handshake, latido FRAME_PING/FRAME_PONG, FRAME_DISCONNECT en pagehide y reintento aislado por frame.",
       },
       {
-        challenge: "Tres paletas × dos modos en cinco frameworks sin romper el contraste.",
-        solution: "Tokens semánticos con variante ink para texto y un test que resuelve la cascada y mide WCAG AA en las seis combinaciones.",
+        challenge: "Ocho paletas × dos modos, más una personalizada, en cinco frameworks sin romper el contraste.",
+        solution: "Tokens semánticos con variante ink para texto y un test que resuelve la cascada y mide WCAG AA en las 16 combinaciones predefinidas; la personalizada se genera con contraste AA por construcción.",
       },
     ],
     outcomes: [],

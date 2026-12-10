@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useMemo, useState, type KeyboardEvent } from "react";
 import type { Journey, MapDomain, MapEdge, MapEvidence, MapNode } from "@portfolio/content";
+import { SequenceDiagram } from "./SequenceDiagram";
 
 type Props = {
   domains: MapDomain[];
@@ -78,6 +79,9 @@ function edgePath(a: Box, b: Box) {
 }
 
 const key = (e: MapEdge) => `${e.from}>${e.to}`;
+const KIND_LABEL: Record<MapEdge["kind"], string> = { sync: "síncrona", async: "asíncrona", flow: "secuencia de trabajo" };
+
+type Selection = { kind: "node" | "edge"; id: string } | null;
 
 /** Parte una etiqueta en dos líneas por el espacio más cercano al centro (sin medir el DOM). */
 function wrap(label: string, max = 19): [string] | [string, string] {
@@ -92,8 +96,14 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
   const uid = useId().replace(/:/g, "");
   const { flow, lanes, colW, boxes, height } = useMemo(() => layout(domains, nodes), [domains, nodes]);
   const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
+  // Orden izquierda → derecha de las líneas de vida en la vista de secuencia.
+  const order = useMemo(() => {
+    const d = new Map(domains.map((x, i) => [x.id, i]));
+    return new Map(nodes.map((n, i) => [n.id, (d.get(n.domain) ?? 0) * 100 + i]));
+  }, [domains, nodes]);
 
-  const [selected, setSelected] = useState<string | null>(null);
+  const [sel, setSel] = useState<Selection>(null);
+  const [view, setView] = useState<"map" | "sequence">("map");
   const [journeyId, setJourneyId] = useState<string | null>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -123,30 +133,43 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
   // (El React Compiler memoiza este cálculo; no hace falta useMemo manual.)
   const focus = (() => {
     if (current) return { nodes: new Set(current.nodes), edges: new Set(current.edges), primary: new Set(current.nodes) };
-    if (selected) {
-      const rel = edges.filter((e) => e.from === selected || e.to === selected);
-      return { nodes: new Set([selected, ...rel.flatMap((e) => [e.from, e.to])]), edges: new Set(rel.map(key)), primary: new Set([selected]) };
+    if (sel?.kind === "node") {
+      const rel = edges.filter((e) => e.from === sel.id || e.to === sel.id);
+      return { nodes: new Set([sel.id, ...rel.flatMap((e) => [e.from, e.to])]), edges: new Set(rel.map(key)), primary: new Set([sel.id]) };
+    }
+    if (sel?.kind === "edge") {
+      const [from, to] = sel.id.split(">") as [string, string];
+      return { nodes: new Set([from, to]), edges: new Set([sel.id]), primary: new Set([from, to]) };
     }
     return null;
+  })();
+
+  // Luz ambiental: se centra en lo que se está explorando.
+  const glow = (() => {
+    if (!focus) return null;
+    const bs = [...focus.primary].map((id) => boxes.get(id)).filter((b): b is Box => Boolean(b));
+    if (!bs.length) return null;
+    return { x: bs.reduce((s, b) => s + b.x + b.w / 2, 0) / bs.length, y: bs.reduce((s, b) => s + b.y + b.h / 2, 0) / bs.length };
   })();
 
   const chooseJourney = (id: string | null) => {
     setJourneyId(id);
     setStep(0);
     setPlaying(false);
-    setSelected(null);
+    setSel(null);
+    if (!id) setView("map");
   };
 
-  const selectNode = (id: string) => {
+  const select = (next: NonNullable<Selection>) => {
     if (journey) chooseJourney(null);
-    setSelected((s) => (s === id ? null : id));
+    setSel((s) => (s?.kind === next.kind && s.id === next.id ? null : next));
   };
 
   const onNodeKey = (e: KeyboardEvent, id: string) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      selectNode(id);
-    } else if (e.key === "Escape") setSelected(null);
+      select({ kind: "node", id });
+    } else if (e.key === "Escape") setSel(null);
   };
 
   const toggleEvidence = (ev: MapEvidence) =>
@@ -157,7 +180,9 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
       return next;
     });
 
-  const node = selected ? byId.get(selected) : undefined;
+  const node = sel?.kind === "node" ? byId.get(sel.id) : undefined;
+  const edge = sel?.kind === "edge" ? edges.find((e) => key(e) === sel.id) : undefined;
+  const stepContracts = current ? edges.filter((e) => current.edges.includes(key(e)) && e.contract) : [];
   const counts = EV_ORDER.map((ev) => ({ ev, n: nodes.filter((x) => x.evidence === ev).length })).filter((c) => c.n > 0);
 
   const segBtn = (active: boolean) =>
@@ -212,7 +237,39 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
             })}
           </div>
 
-          {/* Lienzo: desplazamiento horizontal = pan; el zoom amplía el ancho mínimo. */}
+          {journey ? (
+            <div role="group" aria-label="Vista del recorrido" className="flex items-center gap-1 border-b border-border px-4 py-2">
+              <span className="mr-2 font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted-foreground">Vista</span>
+              {(
+                [
+                  ["map", "Arquitectura"],
+                  ["sequence", "Secuencia"],
+                ] as const
+              ).map(([v, label]) => (
+                <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={segBtn(view === v)}>
+                  {label}
+                </button>
+              ))}
+              <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">{view === "map" ? "Quién se comunica con quién" : "Qué ocurre y en qué orden"}</span>
+            </div>
+          ) : null}
+
+          {journey && view === "sequence" ? (
+            <SequenceDiagram
+              journey={journey}
+              step={step}
+              onStep={(i) => {
+                setPlaying(false);
+                setStep(i);
+              }}
+              edges={edges}
+              byId={byId}
+              order={order}
+              evColor={EV_COLOR}
+              uid={uid}
+            />
+          ) : (
+          /* Lienzo: desplazamiento horizontal = pan; el zoom amplía el ancho mínimo. */
           <div className="surface-technical overflow-x-auto" tabIndex={-1}>
             <svg
               viewBox={`0 0 ${W} ${height}`}
@@ -227,7 +284,22 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                     <path d="M0 0 L10 5 L0 10 z" fill={v === "active" ? "var(--color-primary-ink)" : "var(--color-border-strong)"} />
                   </marker>
                 ))}
+                <radialGradient id={`${uid}-glow`}>
+                  <stop offset="0" stopColor="var(--color-primary)" stopOpacity="0.22" />
+                  <stop offset="1" stopColor="var(--color-primary)" stopOpacity="0" />
+                </radialGradient>
               </defs>
+
+              {/* Luz ambiental sobre la zona explorada (sólo transform/opacity). */}
+              <circle
+                cx={0}
+                cy={0}
+                r={230}
+                fill={`url(#${uid}-glow)`}
+                opacity={glow ? 1 : 0}
+                pointerEvents="none"
+                style={{ transform: `translate(${glow?.x ?? W / 2}px, ${glow?.y ?? height / 2}px)`, transition: "transform 600ms var(--motion-ease-out), opacity 400ms var(--motion-ease)" }}
+              />
 
               {/* Columnas del recorrido principal */}
               {flow.map((d, c) => (
@@ -258,16 +330,19 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                 const k = key(e);
                 const on = focus?.edges.has(k) ?? false;
                 const dimmed = (focus && !on) || hidden.has(byId.get(e.from)!.evidence) || hidden.has(byId.get(e.to)!.evidence);
+                const isSel = sel?.kind === "edge" && sel.id === k;
                 return (
-                  <g key={k} className="transition-opacity duration-300" opacity={dimmed ? 0.12 : 1}>
+                  // Clic sobre la arista: abre su contrato. Con teclado se llega desde «Conexiones» del nodo.
+                  <g key={k} className={`map-edge transition-opacity duration-300 ${on ? "is-on" : ""}`} opacity={dimmed ? 0.12 : 1} onClick={() => select({ kind: "edge", id: k })}>
+                    <path d={d} fill="none" stroke="transparent" strokeWidth={16} pointerEvents="stroke" className="cursor-pointer" />
                     <path
                       d={d}
                       fill="none"
                       stroke={on ? "var(--color-primary-ink)" : "var(--color-border-strong)"}
-                      strokeWidth={on ? 2.2 : 1.3}
+                      strokeWidth={isSel ? 3 : on ? 2.2 : 1.3}
                       strokeDasharray={e.kind === "async" ? "6 5" : e.kind === "flow" ? "2 5" : undefined}
                       markerEnd={`url(#${uid}-arrow-${on ? "active" : "base"})`}
-                      className={on ? "map-edge-live" : undefined}
+                      className={`map-edge-line pointer-events-none ${on ? "map-edge-live" : ""}`}
                     />
                     {on && e.label ? (
                       <text x={mx} y={my} textAnchor="middle" className="fill-[var(--color-primary-ink)] font-mono text-[10px]" paintOrder="stroke" stroke="var(--color-background)" strokeWidth={4}>
@@ -293,9 +368,9 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                     key={n.id}
                     role="button"
                     tabIndex={off ? -1 : 0}
-                    aria-pressed={selected === n.id}
+                    aria-pressed={sel?.kind === "node" && sel.id === n.id}
                     aria-label={`${n.label}. ${evidenceLabels[n.evidence]}.`}
-                    onClick={() => !off && selectNode(n.id)}
+                    onClick={() => !off && select({ kind: "node", id: n.id })}
                     onKeyDown={(e) => onNodeKey(e, n.id)}
                     className="map-node cursor-pointer outline-none transition-opacity duration-300"
                     opacity={dim ? 0.22 : 1}
@@ -336,6 +411,7 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
               })}
             </svg>
           </div>
+          )}
 
           {/* Leyenda */}
           <ul className="flex flex-wrap gap-x-5 gap-y-1 border-t border-border px-4 py-3 text-xs text-muted-foreground" aria-label="Leyenda del mapa">
@@ -381,7 +457,24 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                     ) : null;
                   })}
                 </ul>
+                {stepContracts.length ? (
+                  <div className="mt-4">
+                    <p className="eyebrow">Contratos de este paso</p>
+                    <ul className="mt-1 grid gap-1">
+                      {stepContracts.map((e) => (
+                        <li key={key(e)}>
+                          <button type="button" onClick={() => select({ kind: "edge", id: key(e) })} className="link-draw text-left text-sm text-foreground">
+                            {byId.get(e.from)?.label} → {byId.get(e.to)?.label}
+                            <span className="text-muted-foreground"> · {e.contract!.via}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </div>
+            ) : edge ? (
+              <EdgeInspector edge={edge} byId={byId} evidenceLabels={evidenceLabels} onNode={(id) => setSel({ kind: "node", id })} />
             ) : node ? (
               <div key={node.id} className="pf-enter">
                 <p className="eyebrow">{domains.find((d) => d.id === node.domain)?.label}</p>
@@ -428,12 +521,20 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                             const out = e.from === node.id;
                             const other = byId.get(out ? e.to : e.from)!;
                             return (
-                              <li key={key(e)}>
-                                <button type="button" onClick={() => setSelected(other.id)} className="link-draw text-left text-foreground">
+                              <li key={key(e)} className="flex flex-wrap items-baseline gap-x-2">
+                                <button type="button" onClick={() => setSel({ kind: "node", id: other.id })} className="link-draw text-left text-foreground">
                                   <span aria-hidden="true" className="font-mono text-xs text-subtle-foreground">{out ? "→ " : "← "}</span>
                                   <span className="sr-only">{out ? "Hacia " : "Desde "}</span>
                                   {other.label}
-                                  <span className="text-muted-foreground"> · {e.kind === "async" ? "asíncrona" : e.kind === "flow" ? "secuencia" : "síncrona"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setSel({ kind: "edge", id: key(e) })}
+                                  aria-label={`Ver la conexión ${byId.get(e.from)!.label} → ${byId.get(e.to)!.label}`}
+                                  className="link-draw text-xs text-muted-foreground hover:text-foreground"
+                                >
+                                  {KIND_LABEL[e.kind]}
+                                  {e.contract ? " · contrato" : ""}
                                 </button>
                               </li>
                             );
@@ -452,7 +553,7 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
               <div className="pf-enter">
                 <p className="eyebrow">Cómo leer el mapa</p>
                 <p className="mt-2 text-sm leading-relaxed text-foreground">
-                  Selecciona un nodo para ver qué responsabilidad tiene, qué recibe y qué produce, cómo se prueba y con qué se conecta. O elige un recorrido para seguir una operación paso a paso.
+                  Selecciona un nodo para ver qué responsabilidad tiene, qué recibe y qué produce, cómo se prueba y con qué se conecta. Selecciona una conexión para ver su contrato: qué viaja, qué responde y qué ocurre si falla. O elige un recorrido y míralo como arquitectura o como secuencia.
                 </p>
                 <dl className="mt-4 grid grid-cols-2 gap-2">
                   {counts.map(({ ev, n }) => (
@@ -507,6 +608,87 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
       <p className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground">
         Mapa conceptual construido con las tecnologías y responsabilidades del CV. No representa la topología de ningún cliente; los escenarios usan datos ficticios. Las piezas con borde discontinuo completan la arquitectura de referencia y no se presentan como experiencia.
       </p>
+    </div>
+  );
+}
+
+/** Inspector de una conexión: el contrato que la gobierna y su respaldo. */
+function EdgeInspector({
+  edge,
+  byId,
+  evidenceLabels,
+  onNode,
+}: {
+  edge: MapEdge;
+  byId: Map<string, MapNode>;
+  evidenceLabels: Record<MapEvidence, string>;
+  onNode: (id: string) => void;
+}) {
+  const from = byId.get(edge.from)!;
+  const to = byId.get(edge.to)!;
+  const c = edge.contract;
+  // El respaldo de una conexión es el de su extremo más débil.
+  const basis =
+    from.evidence === "reference" || to.evidence === "reference"
+      ? `${evidenceLabels.reference}: al menos un extremo no consta en el CV.`
+      : from.evidence === "professional" && to.evidence === "professional"
+        ? "Ambos extremos constan en el CV como experiencia profesional."
+        : `Extremos: ${evidenceLabels[from.evidence].toLowerCase()} y ${evidenceLabels[to.evidence].toLowerCase()}.`;
+  return (
+    <div key={`${edge.from}>${edge.to}`} className="pf-enter">
+      <p className="eyebrow">Conexión {KIND_LABEL[edge.kind]}</p>
+      <p className="mt-2 text-lg font-semibold leading-snug text-foreground">
+        {from.label} <span aria-hidden="true" className="text-primary-ink">→</span>
+        <span className="sr-only"> hacia </span> {to.label}
+      </p>
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{basis}</p>
+      {c ? (
+        <dl className="mt-4 grid gap-3 text-sm">
+          <div>
+            <dt className="eyebrow">Mecanismo</dt>
+            <dd className="mt-1 font-mono text-[0.8125rem] text-foreground">{c.via}</dd>
+          </div>
+          <div>
+            <dt className="eyebrow">{edge.kind === "async" ? "El mensaje lleva" : "Transporta"}</dt>
+            <dd className="mt-1">
+              <ul className="grid gap-1">
+                {c.carries.map((x) => (
+                  <li key={x} className="flex gap-2 leading-relaxed text-foreground">
+                    <span aria-hidden="true" className="mt-2 size-1 shrink-0 rounded-full bg-primary-ink" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          {[
+            [edge.kind === "async" ? "Confirmación" : "Respuesta", c.reply],
+            ["Si falla", c.onFailure],
+            ["Garantía", c.guarantee],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt className="eyebrow">{k}</dt>
+              <dd className="mt-1 leading-relaxed text-foreground">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="mt-4 text-sm leading-relaxed text-foreground">Conexión estructural: no tiene un contrato propio que documentar.</p>
+      )}
+      {c?.sample ? (
+        <figure className="mt-4">
+          <figcaption className="eyebrow">{c.sample.label}</figcaption>
+          <pre className="mt-2 overflow-x-auto rounded-md border border-border bg-surface p-3 font-mono text-[0.6875rem] leading-relaxed text-foreground">{c.sample.code}</pre>
+        </figure>
+      ) : null}
+      {c ? <p className="mt-3 text-xs text-muted-foreground">Contrato ilustrativo con datos ficticios: describe el patrón, no el sistema de un cliente.</p> : null}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {[from, to].map((n) => (
+          <button key={n.id} type="button" onClick={() => onNode(n.id)} className="inline-flex min-h-9 items-center rounded-full border border-border px-3 text-xs text-foreground hover:bg-surface-2">
+            Ver {n.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/architecture" },
 };
 
-const STRATEGIES = [
+const STRATEGIES: { title: string; scope?: string; points: string[] }[] = [
   {
     title: "Rendimiento",
     points: [
@@ -22,7 +22,9 @@ const STRATEGIES = [
     ],
   },
   {
-    title: "Seguridad",
+    title: "Seguridad del canal entre aplicaciones",
+    scope:
+      "Alcance: protege la comunicación host ↔ microfrontends. No es autenticación empresarial: este sitio no tiene login. SSO, sesiones y autorización se tratan aparte en el mapa Full Stack (recorrido «Sesión y acceso»), como arquitectura de referencia salvo los módulos de usuarios y permisos, que sí constan en el CV.",
     points: [
       "Validación de origin, source y esquema en ambos extremos del canal.",
       "CSP con frame-src limitado a los orígenes de los microfrontends y frame-ancestors en cada frame.",
@@ -31,17 +33,19 @@ const STRATEGIES = [
     ],
   },
   {
-    title: "Testing",
+    title: "Testing de este portafolio",
+    scope: "Pruebas que se ejecutan sobre este repositorio. Las herramientas de testing del CV (Swagger, Postman, pruebas unitarias) se clasifican aparte, con su nivel de respaldo, en Ingeniería.",
     points: [
       "Contract testing del protocolo (Vitest + jsdom): esquemas, origin/source, handshake, limpieza de listeners.",
       "Integridad del contenido: ninguna afirmación profesional sin fuente documental.",
       "Unit/component testing en Angular con el runner de Vitest.",
       "E2E (Playwright), accesibilidad (axe-core, WCAG 2.2 AA) y barrido de overflow de 320 a 1920 px contra el ecosistema en ejecución.",
-      "Contraste AA de las seis combinaciones paleta × modo calculado desde tokens.css (node --test).",
+      "Contraste AA de las 16 combinaciones paleta × modo calculado desde tokens.css (node --test).",
     ],
   },
   {
     title: "Observabilidad",
+    scope: "Del ecosistema de microfrontends. Logs centralizados y trazas distribuidas de backend aparecen en el mapa Full Stack como arquitectura de referencia.",
     points: [
       "FRAME_ERROR propaga errores no capturados de cada frame al host.",
       "Bus de mensajes visible en cada laboratorio para inspeccionar el protocolo en vivo.",
@@ -106,6 +110,7 @@ export default function ArchitecturePage() {
           {STRATEGIES.map((s) => (
             <div key={s.title} className="bg-surface p-6">
               <h3 className="font-semibold text-foreground">{s.title}</h3>
+              {s.scope ? <p className="mt-2 border-l-2 border-primary-ink pl-3 text-xs leading-relaxed text-foreground">{s.scope}</p> : null}
               <ul className="mt-3 grid gap-2 text-sm leading-relaxed text-muted-foreground">
                 {s.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
