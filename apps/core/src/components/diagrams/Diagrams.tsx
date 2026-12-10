@@ -7,9 +7,9 @@ import type { ReactNode } from "react";
 
 type BoxProps = { x: number; y: number; w: number; h: number; title: string; sub?: string; tone?: "primary" | "neutral" | "muted" };
 
-function Box({ x, y, w, h, title, sub, tone = "neutral" }: BoxProps) {
+export function Box({ x, y, w, h, title, sub, tone = "neutral" }: BoxProps) {
   const fill = tone === "primary" ? "var(--color-primary-soft)" : tone === "muted" ? "var(--color-surface-2)" : "var(--color-surface)";
-  const stroke = tone === "primary" ? "var(--color-primary)" : "var(--color-border-strong)";
+  const stroke = tone === "primary" ? "var(--color-primary-ink)" : "var(--color-border-strong)";
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={8} fill={fill} stroke={stroke} strokeWidth={1.2} />
@@ -25,11 +25,11 @@ function Box({ x, y, w, h, title, sub, tone = "neutral" }: BoxProps) {
   );
 }
 
-function Flow({ d, label, lx, ly, m }: { d: string; label?: string; lx?: number; ly?: number; m: string }) {
+export function Flow({ d, label, lx, ly, m }: { d: string; label?: string; lx?: number; ly?: number; m: string }) {
   return (
     <g>
       <path d={d} fill="none" stroke="var(--color-border-strong)" strokeWidth={1.2} />
-      <path d={d} fill="none" stroke="var(--color-primary)" strokeWidth={1.4} className="diagram-flow" markerEnd={`url(#${m})`} />
+      <path d={d} fill="none" stroke="var(--color-primary-ink)" strokeWidth={1.4} className="diagram-flow" markerEnd={`url(#${m})`} />
       {label && lx !== undefined && ly !== undefined ? (
         <text x={lx} y={ly} fontSize={10} fill="var(--color-text-muted)" fontFamily="var(--font-mono)" textAnchor="middle">
           {label}
@@ -39,21 +39,24 @@ function Flow({ d, label, lx, ly, m }: { d: string; label?: string; lx?: number;
   );
 }
 
-function Frame({ title, desc, viewBox, children, caption }: { title: string; desc: string; viewBox: string; children: (marker: string) => ReactNode; caption: string }) {
+export function Frame({ title, desc, viewBox, children, caption }: { title: string; desc: string; viewBox: string; children: (marker: string) => ReactNode; caption: string }) {
   const id = title.normalize("NFD").replace(/[^a-zA-Z0-9]+/g, "-").toLowerCase();
   const marker = `${id}-arrow`;
   return (
     <figure className="overflow-hidden rounded-lg border border-border bg-background">
-      <svg viewBox={viewBox} role="img" aria-labelledby={`${id}-t ${id}-d`} className="h-auto w-full" style={{ fontFamily: "var(--font-sans)" }}>
+      {/* En pantallas estrechas el SVG conserva un ancho legible y se desplaza dentro de la figura (nunca la página). */}
+      <div className="overflow-x-auto overscroll-x-contain" tabIndex={0} role="group" aria-label={`${title} (desplazable)`}>
+      <svg viewBox={viewBox} role="img" aria-labelledby={`${id}-t ${id}-d`} className="h-auto w-full min-w-[34rem]" style={{ fontFamily: "var(--font-sans)" }}>
         <title id={`${id}-t`}>{title}</title>
         <desc id={`${id}-d`}>{desc}</desc>
         <defs>
           <marker id={marker} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M0 0 10 5 0 10z" fill="var(--color-primary)" />
+            <path d="M0 0 10 5 0 10z" fill="var(--color-primary-ink)" />
           </marker>
         </defs>
         {children(marker)}
       </svg>
+      </div>
       <figcaption className="border-t border-border px-4 py-2.5 text-xs text-muted-foreground">{caption}</figcaption>
     </figure>
   );
@@ -162,11 +165,11 @@ export function EcosystemDiagram() {
 export function SequenceDiagram() {
   const steps = [
     { from: 1, to: 0, label: "FRAME_READY { sections } — reintento cada 400 ms" },
-    { from: 0, to: 1, label: "HOST_READY { theme }" },
+    { from: 0, to: 1, label: "HOST_READY { theme, palette }" },
     { from: 1, to: 0, label: "RESIZE { height } — ResizeObserver + rAF" },
     { from: 0, to: 1, label: "NAVIGATE { section }" },
     { from: 1, to: 0, label: "ROUTE { section }" },
-    { from: 0, to: 1, label: "THEME { theme } — al cambiar preferencia" },
+    { from: 0, to: 1, label: "THEME { theme, palette } — al cambiar preferencia" },
     { from: 1, to: 0, label: "INTERACTION · FRAME_ERROR" },
   ];
   const x = [140, 500];
@@ -190,7 +193,7 @@ export function SequenceDiagram() {
         const x2 = x[s.to]!;
         return (
           <g key={s.label}>
-            <line x1={x1} x2={x2 + (x2 > x1 ? -4 : 4)} y1={y} y2={y} stroke="var(--color-primary)" strokeWidth={1.3} markerEnd={`url(#${m})`} />
+            <line x1={x1} x2={x2 + (x2 > x1 ? -4 : 4)} y1={y} y2={y} stroke="var(--color-primary-ink)" strokeWidth={1.3} markerEnd={`url(#${m})`} />
             <text x={320} y={y - 7} textAnchor="middle" fontSize={10.5} fill="var(--color-text)" fontFamily="var(--font-mono)">
               {s.label}
             </text>

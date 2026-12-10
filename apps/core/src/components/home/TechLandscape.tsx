@@ -23,7 +23,7 @@ export function TechLandscape() {
   return (
     <Section
       id="tecnologias"
-      index="03"
+      index="05"
       eyebrow="Technology landscape"
       title="Ecosistema tecnológico por función."
       intro={

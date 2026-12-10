@@ -11,7 +11,8 @@ Cinco aplicaciones, una experiencia. El **core** (Next.js) es dueño de la ident
                                   │ (build)              │ (build, sólo core)    │ (build, CSS)
 ┌─────────────────────────────────▼──────────────────────▼──────────────────────▼─────────┐
 │ core · Next.js 16 (host)                                                                 │
-│  /  /architecture  /cv  /lab  /lab/[framework]                                           │
+│  /  /projects[/id]  /engineering[/frontend|backend|data]  /architecture                  │
+│  /lab[/framework]  /responsive  /cv                                                      │
 │  FrameHost ── iframe (sandbox) ──► react | angular | vue | svelte                         │
 │      ▲  useFrameBridge: handshake · altura · ruta · tema · errores · bus de eventos       │
 └──────┼───────────────────────────────────────────────────────────────────────────────────┘
@@ -26,7 +27,7 @@ Cinco aplicaciones, una experiencia. El **core** (Next.js) es dueño de la ident
 
 | Pieza | Es dueña de | No hace |
 |-------|-------------|---------|
-| core | Rutas públicas, navegación global, tema (preferencia + sistema), SEO, CSP, estados de carga/error de frames, URL (`/lab/<id>#<sección>`) | Lógica de las demos |
+| core | Rutas públicas, navegación global, tema (modo × paleta, preferencia + sistema), SEO, CSP, estados de carga/error de frames, URL (`/lab/<id>#<sección>`) | Lógica de las demos |
 | microfrontend | Sus secciones (`overview`, `cases`, `architecture`), sus demos, su navegación interna en modo standalone | Navegar el host, leer su DOM, decidir el tema |
 | contracts | Forma y validación de mensajes, handshake, ResizeObserver, captura de errores | Conocer frameworks |
 | content | Datos profesionales con fuente y nivel de evidencia | Presentación |
@@ -47,6 +48,7 @@ Cinco aplicaciones, una experiencia. El **core** (Next.js) es dueño de la ident
 | 003 | Modelo de contenido centralizado con evidencia | Integridad: lo no documentado no se puede presentar como experiencia |
 | 004 | Tokens CSS como fuente única + puentes | Un cambio de tema en un sitio, sin tocar las apps |
 | 005 | Sin Pinia en Vue | No hay estado compartido entre vistas que lo justifique |
+| 006 | Tema en dos ejes: modo × paleta, con contraste verificado | Tres paletas sin multiplicar componentes; el contraste AA se comprueba en CI desde tokens.css |
 
 El texto completo (contexto, alternativas, consecuencias) está en `packages/content/src/adr.ts` y se publica en `/architecture`.
 

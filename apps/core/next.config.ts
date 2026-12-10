@@ -16,11 +16,13 @@ const frameOrigins = Object.values(
  * (frame-src), quién puede incrustarlo (frame-ancestors) y vectores clásicos de XSS
  * (object-src, base-uri, form-action). script-src no se restringe para no romper los
  * scripts inline de hidratación/tema; ver docs/SECURITY.md para endurecerla con nonces.
+ * frame-ancestors 'self': sólo el propio sitio puede incrustarse (Responsive Lab); cualquier
+ * otro origen sigue bloqueado, así que la protección frente a clickjacking se mantiene.
  */
 const csp = [
   "default-src 'self'",
   `frame-src 'self' ${frameOrigins.join(" ")}`,
-  "frame-ancestors 'none'",
+  "frame-ancestors 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

@@ -65,4 +65,27 @@ export const adrs: Adr[] = [
     limitations: ["Sin devtools de store"],
     alternatives: [{ option: "Pinia", reason: "Aporta valor con estado global entre vistas, que este caso no tiene." }],
   },
+  {
+    id: "ADR-006",
+    title: "Tema en dos ejes: modo × paleta, con contraste verificado",
+    status: "Aceptada",
+    context: "Tres identidades cromáticas (Ivory & Surf, Classic Forest, Eclipse), cada una con variante clara y oscura, en cinco frameworks y con distribución 60/30/10.",
+    constraints: [
+      "WCAG 2.2 AA en las seis combinaciones",
+      "Sin destello de tema en la carga",
+      "Frames antiguos del protocolo v2 deben seguir funcionando",
+    ],
+    decision: "Dos atributos independientes en `<html>` (`data-theme`, `data-palette`). El acento (10 %) se separa en `--color-primary` (relleno) y `--color-primary-ink` (texto, enlaces, foco), porque turquesa, tomate y ámbar no alcanzan 4,5:1 como texto sobre sus fondos claros.",
+    implementation: "`tokens.css` define 6 bloques en cascada; el host fija ambos atributos con un script previo al pintado y envía `palette` como campo opcional de HOST_READY/THEME. `test/contrast.test.mjs` resuelve la cascada y mide cada par texto/fondo.",
+    advantages: [
+      "Cambiar de paleta no recompila ninguna app",
+      "El contraste es una prueba automatizada, no una revisión manual",
+      "Extensión aditiva del protocolo: sin incrementar su versión",
+    ],
+    limitations: ["Cada paleta nueva exige definir 39 tokens por modo", "El acento puro no puede usarse como color de texto en modo claro"],
+    alternatives: [
+      { option: "Una clase por combinación (6 temas planos)", reason: "Duplica todo lo que no depende de la paleta y multiplica las combinaciones al añadir un eje." },
+      { option: "Oscurecer el acento hasta AA", reason: "Destruye la identidad de la paleta: el turquesa dejaría de ser turquesa." },
+    ],
+  },
 ];

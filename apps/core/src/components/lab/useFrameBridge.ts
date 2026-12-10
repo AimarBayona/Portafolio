@@ -1,6 +1,6 @@
 "use client";
 
-import { postToFrame, readFrameMessage, toOrigin, type FrameSection, type PortfolioFrameId, type ThemeMode } from "@portfolio/contracts";
+import { postToFrame, readFrameMessage, toOrigin, type FrameSection, type PortfolioFrameId, type ThemeMode, type ThemePalette } from "@portfolio/contracts";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { FRAME_HANDSHAKE_TIMEOUT_MS, FRAME_HEARTBEAT_MS } from "@/config/site";
 
@@ -18,6 +18,7 @@ type Options = {
   frameId: PortfolioFrameId;
   src: string;
   theme: ThemeMode;
+  palette: ThemePalette;
   iframeRef: RefObject<HTMLIFrameElement | null>;
   /** Sección solicitada al abrir (p. ej. desde el hash de la URL). */
   initialSection?: string;
@@ -27,7 +28,7 @@ type Options = {
  * Puente host ↔ frame. Encapsula el ciclo de vida de un microfrontend:
  * ver `FrameStatus`. Cada iframe tiene su propio puente: un fallo no afecta a los demás.
  */
-export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection }: Options) {
+export function useFrameBridge({ frameId, src, theme, palette, iframeRef, initialSection }: Options) {
   const origin = toOrigin(src) ?? src;
   const [status, setStatus] = useState<FrameStatus>("connecting");
   const [attempt, setAttempt] = useState(0);
@@ -38,7 +39,7 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
   const [log, setLog] = useState<LogEntry[]>([]);
 
   const seq = useRef(0);
-  const themeRef = useRef(theme);
+  const themeRef = useRef({ theme, palette });
   const pendingSection = useRef(initialSection);
   const readyRef = useRef(false);
   /** El frame soporta latido (contestó al menos un FRAME_PONG). */
@@ -54,7 +55,7 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
   const send = useCallback(
     (payload: Parameters<typeof postToFrame>[1]) => {
       const ok = postToFrame(iframeRef.current?.contentWindow, payload, origin);
-      if (ok) addLog("out", payload.type, "theme" in payload ? payload.theme : "section" in payload ? payload.section : undefined);
+      if (ok) addLog("out", payload.type, "theme" in payload ? [payload.theme, payload.palette].filter(Boolean).join(" · ") : "section" in payload ? payload.section : undefined);
     },
     [iframeRef, origin, addLog],
   );
@@ -101,7 +102,7 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
           setSections(msg.sections);
           setStatus("connected");
           setLastError(null);
-          send({ type: "HOST_READY", frameId, theme: themeRef.current });
+          send({ type: "HOST_READY", frameId, ...themeRef.current });
           const target = pendingSection.current;
           if (target && msg.sections.some((s) => s.id === target)) send({ type: "NAVIGATE", section: target });
           pendingSection.current = undefined;
@@ -159,11 +160,11 @@ export function useFrameBridge({ frameId, src, theme, iframeRef, initialSection 
     };
   }, [attempt, origin, frameId, iframeRef, addLog, send]);
 
-  // Propagación del tema a un frame ya conectado.
+  // Propagación de modo y paleta a un frame ya conectado.
   useEffect(() => {
-    themeRef.current = theme;
-    if (readyRef.current) send({ type: "THEME", theme });
-  }, [theme, send]);
+    themeRef.current = { theme, palette };
+    if (readyRef.current) send({ type: "THEME", theme, palette });
+  }, [theme, palette, send]);
 
   const navigate = useCallback(
     (section: string) => {

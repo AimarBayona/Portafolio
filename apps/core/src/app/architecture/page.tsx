@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { adrs } from "@portfolio/content";
 import { EcosystemDiagram, SequenceDiagram } from "@/components/diagrams/Diagrams";
+import { ArchitectureSection } from "@/components/home/ArchitectureLeadership";
 import { Reveal } from "@/components/ui";
 
 export const metadata: Metadata = {
@@ -34,7 +35,8 @@ const STRATEGIES = [
       "Contract testing del protocolo (Vitest + jsdom): esquemas, origin/source, handshake, limpieza de listeners.",
       "Integridad del contenido: ninguna afirmación profesional sin fuente documental.",
       "Unit/component testing en Angular con el runner de Vitest.",
-      "E2E y accesibilidad automatizada: estrategia definida en docs/TESTING.md, pendiente de incorporar al pipeline.",
+      "E2E (Playwright), accesibilidad (axe-core, WCAG 2.2 AA) y barrido de overflow de 320 a 1920 px contra el ecosistema en ejecución.",
+      "Contraste AA de las seis combinaciones paleta × modo calculado desde tokens.css (node --test).",
     ],
   },
   {
@@ -49,6 +51,7 @@ const STRATEGIES = [
 
 export default function ArchitecturePage() {
   return (
+    <>
     <div className="container-pf py-12 sm:py-16">
       <p className="eyebrow">Architecture & engineering</p>
       <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">
@@ -67,7 +70,7 @@ export default function ArchitecturePage() {
         <h2 id="adr-title" className="text-2xl font-semibold text-foreground">Architecture Decision Records</h2>
         <div className="mt-6 grid gap-4">
           {adrs.map((adr) => (
-            <Reveal key={adr.id} as="article" className="rounded-lg border border-border bg-surface p-5 sm:p-7" aria-labelledby={`${adr.id}-t`}>
+            <Reveal key={adr.id} as="article" id={adr.id.toLowerCase()} className="scroll-mt-24 rounded-lg border border-border bg-surface p-5 sm:p-7" aria-labelledby={`${adr.id}-t`}>
               <div className="flex flex-wrap items-center gap-3">
                 <span className="font-mono text-xs text-muted-foreground">{adr.id}</span>
                 <span className="rounded-full border border-success/40 px-2 py-0.5 font-mono text-[0.6875rem] text-foreground">{adr.status}</span>
@@ -110,5 +113,7 @@ export default function ArchitecturePage() {
         </div>
       </section>
     </div>
+    <ArchitectureSection />
+    </>
   );
 }

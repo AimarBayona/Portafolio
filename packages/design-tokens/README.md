@@ -4,7 +4,7 @@ Tokens CSS compartidos por las cinco apps del monorepo y sus puentes hacia Tailw
 
 | Export | Uso |
 |--------|-----|
-| `./tokens.css` | Variables de diseño (tema claro + `[data-theme="dark"]`) |
+| `./tokens.css` | Variables de diseño: modo (`[data-theme="dark"]`) × paleta (`[data-palette="ivory\|forest\|eclipse"]`). Contraste verificado con `pnpm test` (`test/contrast.test.mjs`) |
 | `./tailwind-theme.css` | `@theme inline` para Tailwind v4 |
 | `./bootstrap-bridge.css` | Variables `--bs-*` y overrides de componentes Bootstrap (sólo Angular) |
 | `./frame-base.css` | Base común de los microfrontends |

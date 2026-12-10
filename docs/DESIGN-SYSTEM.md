@@ -23,16 +23,35 @@ Fuente única: `packages/design-tokens/src/tokens.css`. Ninguna app define color
 
 Con extensión `.css`, Sass emite un `@import` de CSS que el bundler eleva al principio y Bootstrap prevalece en la cascada (detectado por axe: contraste 4,14:1 en `btn-outline-secondary` en tema oscuro).
 
-## Temas
+## Temas: modo × paleta (ADR-006)
 
-- **Preferencia:** `system | light | dark`, persistida en `localStorage` (`portfolio-theme`). El core la resuelve con `matchMedia` y la aplica antes del primer pintado mediante un script inline (sin destello).
-- **Aplicación:** `applyPortfolioTheme()` (contracts) establece `data-theme`, la clase `dark` y `color-scheme`. Angular además fija `data-bs-theme`.
-- **Propagación:** el host envía `THEME` a cada frame en el handshake y en cada cambio. En standalone, los frames siguen la preferencia del sistema.
-- **Transición:** el core añade `data-theme-transition` durante el cambio para animar sólo colores; desactivado con reduced motion.
+El tema tiene dos ejes independientes sobre `<html>`:
+
+| Eje | Atributo | Valores | Persistencia |
+|-----|----------|---------|--------------|
+| Modo | `data-theme` | `light \| dark` (preferencia `system \| light \| dark`) | `localStorage["portfolio-theme"]` |
+| Paleta | `data-palette` | `ivory \| forest \| eclipse` | `localStorage["portfolio-palette"]` (se borra al elegir la de defecto) |
+
+Paletas (60 / 30 / 10 — fondo / texto / acento):
+
+| Paleta | 60 | 30 | 10 |
+|--------|----|----|----|
+| Ivory & Surf (defecto) | `#EEE3CC` | `#151515` | `#00C285` |
+| Classic Forest | `#EEE2CB` | `#1B4532` | `#EE4129` |
+| Eclipse | `#2B1C33` | `#D9D3CC` | `#FF8C12` |
+
+Cascada en `tokens.css`: `:root` (ivory claro) → `[data-theme="dark"]` → `[data-palette="X"]` → `[data-palette="X"][data-theme="dark"]`. Cada bloque redefine los 39 tokens de color.
+
+- **Acento vs. tinta:** `--color-primary` es el relleno del acento (botones, puntos, marcas). Para texto, enlaces, foco y trazos de diagramas se usa `--color-primary-ink`, la variante que cumple 4,5:1 sobre todas las superficies. Sobre superficies invertidas, `--color-accent-inverse`.
+- **Selector:** `ThemeSwitcher` (cabecera, visible en todas las pantallas) abre un popover nativo (Popover API) con muestras de las tres paletas y los tres modos como radios accesibles.
+- **Sin destello:** el script inline del layout aplica modo y paleta antes del primer pintado.
+- **Aplicación:** `applyPortfolioTheme(mode, palette?)` (contracts) establece `data-theme`, `data-palette`, la clase `dark` y `color-scheme`. Angular además fija `data-bs-theme`.
+- **Propagación:** el host envía modo y paleta en `HOST_READY` y en cada `THEME`. En standalone, los frames siguen la preferencia del sistema con la paleta por defecto.
+- **Transición:** View Transitions cuando el navegador las soporta; si no, `data-theme-transition` anima sólo colores durante 260 ms. Con reduced motion el cambio es inmediato.
 
 ## Contraste (WCAG 2.2 AA)
 
-Auditado con axe-core en ambos temas para el host y los cuatro frames (ver `docs/TESTING.md`). `--color-text-subtle` claro es `#646a78`: ≥ 4,5:1 sobre todas las superficies claras (`#ffffff` 5,42 · `#f6f6f3` 5,01 · `#efeee9` 4,67).
+`packages/design-tokens/test/contrast.test.mjs` (`pnpm test`) resuelve la cascada de `tokens.css` para las seis combinaciones paleta × modo y comprueba: texto, muted, subtle y primary-ink sobre todas las superficies (≥ 4,5), estados y niveles de evidencia, foregrounds de rellenos, anillo de foco (≥ 3), `accent-inverse` sobre la superficie invertida, que cada bloque oscuro redefine todas las claves del claro, que los canales `-rgb` coinciden y que las muestras de `PALETTE_META` existen en los tokens. Además, axe-core audita el host y los frames en las seis combinaciones (ver `docs/TESTING.md`).
 
 ## Movimiento
 

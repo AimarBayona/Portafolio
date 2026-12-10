@@ -1,12 +1,16 @@
 import type { MetadataRoute } from "next";
+import { projects } from "@portfolio/content";
 import { FRAME_IDS } from "@portfolio/contracts";
 import { SITE_URL } from "@/config/site";
 
+const PRIMARY = ["", "/projects", "/engineering", "/architecture", "/lab", "/responsive", "/cv"];
+const DOMAINS = ["/engineering/frontend", "/engineering/backend", "/engineering/data"];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const routes = ["", "/architecture", "/lab", "/cv", ...FRAME_IDS.map((id) => `/lab/${id}`)];
+  const routes = [...PRIMARY, ...DOMAINS, ...projects.map((p) => `/projects/${p.id}`), ...FRAME_IDS.map((id) => `/lab/${id}`)];
   return routes.map((route) => ({
     url: `${SITE_URL}${route}`,
     changeFrequency: "monthly",
-    priority: route === "" ? 1 : route.startsWith("/lab/") ? 0.6 : 0.8,
+    priority: route === "" ? 1 : PRIMARY.includes(route) ? 0.8 : 0.6,
   }));
 }

@@ -3,6 +3,11 @@
 import { chromium } from "playwright-core";
 
 const HOST = process.env.HOST_URL ?? "http://localhost:3000";
+const HOME_PATHS = [
+  "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem", "/projects/progresar",
+  "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
+  "/architecture", "/lab", "/responsive", "/cv",
+];
 const frames = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome", headless: true });
 let failures = 0;
@@ -10,6 +15,17 @@ const ok = (cond, msg) => {
   console.log(`${cond ? "  ✔" : "  ✘"} ${msg}`);
   if (!cond) failures++;
 };
+
+/** Abre el selector de tema (Popover API), elige modo y/o paleta y lo cierra con Escape. */
+async function setTheme(page, { mode, palette }) {
+  await page.getByRole("button", { name: /Cambiar tema/ }).click();
+  // Los radios son sr-only dentro de su <label>: se pulsa la etiqueta, como haría el usuario.
+  const pick = (name) => page.locator("label", { has: page.getByRole("radio", { name }) }).click();
+  if (palette) await pick(palette);
+  if (mode) await pick(mode);
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(500);
+}
 
 async function overflow(page) {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -46,14 +62,16 @@ for (const id of frames) {
   ok(/Casos/i.test(active), `NAVIGATE → ROUTE sincroniza la sección activa (${active})`);
   ok(page.url().endsWith("#cases"), "el host refleja la sección en el hash");
 
-  // Tema host → frame
-  await page.getByRole("radio", { name: "Tema oscuro" }).first().click();
-  await page.waitForTimeout(500);
+  // Tema host → frame (modo y paleta, desde el selector de la cabecera)
+  await setTheme(page, { mode: "Tema oscuro" });
   const frameTheme = await frame.locator("html").getAttribute("data-theme");
   ok(frameTheme === "dark", `THEME propagado al frame (${frameTheme})`);
-  await page.getByRole("radio", { name: "Tema claro" }).first().click();
-  await page.waitForTimeout(400);
+  await setTheme(page, { mode: "Tema claro", palette: /Classic Forest/ });
   ok((await frame.locator("html").getAttribute("data-theme")) === "light", "tema claro propagado");
+  const framePalette = await frame.locator("html").getAttribute("data-palette");
+  ok(framePalette === "forest", `paleta propagada al frame (${framePalette})`);
+  await setTheme(page, { palette: /Ivory/ });
+  ok((await frame.locator("html").getAttribute("data-palette")) === "ivory", "paleta por defecto restaurada en el frame");
 
   // Recarga con hash → sección inicial
   await page.goto(`${HOST}/lab/${id}#architecture`);
@@ -83,13 +101,13 @@ if (process.argv.includes("--home") || process.argv.length === 2) {
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   for (const w of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width: w, height: 900 });
-    for (const path of ["/", "/architecture", "/lab", "/cv"]) {
+    for (const path of HOME_PATHS) {
       await page.goto(HOST + path, { waitUntil: "load" });
       const o = await overflow(page);
       if (o > 0) ok(false, `overflow ${o}px en ${path} a ${w}px`);
     }
   }
-  ok(true, "barrido de overflow completado (/, /architecture, /lab, /cv × 8 anchos)");
+  ok(true, `barrido de overflow completado (${HOME_PATHS.length} rutas × 8 anchos)`);
   ok(errors.length === 0, `sin errores de consola${errors.length ? ": " + errors.slice(0, 3).join(" | ") : ""}`);
   await ctx.close();
 }

@@ -54,7 +54,7 @@ export function LabPreview({ standalone = false }: { standalone?: boolean }) {
   return (
     <Section
       id="laboratorio"
-      index="08"
+      index="06"
       eyebrow="Engineering lab"
       title="Cuatro microfrontends, una experiencia."
       intro={

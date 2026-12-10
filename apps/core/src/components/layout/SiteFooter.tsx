@@ -31,7 +31,12 @@ export function SiteFooter() {
         <nav aria-label="Recursos" className="md:col-span-4">
           <p className="eyebrow">Recursos</p>
           <ul className="mt-3 grid gap-2 text-sm">
+            <li><Link href="/projects" className="text-muted-foreground hover:text-foreground">Proyectos</Link></li>
+            <li><Link href="/engineering/frontend" className="text-muted-foreground hover:text-foreground">Frontend Engineering</Link></li>
+            <li><Link href="/engineering/backend" className="text-muted-foreground hover:text-foreground">Backend Engineering</Link></li>
+            <li><Link href="/engineering/data" className="text-muted-foreground hover:text-foreground">Database Engineering</Link></li>
             <li><Link href="/architecture" className="text-muted-foreground hover:text-foreground">Arquitectura y ADRs</Link></li>
+            <li><Link href="/responsive" className="text-muted-foreground hover:text-foreground">Responsive Lab</Link></li>
             <li><Link href="/cv" className="text-muted-foreground hover:text-foreground">CV imprimible</Link></li>
           </ul>
         </nav>

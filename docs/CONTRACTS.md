@@ -15,8 +15,8 @@ Todo mensaje viaja en un sobre común; cualquier otro dato que llegue por `messa
 | Dirección | `type` | Payload | Cuándo |
 |-----------|--------|---------|--------|
 | frame → host | `FRAME_READY` | `sections: {id,label}[]` | Al arrancar; se reenvía cada 400 ms (máx. 25) hasta recibir `HOST_READY` |
-| host → frame | `HOST_READY` | `theme` | Respuesta al primer `FRAME_READY` válido |
-| host → frame | `THEME` | `theme: "light" \| "dark"` | Cada cambio de tema en el host |
+| host → frame | `HOST_READY` | `theme`, `palette?` | Respuesta al primer `FRAME_READY` válido |
+| host → frame | `THEME` | `theme: "light" \| "dark"`, `palette?: "ivory" \| "forest" \| "eclipse"` | Cada cambio de modo o paleta en el host |
 | host → frame | `NAVIGATE` | `section` | El usuario elige una sección en el host (o enlace profundo `#sección`) |
 | frame → host | `ROUTE` | `section` | La sección activa cambió (no se reenvía si no cambia) |
 | frame → host | `RESIZE` | `height` (≤ 50 000) | ResizeObserver + `requestAnimationFrame`, sólo si la altura cambia |
@@ -26,7 +26,7 @@ Todo mensaje viaja en un sobre común; cualquier otro dato que llegue por `messa
 | frame → host | `FRAME_PONG` | `nonce` | Respuesta al latido (sólo el primero se muestra en el bus) |
 | frame → host | `FRAME_DISCONNECT` | `reason` | `pagehide` del frame (recarga, navegación, cierre) |
 
-`FRAME_PING`/`FRAME_PONG`/`FRAME_DISCONNECT` son extensiones aditivas de v2: un frame anterior ignora `FRAME_PING` y el host sólo vigila el latido tras recibir el primer `FRAME_PONG`.
+`palette` es opcional y se valida con `isThemePalette`: un frame anterior la ignora y aplica sólo el modo; sin `palette`, el frame conserva la suya. `FRAME_PING`/`FRAME_PONG`/`FRAME_DISCONNECT` son extensiones aditivas de v2: un frame anterior ignora `FRAME_PING` y el host sólo vigila el latido tras recibir el primer `FRAME_PONG`.
 
 ## Validación (en ambos extremos)
 

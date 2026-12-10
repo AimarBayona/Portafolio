@@ -1,4 +1,4 @@
-// Auditoría axe-core (WCAG 2.2 A/AA) del host y de cada microfrontend, en tema claro y oscuro.
+// Auditoría axe-core (WCAG 2.2 A/AA) del host y de cada microfrontend, en las tres paletas × modo claro y oscuro.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
@@ -18,6 +18,9 @@ const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chro
 let total = 0;
 
 async function audit(page, label) {
+  // El contraste se mide en estado estable: se espera a que acaben las transiciones CSS en curso
+  // (p. ej. el botón de sección que se activa al llegar ROUTE). Las animaciones infinitas no cuentan.
+  await page.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== "running"), null, { timeout: 5000 }).catch(() => {});
   await page.addScriptTag({ content: AXE });
   const res = await page.evaluate(async (tags) => {
     // eslint-disable-next-line no-undef
@@ -32,11 +35,20 @@ async function audit(page, label) {
   }
 }
 
-for (const theme of ["light", "dark"]) {
-  console.log(`\n# tema ${theme}`);
+const HOST_PATHS = [
+  "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem",
+  "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
+  "/architecture", "/lab", "/responsive", "/cv", "/lab/react",
+];
+const PALETTES = (process.env.PALETTES ?? "ivory,forest,eclipse").split(",");
+
+for (const palette of PALETTES) for (const theme of ["light", "dark"]) {
+  console.log(`\n# paleta ${palette} · tema ${theme}`);
   const ctx = await browser.newContext({ colorScheme: theme, viewport: { width: 1280, height: 900 } });
+  // La paleta persistida se lee antes del primer pintado (script de tema del host).
+  await ctx.addInitScript((p) => localStorage.setItem("portfolio-palette", p), palette);
   const page = await ctx.newPage();
-  for (const path of ["/", "/architecture", "/lab", "/cv", "/lab/react"]) {
+  for (const path of HOST_PATHS) {
     await page.goto(HOST + path, { waitUntil: "load" });
     await page.waitForTimeout(600);
     await audit(page, `host ${path}`);
@@ -46,6 +58,8 @@ for (const theme of ["light", "dark"]) {
     for (const section of ["overview", "cases", "architecture"]) {
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForTimeout(800);
+      // En standalone el frame no recibe paleta del host: se aplica igual que haría HOST_READY.
+      await page.evaluate((p) => (document.documentElement.dataset.palette = p), palette);
       if (section !== "overview") {
         await page.getByRole("navigation", { name: "Secciones" }).getByText(section === "cases" ? "Casos técnicos" : "Arquitectura", { exact: true }).click();
         await page.waitForTimeout(1200);

@@ -1,21 +1,16 @@
 import { architectureConcepts, leadership, type EvidenceLevel } from "@portfolio/content";
-import { Arrow, ButtonLink, EvidenceBadge, Reveal, Section } from "@/components/ui";
+import { EvidenceBadge, Reveal, Section } from "@/components/ui";
 
+/** Estilos arquitectónicos con su respaldo. Se muestra en /architecture. */
 export function ArchitectureSection() {
   // Sólo se muestran conceptos con evidencia; los no documentados quedan en docs/CONTENT.md.
   const shown = architectureConcepts.filter((c): c is typeof c & { status: EvidenceLevel } => c.status !== "not-documented");
   return (
     <Section
-      id="arquitectura"
-      index="06"
-      eyebrow="Architecture & engineering"
+      id="estilos"
+      eyebrow="Architectural styles"
       title="Pensamiento arquitectónico con evidencia."
       intro={<p>Cada estilo se clasifica por su respaldo: experiencia profesional, experiencia complementaria o demostración en este portafolio.</p>}
-      aside={
-        <ButtonLink href="/architecture" variant="outline">
-          ADRs y diagramas <Arrow />
-        </ButtonLink>
-      }
     >
       <ul className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2">
         {shown.map((c, i) => (
@@ -36,7 +31,7 @@ export function LeadershipSection() {
   return (
     <Section
       id="liderazgo"
-      index="07"
+      index="05"
       eyebrow="Technical leadership"
       title="Liderazgo técnico respaldado por ejemplos."
       intro={<p>Sólo prácticas con un ejemplo concreto en las fuentes. Mentoría y code reviews no figuran en la documentación y no se presentan.</p>}

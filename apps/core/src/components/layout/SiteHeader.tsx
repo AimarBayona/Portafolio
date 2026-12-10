@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { NAV_ITEMS } from "@/config/site";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { NAV_ITEMS, NAV_SECONDARY } from "@/config/site";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { AvatarLightbox } from "./AvatarLightbox";
 
 function isActive(pathname: string, href: string) {
@@ -92,9 +92,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <ThemeToggle />
-          </div>
+          <ThemeSwitcher />
           <Link
             href="/cv"
             className="hidden min-h-10 items-center rounded-full bg-surface-inverse px-4 text-sm font-medium text-inverse-foreground transition-opacity hover:opacity-90 md:inline-flex"
@@ -126,7 +124,7 @@ export function SiteHeader() {
       >
         <nav aria-label="Principal (móvil)" className="container-pf py-4">
           <ul className="grid gap-1">
-            {[...NAV_ITEMS, { href: "/cv", label: "CV" } as const].map((item, i) => {
+            {[...NAV_ITEMS, ...NAV_SECONDARY].map((item, i) => {
               const active = isActive(pathname, item.href);
               return (
                 <li key={item.href} className="pf-enter" style={{ animationDelay: `${i * 30}ms` }}>
@@ -143,10 +141,6 @@ export function SiteHeader() {
               );
             })}
           </ul>
-          <div className="mt-4 flex items-center justify-between border-t border-border pt-4 sm:hidden">
-            <span className="text-sm text-muted-foreground">Tema</span>
-            <ThemeToggle />
-          </div>
         </nav>
       </div>
     </header>

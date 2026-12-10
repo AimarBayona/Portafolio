@@ -1,11 +1,13 @@
 import { isPortfolioFrameId, type PortfolioFrameId } from "./frames";
-import { isThemeMode, type ThemeMode } from "./theme";
+import { isThemeMode, isThemePalette, type ThemeMode, type ThemePalette } from "./theme";
 
 /**
  * Versión del protocolo. Se incrementa ante cualquier cambio incompatible de payload.
  * v2: namespace `channel`, handshake con tema inicial, secciones, errores e interacciones.
  * Extensiones aditivas de v2 (FRAME_PING/FRAME_PONG/FRAME_DISCONNECT): un frame antiguo
  * ignora FRAME_PING y el host sólo vigila el latido tras recibir el primer FRAME_PONG.
+ * `palette` (opcional en HOST_READY/THEME) también es aditivo: un frame antiguo aplica
+ * sólo el modo; uno actual, modo y paleta.
  */
 export const PORTFOLIO_MESSAGE_VERSION = 2 as const;
 
@@ -19,8 +21,8 @@ type Envelope = { v: typeof PORTFOLIO_MESSAGE_VERSION; channel: typeof PORTFOLIO
 /** Host → Frame */
 export type HostToFrameMessage = Envelope &
   (
-    | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode }
-    | { type: "THEME"; theme: ThemeMode }
+    | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode; palette?: ThemePalette }
+    | { type: "THEME"; theme: ThemeMode; palette?: ThemePalette }
     | { type: "NAVIGATE"; section: string }
     /** Latido del host: el frame debe contestar FRAME_PONG con el mismo `nonce`. */
     | { type: "FRAME_PING"; frameId: PortfolioFrameId; nonce: number }
@@ -83,6 +85,11 @@ function isSections(value: unknown): value is FrameSection[] {
   );
 }
 
+/** Campo opcional: ausente es válido; presente debe ser una paleta conocida. */
+function isOptionalPalette(value: unknown): boolean {
+  return value === undefined || isThemePalette(value);
+}
+
 function hasEnvelope(data: unknown): data is Record<string, unknown> {
   return (
     isRecord(data) &&
@@ -96,9 +103,9 @@ export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage 
   if (!hasEnvelope(data)) return false;
   switch (data["type"]) {
     case "HOST_READY":
-      return isPortfolioFrameId(data["frameId"]) && isThemeMode(data["theme"]);
+      return isPortfolioFrameId(data["frameId"]) && isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]);
     case "THEME":
-      return isThemeMode(data["theme"]);
+      return isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]);
     case "NAVIGATE":
       return isSectionId(data["section"]);
     case "FRAME_PING":

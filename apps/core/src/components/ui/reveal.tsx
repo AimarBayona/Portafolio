@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useRef, type ElementType, type ReactNode } from "react";
+import { useEffect, useRef, type ElementType, type HTMLAttributes, type ReactNode } from "react";
 
-type RevealProps = { children: ReactNode; as?: ElementType; className?: string; delay?: number };
+type RevealProps = HTMLAttributes<HTMLElement> & { children: ReactNode; as?: ElementType; delay?: number };
 
 /**
  * Entrada progresiva con IntersectionObserver (sin listeners de scroll ni lecturas de layout).
  * Sólo anima opacity/transform; sin JS o con reduced-motion el contenido es visible de inicio.
+ * Reenvía el resto de atributos (id, aria-*, role…) al elemento renderizado.
  */
-export function Reveal({ children, as: Tag = "div", className = "", delay = 0 }: RevealProps) {
+export function Reveal({ children, as: Tag = "div", className = "", delay = 0, style, ...rest }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function Reveal({ children, as: Tag = "div", className = "", delay = 0 }:
   }, []);
 
   return (
-    <Tag ref={ref} className={`reveal ${className}`} style={delay ? { transitionDelay: `${delay}ms` } : undefined}>
+    <Tag ref={ref} className={`reveal ${className}`} style={delay ? { ...style, transitionDelay: `${delay}ms` } : style} {...rest}>
       {children}
     </Tag>
   );

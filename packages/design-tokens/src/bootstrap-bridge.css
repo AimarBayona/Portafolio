@@ -4,7 +4,8 @@
  * Se importa DESPUÉS de bootstrap.css para prevalecer sobre sus `:root`.
  */
 :root,
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-palette] {
   --bs-primary: var(--color-primary);
   --bs-primary-rgb: var(--color-primary-rgb);
   --bs-secondary: var(--color-secondary);
@@ -19,9 +20,13 @@
   --bs-emphasis-color: var(--color-text);
   --bs-heading-color: var(--color-text);
   --bs-border-color: var(--color-border);
-  --bs-link-color: var(--color-primary);
-  --bs-link-color-rgb: var(--color-primary-rgb);
-  --bs-link-hover-color: var(--color-primary-hover);
+  /* Enlaces = texto: variante ink (AA), no el acento de relleno. */
+  --bs-link-color: var(--color-primary-ink);
+  --bs-link-color-rgb: var(--color-primary-ink-rgb);
+  /* <code> de Bootstrap (#d63384) no alcanza 4,5:1 sobre las superficies cálidas: tinta del acento. */
+  --bs-code-color: var(--color-primary-ink);
+  --bs-link-hover-color: var(--color-text);
+  --bs-link-hover-color-rgb: var(--color-secondary-rgb);
   --bs-border-radius: var(--radius-md);
   --bs-border-radius-sm: var(--radius-sm);
   --bs-border-radius-lg: var(--radius-lg);

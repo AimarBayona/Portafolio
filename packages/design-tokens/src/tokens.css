@@ -3,73 +3,92 @@
  *
  * Convenciones
  * - Sólo variables semánticas: los componentes nunca usan valores literales.
- * - El tema se activa con `data-theme="dark"` (o clase `.dark`) en <html>; lo aplica
- *   `applyPortfolioTheme()` de @portfolio/contracts, en el host y en cada frame.
+ * - Dos ejes independientes, aplicados en <html> por `applyPortfolioTheme()` de
+ *   @portfolio/contracts (host y cada frame):
+ *     · modo:    `data-theme="light|dark"` (y clase `.dark`)
+ *     · paleta:  `data-palette="ivory|forest|eclipse"` (ausente = ivory)
+ * - Distribución 60/30/10 por paleta:
+ *     60 % dominante  → --color-background / --color-surface*
+ *     30 % estructura → --color-surface-inverse / --color-secondary / bordes
+ *     10 % acento     → --color-primary / --color-accent (rellenos, indicadores, foco)
+ * - El acento puro no alcanza AA como texto sobre fondos claros: para texto, enlaces y
+ *   anillos de foco se usa --color-primary-ink. `test/contrast.test.mjs` verifica cada par.
+ * - Cascada: :root (ivory claro) → [data-theme=dark] (ivory oscuro) →
+ *   [data-palette=X] (X claro) → [data-palette=X][data-theme=dark] (X oscuro, mayor
+ *   especificidad). Cada bloque oscuro de paleta redefine TODO lo que define su bloque claro.
  * - Breakpoints (no utilizables dentro de media queries como var()): documentados en
  *   --bp-* y replicados por Tailwind (sm 640, md 768, lg 1024, xl 1280, 2xl 1536).
  */
 :root {
   color-scheme: light;
 
-  /* ---- Superficies y texto ---- */
-  --color-background: #f6f6f3;
-  --color-surface: #ffffff;
-  --color-surface-2: #efeee9;
-  --color-surface-inverse: #111318;
-  --color-text: #111318;
-  --color-text-muted: #545a66;
-  --color-text-subtle: #646a78; /* ≥ 4.5:1 sobre todas las superficies claras (axe) */
-  --color-text-inverse: #f6f6f3;
-  --color-border: #dddbd3;
-  --color-border-strong: #b9b6ab;
+  /* ======== Paleta 01 · Ivory & Surf — claro (por defecto) ======== */
+  --color-background: #eee3cc;
+  --color-surface: #f6eedd;
+  --color-surface-2: #e6d9bd;
+  --color-surface-inverse: #151515;
+  --color-text: #151515;
+  --color-text-muted: #4b463b;
+  --color-text-subtle: #575144;
+  --color-text-inverse: #eee3cc;
+  --color-border: #d6c7a6;
+  --color-border-strong: #a39270;
 
-  /* ---- Marca e interacción ---- */
-  --color-primary: #2343d1;
-  --color-primary-rgb: 35, 67, 209;
-  --color-primary-hover: #1a33a6;
-  --color-primary-foreground: #ffffff;
-  --color-primary-soft: #e6eafb;
-  --color-secondary: #111318;
-  --color-secondary-rgb: 17, 19, 24;
-  --color-secondary-foreground: #ffffff;
-  --color-accent: #c2410c;
-  --color-ring: #2343d1;
-  --color-overlay: rgb(17 19 24 / 0.45);
+  --color-primary: #00c285;
+  --color-primary-rgb: 0, 194, 133;
+  --color-primary-hover: #19d496;
+  --color-primary-foreground: #151515;
+  --color-primary-ink: #006646;
+  --color-primary-ink-rgb: 0, 102, 70;
+  --color-primary-soft: #d5e6cf;
+  --color-secondary: #151515;
+  --color-secondary-rgb: 21, 21, 21;
+  --color-secondary-foreground: #eee3cc;
+  --color-accent: #00c285;
+  --color-accent-foreground: #151515;
+  --color-accent-inverse: #00c285;
+  --color-ring: #006646;
+  --color-overlay: rgb(21 21 21 / 0.45);
 
-  /* ---- Estado ---- */
-  --color-danger: #b42318;
-  --color-danger-surface: #fdecea;
-  --color-success: #067647;
-  --color-success-surface: #e7f6ee;
-  --color-warning: #b54708;
-  --color-warning-surface: #fef4e6;
-  --color-info: #2343d1;
-  --color-info-surface: #e6eafb;
+  --color-danger: #a3261a;
+  --color-danger-surface: #f4d8c8;
+  --color-success: #0b6339;
+  --color-success-surface: #dce8c8;
+  --color-warning: #7f4400;
+  --color-warning-surface: #f2dcae;
+  --color-info: var(--color-primary-ink);
+  --color-info-surface: var(--color-primary-soft);
 
-  /* ---- Niveles de evidencia (modelo de contenido) ---- */
-  --color-evidence-professional: #067647;
-  --color-evidence-complementary: #2343d1;
-  --color-evidence-skill: #545a66;
-  --color-evidence-demo: #7a2fc4;
+  --color-evidence-professional: #0b6339;
+  --color-evidence-complementary: #2a4a9a;
+  --color-evidence-skill: #575144;
+  --color-evidence-demo: #6e2bb3;
 
   /* ---- Marca por framework: decoración (--brand-*) y texto accesible (--brand-*-ink) ---- */
-  --brand-nextjs: #111318;
-  --brand-nextjs-ink: #111318;
+  --brand-nextjs: #151515;
+  --brand-nextjs-ink: #151515;
   --brand-react: #149eca;
-  --brand-react-ink: #0b6f91;
+  --brand-react-ink: #075a76;
   --brand-angular: #dd0031;
-  --brand-angular-ink: #b3002a;
+  --brand-angular-ink: #9a0024;
   --brand-vue: #42b883;
-  --brand-vue-ink: #23795a;
+  --brand-vue-ink: #1a5f45;
   --brand-svelte: #ff3e00;
-  --brand-svelte-ink: #c22f00;
+  --brand-svelte-ink: #a32700;
   /* Cada frame redefine estas dos para su propia identidad. */
   --color-brand: var(--color-primary);
-  --color-brand-ink: var(--color-primary);
+  --color-brand-ink: var(--color-primary-ink);
+
+  --state-hover-overlay: rgb(21 21 21 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(21 21 21 / 0.07);
+  --shadow-md: 0 1px 2px rgb(21 21 21 / 0.05), 0 6px 16px -4px rgb(21 21 21 / 0.12);
+  --shadow-lg: 0 2px 4px rgb(21 21 21 / 0.05), 0 18px 40px -12px rgb(21 21 21 / 0.22);
 
   /* ---- Tipografía ---- */
   --font-sans: var(--font-geist-sans, ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
   --font-mono: var(--font-geist-mono, ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace);
+  /* Serif editorial para acentos tipográficos; los frames que no la cargan caen a la sans. */
+  --font-display: var(--font-instrument-serif, var(--font-sans));
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -78,10 +97,13 @@
   --text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
   --text-3xl: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
   --text-display: clamp(2.375rem, 1.5rem + 4.2vw, 5rem);
+  /* Nombre del hero: llena el ancho en 320 px sin desbordar y se detiene en 8.5rem. */
+  --text-hero: clamp(2.75rem, 0.9rem + 9.4vw, 8.5rem);
   --leading-tight: 1.08;
   --leading-snug: 1.3;
   --leading-normal: 1.6;
   --tracking-tight: -0.025em;
+  --tracking-tighter: -0.045em;
   --tracking-label: 0.08em;
   --weight-regular: 400;
   --weight-medium: 500;
@@ -108,11 +130,6 @@
   --radius-lg: 1rem;
   --radius-full: 999px;
 
-  /* ---- Elevación ---- */
-  --shadow-sm: 0 1px 2px rgb(17 19 24 / 0.06);
-  --shadow-md: 0 1px 2px rgb(17 19 24 / 0.04), 0 6px 16px -4px rgb(17 19 24 / 0.1);
-  --shadow-lg: 0 2px 4px rgb(17 19 24 / 0.04), 0 18px 40px -12px rgb(17 19 24 / 0.18);
-
   /* ---- Breakpoints (referencia) ---- */
   --bp-sm: 640px;
   --bp-md: 768px;
@@ -128,7 +145,6 @@
   --z-toast: 80;
 
   /* ---- Estados interactivos ---- */
-  --state-hover-overlay: rgb(17 19 24 / 0.04);
   --state-pressed-scale: 0.98;
   --state-disabled-opacity: 0.5;
   --focus-ring: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-ring);
@@ -143,59 +159,250 @@
   --motion-distance: 12px;
 }
 
+/* ======== Paleta 01 · Ivory & Surf — oscuro ======== */
 :root[data-theme="dark"],
 .dark {
   color-scheme: dark;
 
-  --color-background: #0b0d12;
-  --color-surface: #12151c;
-  --color-surface-2: #191d26;
-  --color-surface-inverse: #f2f3f5;
-  --color-text: #eceef2;
-  --color-text-muted: #a1a8b5;
-  --color-text-subtle: #8b93a1;
-  --color-text-inverse: #0b0d12;
-  --color-border: #252a35;
-  --color-border-strong: #3a4150;
+  --color-background: #151515;
+  --color-surface: #1c1c1a;
+  --color-surface-2: #262521;
+  --color-surface-inverse: #eee3cc;
+  --color-text: #eee3cc;
+  --color-text-muted: #bcb29c;
+  --color-text-subtle: #a59c88;
+  --color-text-inverse: #151515;
+  --color-border: #2f2d28;
+  --color-border-strong: #4d493f;
 
-  --color-primary: #8aa4ff;
-  --color-primary-rgb: 138, 164, 255;
-  --color-primary-hover: #a9bcff;
-  --color-primary-foreground: #0b0d12;
-  --color-primary-soft: #1a2240;
-  --color-secondary: #eceef2;
-  --color-secondary-rgb: 236, 238, 242;
-  --color-secondary-foreground: #0b0d12;
-  --color-accent: #fb923c;
-  --color-ring: #8aa4ff;
+  --color-primary: #00c285;
+  --color-primary-rgb: 0, 194, 133;
+  --color-primary-hover: #2ad89f;
+  --color-primary-foreground: #151515;
+  --color-primary-ink: #1fd197;
+  --color-primary-ink-rgb: 31, 209, 151;
+  --color-primary-soft: #10291f;
+  --color-secondary: #eee3cc;
+  --color-secondary-rgb: 238, 227, 204;
+  --color-secondary-foreground: #151515;
+  --color-accent: #00c285;
+  --color-accent-foreground: #151515;
+  --color-accent-inverse: #006646;
+  --color-ring: #1fd197;
   --color-overlay: rgb(0 0 0 / 0.6);
 
-  --color-danger: #f97066;
-  --color-danger-surface: #2a1414;
-  --color-success: #47cd89;
-  --color-success-surface: #0f2419;
-  --color-warning: #fdb022;
-  --color-warning-surface: #2a1f0b;
-  --color-info: #8aa4ff;
-  --color-info-surface: #1a2240;
+  --color-danger: #ff8370;
+  --color-danger-surface: #2e1713;
+  --color-success: #62d89d;
+  --color-success-surface: #11271b;
+  --color-warning: #f5b84a;
+  --color-warning-surface: #2c220e;
 
-  --color-evidence-professional: #47cd89;
-  --color-evidence-complementary: #8aa4ff;
-  --color-evidence-skill: #a1a8b5;
-  --color-evidence-demo: #c4a1ff;
+  --color-evidence-professional: #62d89d;
+  --color-evidence-complementary: #93b4ff;
+  --color-evidence-skill: #bcb29c;
+  --color-evidence-demo: #cfa8ff;
 
   --brand-nextjs: #f2f3f5;
   --brand-nextjs-ink: #f2f3f5;
   --brand-react: #61dafb;
   --brand-react-ink: #61dafb;
   --brand-angular: #ff4f6d;
-  --brand-angular-ink: #ff7a90;
+  --brand-angular-ink: #ff8599;
   --brand-vue: #42d392;
   --brand-vue-ink: #42d392;
   --brand-svelte: #ff6a33;
-  --brand-svelte-ink: #ff8a5c;
+  --brand-svelte-ink: #ff8f66;
 
   --state-hover-overlay: rgb(255 255 255 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -6px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+}
+
+/* ======== Paleta 02 · Classic Forest — claro ======== */
+:root[data-palette="forest"] {
+  --color-background: #eee2cb;
+  --color-surface: #f7f0e2;
+  --color-surface-2: #e3d5b9;
+  --color-surface-inverse: #1b4532;
+  --color-text: #12271c;
+  --color-text-muted: #3d4a3f;
+  --color-text-subtle: #4b574c;
+  --color-text-inverse: #eee2cb;
+  --color-border: #d3c4a5;
+  --color-border-strong: #9c9276;
+
+  --color-primary: #ee4129;
+  --color-primary-rgb: 238, 65, 41;
+  --color-primary-hover: #f25a44;
+  --color-primary-foreground: #151515;
+  --color-primary-ink: #a8290f;
+  --color-primary-ink-rgb: 168, 41, 15;
+  --color-primary-soft: #f3d3c0;
+  --color-secondary: #1b4532;
+  --color-secondary-rgb: 27, 69, 50;
+  --color-secondary-foreground: #eee2cb;
+  --color-accent: #ee4129;
+  --color-accent-foreground: #151515;
+  --color-accent-inverse: #ff8c73;
+  --color-ring: #a8290f;
+  --color-overlay: rgb(18 39 28 / 0.5);
+
+  --color-danger: #9e1f12;
+  --color-danger-surface: #f4d6c6;
+  --color-success: #1b5c3d;
+  --color-success-surface: #d8e4c6;
+  --color-warning: #7a4200;
+  --color-warning-surface: #f1dbad;
+
+  --color-evidence-professional: #1b5c3d;
+  --color-evidence-complementary: #2a4a9a;
+  --color-evidence-skill: #4b574c;
+  --color-evidence-demo: #6e2bb3;
+
+  --state-hover-overlay: rgb(18 39 28 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(18 39 28 / 0.07);
+  --shadow-md: 0 1px 2px rgb(18 39 28 / 0.05), 0 6px 16px -4px rgb(18 39 28 / 0.12);
+  --shadow-lg: 0 2px 4px rgb(18 39 28 / 0.05), 0 18px 40px -12px rgb(18 39 28 / 0.22);
+}
+
+/* ======== Paleta 02 · Classic Forest — oscuro ======== */
+:root[data-palette="forest"][data-theme="dark"] {
+  --color-background: #0f241a;
+  --color-surface: #142e22;
+  --color-surface-2: #1b3d2d;
+  --color-surface-inverse: #eee2cb;
+  --color-text: #eee2cb;
+  --color-text-muted: #c0bba5;
+  --color-text-subtle: #aaa691;
+  --color-text-inverse: #0f241a;
+  --color-border: #224a37;
+  --color-border-strong: #3a6a52;
+
+  --color-primary: #ff6a4d;
+  --color-primary-rgb: 255, 106, 77;
+  --color-primary-hover: #ff8468;
+  --color-primary-foreground: #151515;
+  --color-primary-ink: #ff8c73;
+  --color-primary-ink-rgb: 255, 140, 115;
+  --color-primary-soft: #3a2a1c;
+  --color-secondary: #eee2cb;
+  --color-secondary-rgb: 238, 226, 203;
+  --color-secondary-foreground: #0f241a;
+  --color-accent: #ff6a4d;
+  --color-accent-foreground: #151515;
+  --color-accent-inverse: #a8290f;
+  --color-ring: #ff8c73;
+  --color-overlay: rgb(0 0 0 / 0.6);
+
+  --color-danger: #ff8f80;
+  --color-danger-surface: #3a1a14;
+  --color-success: #7fdca4;
+  --color-success-surface: #133524;
+  --color-warning: #f5c25a;
+  --color-warning-surface: #33290f;
+
+  --color-evidence-professional: #7fdca4;
+  --color-evidence-complementary: #a3bdff;
+  --color-evidence-skill: #c0bba5;
+  --color-evidence-demo: #d7b4ff;
+
+  --state-hover-overlay: rgb(255 255 255 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -6px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.7);
+}
+
+/* ======== Paleta 03 · Eclipse — claro ======== */
+:root[data-palette="eclipse"] {
+  --color-background: #d9d3cc;
+  --color-surface: #e7e2dc;
+  --color-surface-2: #cdc5bc;
+  --color-surface-inverse: #2b1c33;
+  --color-text: #2b1c33;
+  --color-text-muted: #47394d;
+  --color-text-subtle: #514356;
+  --color-text-inverse: #d9d3cc;
+  --color-border: #bfb5ab;
+  --color-border-strong: #8f8379;
+
+  --color-primary: #ff8c12;
+  --color-primary-rgb: 255, 140, 18;
+  --color-primary-hover: #ff9f3d;
+  --color-primary-foreground: #2b1c33;
+  --color-primary-ink: #7f3d00;
+  --color-primary-ink-rgb: 127, 61, 0;
+  --color-primary-soft: #ead0b0;
+  --color-secondary: #2b1c33;
+  --color-secondary-rgb: 43, 28, 51;
+  --color-secondary-foreground: #d9d3cc;
+  --color-accent: #ff8c12;
+  --color-accent-foreground: #2b1c33;
+  --color-accent-inverse: #ff8c12;
+  --color-ring: #7f3d00;
+  --color-overlay: rgb(43 28 51 / 0.5);
+
+  --color-danger: #8f1d12;
+  --color-danger-surface: #ecccc0;
+  --color-success: #17553a;
+  --color-success-surface: #cfdac4;
+  --color-warning: #6e3b00;
+  --color-warning-surface: #ead3ac;
+
+  --color-evidence-professional: #17553a;
+  --color-evidence-complementary: #263f86;
+  --color-evidence-skill: #514356;
+  --color-evidence-demo: #5f2399;
+
+  --state-hover-overlay: rgb(43 28 51 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(43 28 51 / 0.08);
+  --shadow-md: 0 1px 2px rgb(43 28 51 / 0.06), 0 6px 16px -4px rgb(43 28 51 / 0.14);
+  --shadow-lg: 0 2px 4px rgb(43 28 51 / 0.06), 0 18px 40px -12px rgb(43 28 51 / 0.25);
+}
+
+/* ======== Paleta 03 · Eclipse — oscuro ======== */
+:root[data-palette="eclipse"][data-theme="dark"] {
+  --color-background: #2b1c33;
+  --color-surface: #33233c;
+  --color-surface-2: #3d2c48;
+  --color-surface-inverse: #d9d3cc;
+  --color-text: #e6e1db;
+  --color-text-muted: #c4bac5;
+  --color-text-subtle: #b0a5b2;
+  --color-text-inverse: #2b1c33;
+  --color-border: #4a385a;
+  --color-border-strong: #6a5680;
+
+  --color-primary: #ff8c12;
+  --color-primary-rgb: 255, 140, 18;
+  --color-primary-hover: #ffa444;
+  --color-primary-foreground: #2b1c33;
+  --color-primary-ink: #ffa040;
+  --color-primary-ink-rgb: 255, 160, 64;
+  --color-primary-soft: #4a2f2a;
+  --color-secondary: #d9d3cc;
+  --color-secondary-rgb: 217, 211, 204;
+  --color-secondary-foreground: #2b1c33;
+  --color-accent: #ff8c12;
+  --color-accent-foreground: #2b1c33;
+  --color-accent-inverse: #7f3d00;
+  --color-ring: #ffa040;
+  --color-overlay: rgb(0 0 0 / 0.6);
+
+  --color-danger: #ff9587;
+  --color-danger-surface: #4a1f24;
+  --color-success: #86e0ab;
+  --color-success-surface: #203a33;
+  --color-warning: #ffc76b;
+  --color-warning-surface: #46321f;
+
+  --color-evidence-professional: #86e0ab;
+  --color-evidence-complementary: #aec5ff;
+  --color-evidence-skill: #c4bac5;
+  --color-evidence-demo: #ddbdff;
+
+  --state-hover-overlay: rgb(255 255 255 / 0.06);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 20px -6px rgb(0 0 0 / 0.55);
   --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.7);

@@ -1,9 +1,38 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { capabilities, experiences, leadership, PENDING_FIELDS, profile, projects, technologies } from "./index";
+import {
+  adrs,
+  backendSnippets,
+  capabilities,
+  dataTechnologies,
+  documentSnippets,
+  experiences,
+  frontendPractices,
+  leadership,
+  PENDING_FIELDS,
+  plsqlSnippets,
+  profile,
+  projects,
+  requestFlows,
+  technologies,
+  type CodeSnippet,
+} from "./index";
+
+const ROOT = new URL("../../../", import.meta.url);
+const allSnippets: CodeSnippet[] = [...projects.flatMap((p) => p.snippets), ...backendSnippets, ...plsqlSnippets, ...documentSnippets];
+
+/** Compara ignorando indentación y finales de línea: un extracto puede estar dedentado. */
+const normalize = (code: string) =>
+  code
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join("\n");
 
 describe("integridad del modelo de contenido", () => {
   it("toda afirmación profesional o complementaria cita el CV o la carta", () => {
-    const sourced = [...experiences, ...projects, ...technologies, ...leadership];
+    const sourced = [...experiences, ...projects, ...technologies, ...leadership, ...requestFlows, ...dataTechnologies];
     for (const item of sourced) {
       if (item.evidence === "professional" || item.evidence === "complementary") {
         expect(item.sources.some((s) => s === "cv" || s === "carta"), JSON.stringify(item).slice(0, 80)).toBe(true);
@@ -33,5 +62,51 @@ describe("integridad del modelo de contenido", () => {
   it("identificadores únicos", () => {
     const ids = [...experiences.map((e) => e.id), ...projects.map((p) => p.id), ...capabilities.map((c) => c.id)];
     expect(new Set(ids).size).toBe(ids.length);
+    const snippetIds = allSnippets.map((s) => s.id);
+    expect(new Set(snippetIds).size).toBe(snippetIds.length);
+  });
+
+  it("los ADR citados por los proyectos existen", () => {
+    const known = new Set(adrs.map((a) => a.id));
+    for (const p of projects) for (const ref of p.decisions.join(" ").match(/ADR-\d{3}/g) ?? []) expect(known.has(ref), `${p.id} → ${ref}`).toBe(true);
+  });
+});
+
+describe("fragmentos de código", () => {
+  it("un fragmento `portfolio` existe literalmente en su archivo (no puede quedar desactualizado)", () => {
+    for (const s of allSnippets.filter((x) => x.origin === "portfolio")) {
+      expect(s.file, s.id).toBeTruthy();
+      const source = readFileSync(new URL(s.file!, ROOT), "utf8");
+      expect(normalize(source).includes(normalize(s.code)), `${s.id} no coincide con ${s.file}`).toBe(true);
+    }
+  });
+
+  it("los proyectos profesionales no muestran código: no se publica código de clientes", () => {
+    for (const p of projects.filter((x) => x.kind === "professional")) expect(p.snippets).toEqual([]);
+  });
+
+  it("los ejemplos de dominio son ilustrativos y no citan archivos", () => {
+    for (const s of [...backendSnippets, ...plsqlSnippets, ...documentSnippets]) {
+      expect(s.origin, s.id).toBe("illustrative");
+      expect(s.file, s.id).toBeUndefined();
+    }
+  });
+});
+
+describe("dominios de ingeniería", () => {
+  it("las prácticas frontend enlazan rutas existentes del sitio", () => {
+    const routes = /^\/(architecture|responsive|lab\/(react|angular|vue|svelte)(#(overview|cases|architecture))?)$/;
+    for (const p of frontendPractices) {
+      expect(p.demos.length, p.id).toBeGreaterThan(0);
+      for (const d of p.demos) expect(d.href, `${p.id}: ${d.href}`).toMatch(routes);
+      // Una práctica profesional o complementaria debe describir la experiencia que la respalda.
+      if (p.evidence === "professional" || p.evidence === "complementary") expect(p.professional, p.id).toBeTruthy();
+      if (p.evidence === "demo") expect(p.professional, p.id).toBeNull();
+    }
+  });
+
+  it("los recorridos de petición sólo usan tecnologías con respaldo", () => {
+    const known = new Set([...technologies.map((t) => t.name), "REST", "RxJS", "SDKs internos"]);
+    for (const flow of requestFlows) for (const step of flow.steps) for (const t of step.tech) expect(known.has(t), `${flow.id}/${step.id}: ${t}`).toBe(true);
   });
 });

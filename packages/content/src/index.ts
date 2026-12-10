@@ -1,5 +1,7 @@
 export * from "./types";
 export * from "./profile";
+export * from "./projects";
+export * from "./domains";
 export * from "./engineering";
 export * from "./adr";
 

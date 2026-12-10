@@ -18,9 +18,12 @@
   --color-primary-hover: var(--color-primary-hover);
   --color-primary-foreground: var(--color-primary-foreground);
   --color-primary-soft: var(--color-primary-soft);
+  --color-primary-ink: var(--color-primary-ink);
   --color-secondary: var(--color-secondary);
   --color-secondary-foreground: var(--color-secondary-foreground);
   --color-accent: var(--color-accent);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-accent-inverse: var(--color-accent-inverse);
   --color-ring: var(--color-ring);
   --color-danger: var(--color-danger);
   --color-danger-surface: var(--color-danger-surface);
@@ -47,9 +50,13 @@
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
   --text-display: var(--text-display);
   --text-display--line-height: var(--leading-tight);
   --text-display--letter-spacing: var(--tracking-tight);
+  --text-hero: var(--text-hero);
+  --text-hero--line-height: 0.92;
+  --text-hero--letter-spacing: var(--tracking-tighter);
 
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);

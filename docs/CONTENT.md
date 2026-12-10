@@ -32,10 +32,17 @@ Los conceptos de arquitectura sin respaldo se marcan `not-documented` y se muest
 
 | Archivo | Contenido |
 |---------|-----------|
-| `types.ts` | Tipos del modelo (`Profile`, `Experience`, `Project`, `Capability`, `Technology`, `ArchitectureConcept`, `LeadershipPractice`, `Adr`, `LabEntry`) |
-| `profile.ts` | Perfil, contacto público, experiencias y proyectos |
+| `types.ts` | Tipos del modelo (`Profile`, `Experience`, `Project`, `CodeSnippet`, `RequestFlow`, `FrontendPractice`, `DataTechnology`, `TradeOff`, `Capability`, `Technology`, `ArchitectureConcept`, `LeadershipPractice`, `Adr`, `LabEntry`) |
+| `profile.ts` | Perfil, contacto público y experiencias |
+| `projects.ts` | Proyectos con narrativa (`tagline`, `layout`, necesidad, objetivo, retos, aprendizajes, fragmentos). Los campos sin fuente son `null` o listas vacías y se muestran como "no consta" |
+| `domains.ts` | Contenido de `/engineering/*`: recorridos de petición, prácticas frontend, tecnologías de datos, modelo de datos ilustrativo, fragmentos y criterios de diseño |
 | `engineering.ts` | Capacidades por dominio, tecnologías por categoría, conceptos de arquitectura, prácticas de liderazgo, laboratorios |
-| `adr.ts` | ADR-001 … ADR-005 |
+| `adr.ts` | ADR-001 … ADR-006 |
+
+### Fragmentos de código (`CodeSnippet.origin`)
+
+- `portfolio`: código real de este repositorio, con `file`. Un test comprueba que el fragmento sigue existiendo literalmente (normalizando espacios) en ese archivo.
+- `illustrative`: ejemplo escrito para explicar una técnica (PL/SQL, Spring, Prisma, Mongoose). Se etiqueta en pantalla como "Ejemplo ilustrativo · no es código de clientes", no lleva `file` y los proyectos profesionales no pueden contener fragmentos.
 | `index.ts` | `PENDING_FIELDS`, etiquetas de evidencia |
 
 ## Campos pendientes (`PENDING_FIELDS`)

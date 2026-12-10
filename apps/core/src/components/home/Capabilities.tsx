@@ -5,7 +5,7 @@ export function Capabilities() {
   return (
     <Section
       id="capacidades"
-      index="02"
+      index="04"
       eyebrow="Engineering capabilities"
       title="Capacidades organizadas por dominio, con su nivel de evidencia."
       intro={<p>Sin porcentajes ni barras de nivel: cada capacidad indica de dónde procede su respaldo.</p>}

@@ -23,9 +23,9 @@ function readHash() {
 
 export function FrameHost({ frameId, src }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const { theme } = useTheme();
+  const { theme, palette } = useTheme();
   const [initialSection] = useState(readHash);
-  const bridge = useFrameBridge({ frameId, src, theme, iframeRef, initialSection });
+  const bridge = useFrameBridge({ frameId, src, theme, palette, iframeRef, initialSection });
   const meta = FRAME_META[frameId];
 
   const statusLabel = STATUS_LABEL[bridge.status];
@@ -134,7 +134,7 @@ export function FrameHost({ frameId, src }: Props) {
             {bridge.log.length === 0 ? <li className="px-2 py-3 text-subtle-foreground">Esperando FRAME_READY…</li> : null}
             {bridge.log.map((e) => (
               <li key={e.id} className="pf-enter grid grid-cols-[auto_1fr] gap-x-2 rounded-sm px-2 py-1.5 odd:bg-surface-2/60">
-                <span className={e.direction === "in" ? "text-ev-professional" : "text-primary"} aria-label={e.direction === "in" ? "entrante" : "saliente"}>
+                <span className={e.direction === "in" ? "text-ev-professional" : "text-primary-ink"} aria-label={e.direction === "in" ? "entrante" : "saliente"}>
                   {e.direction === "in" ? "←" : "→"}
                 </span>
                 <span className="min-w-0">

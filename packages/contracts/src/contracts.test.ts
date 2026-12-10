@@ -19,6 +19,13 @@ describe("esquemas de mensajes", () => {
     expect(isHostToFrameMessage(createMessage({ type: "NAVIGATE", section: "cases" }))).toBe(true);
   });
 
+  it("paleta: opcional (compatibilidad v2) y validada cuando está presente", () => {
+    expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", palette: "eclipse" }))).toBe(true);
+    expect(isHostToFrameMessage(createMessage({ type: "HOST_READY", frameId: "vue", theme: "light", palette: "forest" }))).toBe(true);
+    expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", palette: "neon" as never }))).toBe(false);
+    expect(isHostToFrameMessage(createMessage({ type: "HOST_READY", frameId: "vue", theme: "light", palette: 1 as never }))).toBe(false);
+  });
+
   it("rechaza versión, canal, tipos y payloads inválidos", () => {
     expect(isHostToFrameMessage({ v: 1, channel: "portfolio", type: "THEME", theme: "dark" })).toBe(false);
     expect(isHostToFrameMessage({ v: PORTFOLIO_MESSAGE_VERSION, channel: "other", type: "THEME", theme: "dark" })).toBe(false);
@@ -95,6 +102,21 @@ describe("connectToHost (lado frame)", () => {
     expect(document.documentElement.dataset["theme"]).toBe("dark");
     vi.advanceTimersByTime(1000);
     expect(readyCalls()).toBe(3);
+    conn.disconnect();
+  });
+
+  it("aplica modo y paleta del host; un THEME sin paleta conserva la actual", () => {
+    const { win, emit } = createFrameWindow();
+    const onTheme = vi.fn();
+    const conn = connectToHost({ frameId: "angular", sections: [], win, hostOrigin: HOST, onTheme });
+    emit(createMessage({ type: "HOST_READY", frameId: "angular", theme: "dark", palette: "forest" }));
+    expect(document.documentElement.dataset["palette"]).toBe("forest");
+    expect(onTheme).toHaveBeenLastCalledWith("dark", "forest");
+    emit(createMessage({ type: "THEME", theme: "light" }));
+    expect(document.documentElement.dataset["theme"]).toBe("light");
+    expect(document.documentElement.dataset["palette"]).toBe("forest");
+    emit(createMessage({ type: "THEME", theme: "light", palette: "eclipse" }));
+    expect(document.documentElement.dataset["palette"]).toBe("eclipse");
     conn.disconnect();
   });
 

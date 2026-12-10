@@ -7,7 +7,7 @@
 import { chromium } from "playwright-core";
 
 const BASE = process.env.HOST_URL ?? "http://localhost:3000";
-const PATHS = ["/", "/architecture", "/lab", "/cv", "/lab/react"];
+const PATHS = ["/", "/projects", "/projects/portfolio-ecosystem", "/engineering/backend", "/engineering/data", "/architecture", "/responsive", "/cv", "/lab/react"];
 const BUDGET = { LCP_ms: 2500, CLS: 0.1, TBT_ms: 600 };
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome", headless: true });
