@@ -5,6 +5,7 @@ import { ScopeNote, TradeOffs } from "@/components/engineering/TradeOffs";
 import { Arrow, ButtonLink, EvidenceBadge, Reveal } from "@/components/ui";
 import { CodeBlock } from "@/components/ui/code-block";
 import { Chapter, PageHeader } from "@/components/ui/page-header";
+import { Scramble } from "@/components/ui/scramble-text";
 import { Tabs } from "@/components/ui/tabs";
 
 export const metadata: Metadata = {
@@ -81,7 +82,9 @@ export default function DataPage() {
           <div className="lg:col-span-5">
             <p className="font-mono text-xs uppercase tracking-[var(--tracking-label)] text-accent-inverse">02 · PL/SQL en profundidad</p>
             <h2 id="plsql-title" className="mt-4 text-3xl font-semibold leading-tight sm:text-[length:var(--text-3xl)]">
-              Un lote, una transacción, <em className="font-display font-normal italic">cero filas perdidas.</em>
+              <Scramble trigger="view">
+                Un lote, una transacción, <em className="font-display font-normal italic">cero filas perdidas.</em>
+              </Scramble>
             </h2>
             <p className="mt-4 leading-relaxed opacity-80">
               Un paquete de sincronización por lotes reúne las técnicas que más pesan en PL/SQL de producción: concurrencia, operaciones por conjuntos,

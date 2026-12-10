@@ -30,24 +30,34 @@ El tema tiene dos ejes independientes sobre `<html>`:
 | Eje | Atributo | Valores | Persistencia |
 |-----|----------|---------|--------------|
 | Modo | `data-theme` | `light \| dark` (preferencia `system \| light \| dark`) | `localStorage["portfolio-theme"]` |
-| Paleta | `data-palette` | `ivory \| forest \| eclipse` | `localStorage["portfolio-palette"]` (se borra al elegir la de defecto) |
+| Paleta | `data-palette` | 8 predefinidas (`THEME_PALETTES`) o `custom` | `localStorage["portfolio-palette"]` (se borra al elegir la de defecto); la semilla personalizada en `CUSTOM_PALETTE_STORAGE_KEY` |
 
 Paletas (60 / 30 / 10 — fondo / texto / acento):
 
-| Paleta | 60 | 30 | 10 |
-|--------|----|----|----|
-| Ivory & Surf (defecto) | `#EEE3CC` | `#151515` | `#00C285` |
-| Classic Forest | `#EEE2CB` | `#1B4532` | `#EE4129` |
-| Eclipse | `#2B1C33` | `#D9D3CC` | `#FF8C12` |
+| Paleta | 60 | 30 | 10 | Origen de los tokens |
+|--------|----|----|----|----|
+| Ivory & Surf (defecto) | `#EEE3CC` | `#151515` | `#00C285` | Ajustada a mano |
+| Classic Forest | `#EEE2CB` | `#1B4532` | `#EE4129` | Ajustada a mano |
+| Eclipse | `#2B1C33` | `#D9D3CC` | `#FF8C12` | Ajustada a mano |
+| Nordic Fjord | `#E6EBEF` | `#16212C` | `#3B82F6` | Generada |
+| Terracotta | `#F2E7DC` | `#2E1D16` | `#D9623B` | Generada |
+| Midnight Lime | `#111316` | `#E8E8E3` | `#B5F23D` | Generada |
+| Sakura Ink | `#F7EAEC` | `#2B1A20` | `#E0457B` | Generada |
+| Deep Ocean | `#0E1C2B` | `#D8E4EE` | `#2EC4D6` | Generada |
+| Personalizada | elegida | elegida | elegida | Derivada en el navegador |
 
 Cascada en `tokens.css`: `:root` (ivory claro) → `[data-theme="dark"]` → `[data-palette="X"]` → `[data-palette="X"][data-theme="dark"]`. Cada bloque redefine los 39 tokens de color.
 
+**Paletas generadas.** Las semillas viven en `PALETTE_META` (`packages/contracts/src/theme.ts`). `derivePalette(seed, mode)` (`contracts/src/palette.ts`) calcula los 44 tokens (39 de color y sombra más las 5 tintas de marca), forzando por construcción los mínimos AA: texto ≥ 7 y muted, subtle y primary-ink ≥ 4,5 sobre fondo, superficies y primary-soft, y foreground del acento ≥ 4,5. `pnpm --filter @portfolio/design-tokens palettes` reescribe el bloque `@generated` de `tokens.css`; un test falla si queda desfasado.
+
+**Paleta personalizada.** El usuario elige fondo, texto y acento con tres `<input type="color">` (o una aleatoria). Se aplica la misma `derivePalette` en tiempo de ejecución como propiedades inline sobre `<html>`, tanto en el host (también en el script sin destello, que guarda los mapas claro y oscuro) como en cada frame, que recibe la semilla en `custom` y deriva sus propios tokens. Un test de propiedades comprueba AA sobre 300 semillas aleatorias.
+
 - **Acento vs. tinta:** `--color-primary` es el relleno del acento (botones, puntos, marcas). Para texto, enlaces, foco y trazos de diagramas se usa `--color-primary-ink`, la variante que cumple 4,5:1 sobre todas las superficies. Sobre superficies invertidas, `--color-accent-inverse`.
-- **Selector:** `ThemeSwitcher` (cabecera, visible en todas las pantallas) abre un popover nativo (Popover API) con muestras de las tres paletas y los tres modos como radios accesibles.
+- **Selector:** `ThemeSwitcher` (cabecera, visible en todas las pantallas) abre un popover nativo (Popover API) con los tres modos, las ocho paletas y la personalizada, todo como radios accesibles.
 - **Sin destello:** el script inline del layout aplica modo y paleta antes del primer pintado.
 - **Aplicación:** `applyPortfolioTheme(mode, palette?)` (contracts) establece `data-theme`, `data-palette`, la clase `dark` y `color-scheme`. Angular además fija `data-bs-theme`.
 - **Propagación:** el host envía modo y paleta en `HOST_READY` y en cada `THEME`. En standalone, los frames siguen la preferencia del sistema con la paleta por defecto.
-- **Transición:** View Transitions cuando el navegador las soporta; si no, `data-theme-transition` anima sólo colores durante 260 ms. Con reduced motion el cambio es inmediato.
+- **Transición:** View Transitions cuando el navegador las soporta: el tema nuevo se revela en círculo desde el botón del selector (`data-theme-origin`, `--vt-x/--vt-y`). Si no, `data-theme-transition` anima sólo colores durante 260 ms. Con reduced motion el cambio es inmediato.
 
 ## Contraste (WCAG 2.2 AA)
 

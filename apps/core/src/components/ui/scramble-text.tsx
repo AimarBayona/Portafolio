@@ -1,64 +1,102 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { Children, cloneElement, isValidElement, useCallback, useEffect, useRef, type ReactElement, type ReactNode } from "react";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/{}[]=+*#";
 
-type ScrambleTextProps = {
-  text: string;
+type ScrambleProps = {
+  children: ReactNode;
   className?: string;
   /** Duración total de la resolución (ms). */
   duration?: number;
   /** Retardo antes de la primera ejecución (ms). */
   delay?: number;
-  /** Vuelve a ejecutarse al pasar el cursor o enfocar (sólo punteros finos). */
+  /** `mount`: al montar (títulos de página). `view`: la primera vez que entra en pantalla. */
+  trigger?: "mount" | "view";
+  /** Vuelve a ejecutarse al pasar el ratón (sólo punteros finos). */
   replayOnHover?: boolean;
 };
 
 /**
- * Texto con efecto scramble → reveal.
- *
- * - Sin desplazamiento de layout: cada carácter reserva su ancho con el glifo final
- *   (invisible) y el glifo aleatorio se pinta encima, centrado y en posición absoluta.
- * - Sin re-renders: el bucle escribe `textContent` en los nodos por ref dentro de rAF.
- * - El HTML del servidor ya contiene el texto final (LCP y sin JS intactos).
- * - Accesible: los lectores de pantalla leen el texto real una sola vez; la capa animada es
- *   `aria-hidden`. Con `prefers-reduced-motion: reduce` no se anima nunca.
+ * Parte cada palabra en caracteres. El carácter real sigue siendo texto del documento (SEO y
+ * lectores de pantalla lo leen igual, sin duplicados); la capa `sc-o`, `aria-hidden` y en
+ * posición absoluta, pinta el glifo aleatorio mientras el real está transparente. Las palabras
+ * no se parten (`nowrap`), y como cada carácter conserva su glifo, no hay desplazamiento.
  */
-export function ScrambleText({ text, className = "", duration = 900, delay = 0, replayOnHover = true }: ScrambleTextProps) {
-  const charRefs = useRef<(HTMLSpanElement | null)[]>([]);
+function splitText(text: string, keyPrefix: string): ReactNode[] {
+  return text.split(/(\s+)/).map((word, w) => {
+    if (!word) return null;
+    if (/^\s+$/.test(word)) return word;
+    return (
+      <span key={`${keyPrefix}-${w}`} className="whitespace-nowrap">
+        {[...word].map((ch, i) => (
+          <span key={i} className="sc relative" data-c={ch}>
+            {ch}
+            <span aria-hidden="true" className="sc-o" />
+          </span>
+        ))}
+      </span>
+    );
+  });
+}
+
+function transform(node: ReactNode, key: string): ReactNode {
+  if (typeof node === "string") return splitText(node, key);
+  if (typeof node === "number") return splitText(String(node), key);
+  if (isValidElement<{ children?: ReactNode }>(node) && node.props.children !== undefined) {
+    return cloneElement(node as ReactElement<{ children?: ReactNode }>, undefined, Children.map(node.props.children, (c, i) => transform(c, `${key}.${i}`)));
+  }
+  return node;
+}
+
+/**
+ * Efecto scramble → reveal para títulos, sobre cualquier contenido (texto, <em>, etc.).
+ * - Sin re-renders: el bucle escribe en la capa superpuesta dentro de rAF.
+ * - El HTML del servidor contiene el texto final: LCP, SEO y sin JS intactos.
+ * - Con `prefers-reduced-motion: reduce` no se anima nunca.
+ */
+export function Scramble({ children, className = "", duration = 900, delay = 0, trigger = "mount", replayOnHover = true }: ScrambleProps) {
+  const root = useRef<HTMLSpanElement>(null);
   const frame = useRef(0);
   const running = useRef(false);
 
+  const settleAll = useCallback(() => {
+    root.current?.querySelectorAll<HTMLElement>(".sc").forEach((el) => {
+      delete el.dataset["s"];
+      el.lastElementChild!.textContent = "";
+    });
+  }, []);
+
   const run = useCallback(() => {
-    if (running.current) return;
+    const el = root.current;
+    if (!el || running.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const chars = [...el.querySelectorAll<HTMLElement>(".sc")];
+    if (!chars.length) return;
     running.current = true;
-    const chars = [...text];
-    // Cada posición se resuelve en orden, con un pequeño solape entre caracteres.
-    const settleAt = chars.map((_, i) => (duration * 0.35) + (duration * 0.65 * i) / Math.max(1, chars.length - 1));
+    // Resolución de izquierda a derecha con solape: se lee como "decodificando".
+    const settleAt = chars.map((_, i) => duration * 0.3 + (duration * 0.7 * i) / Math.max(1, chars.length - 1));
     let start = 0;
     let lastSwap = 0;
-
     const tick = (now: number) => {
       if (!start) start = now;
       const elapsed = now - start;
-      // Cambia glifos ~cada 45 ms: rápido para leerse como "procesando", lento para no parpadear.
-      const swap = now - lastSwap > 45;
+      const swap = now - lastSwap > 50;
       if (swap) lastSwap = now;
       let done = true;
-      chars.forEach((ch, i) => {
-        const node = charRefs.current[i];
-        if (!node) return;
-        if (ch === " " || elapsed >= settleAt[i]!) {
-          if (node.textContent !== ch) node.textContent = ch;
-          node.dataset["state"] = "settled";
+      chars.forEach((c, i) => {
+        const overlay = c.lastElementChild!;
+        if (elapsed >= settleAt[i]!) {
+          if (c.dataset["s"]) {
+            delete c.dataset["s"];
+            overlay.textContent = "";
+          }
           return;
         }
         done = false;
         if (swap) {
-          node.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)]!;
-          node.dataset["state"] = "scrambling";
+          c.dataset["s"] = "1";
+          overlay.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)]!;
         }
       });
       if (done) {
@@ -69,53 +107,41 @@ export function ScrambleText({ text, className = "", duration = 900, delay = 0, 
       frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
-  }, [text, duration]);
+  }, [duration]);
 
   useEffect(() => {
-    const nodes = charRefs.current;
-    const id = window.setTimeout(run, delay);
+    const el = root.current;
+    let timer = 0;
+    let io: IntersectionObserver | undefined;
+    if (trigger === "mount") timer = window.setTimeout(run, delay);
+    else if (el) {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry?.isIntersecting) return;
+          io?.disconnect();
+          timer = window.setTimeout(run, delay);
+        },
+        { threshold: 0.6 },
+      );
+      io.observe(el);
+    }
     return () => {
-      window.clearTimeout(id);
+      window.clearTimeout(timer);
+      io?.disconnect();
       if (frame.current) cancelAnimationFrame(frame.current);
       running.current = false;
-      // Estado final garantizado si el efecto se limpia a mitad de la animación.
-      [...text].forEach((ch, i) => {
-        const node = nodes[i];
-        if (node) node.textContent = ch;
-      });
+      settleAll(); // estado final garantizado si se limpia a mitad de la animación
     };
-  }, [run, delay, text]);
-
-  const onPointerEnter = useCallback(
-    (e: React.PointerEvent) => {
-      if (replayOnHover && e.pointerType === "mouse") run();
-    },
-    [replayOnHover, run],
-  );
+  }, [run, delay, trigger, settleAll]);
 
   return (
-    <span className={`scramble ${className}`} onPointerEnter={onPointerEnter}>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
-        {[...text].map((ch, i) =>
-          ch === " " ? (
-            " "
-          ) : (
-            <span key={i} className="relative inline-block">
-              <span className="invisible">{ch}</span>
-              <span
-                ref={(el) => {
-                  charRefs.current[i] = el;
-                }}
-                data-state="settled"
-                className="scramble-char absolute inset-0 text-center"
-              >
-                {ch}
-              </span>
-            </span>
-          ),
-        )}
-      </span>
+    <span ref={root} className={className} onPointerEnter={(e) => replayOnHover && e.pointerType === "mouse" && run()}>
+      {transform(children, "s")}
     </span>
   );
+}
+
+/** Compatibilidad: texto plano (hero). */
+export function ScrambleText({ text, ...rest }: Omit<ScrambleProps, "children"> & { text: string }) {
+  return <Scramble {...rest}>{text}</Scramble>;
 }

@@ -3,6 +3,7 @@ import { adrs } from "@portfolio/content";
 import { EcosystemDiagram, SequenceDiagram } from "@/components/diagrams/Diagrams";
 import { ArchitectureSection } from "@/components/home/ArchitectureLeadership";
 import { Reveal } from "@/components/ui";
+import { Scramble } from "@/components/ui/scramble-text";
 
 export const metadata: Metadata = {
   title: "Arquitectura y decisiones",
@@ -55,7 +56,7 @@ export default function ArchitecturePage() {
     <div className="container-pf py-12 sm:py-16">
       <p className="eyebrow">Architecture & engineering</p>
       <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">
-        Cómo está construido este portafolio, y por qué.
+        <Scramble delay={120}>Cómo está construido este portafolio, y por qué.</Scramble>
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
         Este ecosistema es un proyecto demostrativo. Sus decisiones se documentan como ADRs con contexto, restricciones, alternativas y limitaciones.
@@ -67,7 +68,7 @@ export default function ArchitecturePage() {
       </div>
 
       <section aria-labelledby="adr-title" className="mt-20">
-        <h2 id="adr-title" className="text-2xl font-semibold text-foreground">Architecture Decision Records</h2>
+        <h2 id="adr-title" className="text-2xl font-semibold text-foreground"><Scramble trigger="view">Architecture Decision Records</Scramble></h2>
         <div className="mt-6 grid gap-4">
           {adrs.map((adr) => (
             <Reveal key={adr.id} as="article" id={adr.id.toLowerCase()} className="scroll-mt-24 rounded-lg border border-border bg-surface p-5 sm:p-7" aria-labelledby={`${adr.id}-t`}>
@@ -100,7 +101,7 @@ export default function ArchitecturePage() {
       </section>
 
       <section aria-labelledby="strategies" className="mt-20">
-        <h2 id="strategies" className="text-2xl font-semibold text-foreground">Estrategias transversales</h2>
+        <h2 id="strategies" className="text-2xl font-semibold text-foreground"><Scramble trigger="view">Estrategias transversales</Scramble></h2>
         <div className="mt-6 grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-2">
           {STRATEGIES.map((s) => (
             <div key={s.title} className="bg-surface p-6">

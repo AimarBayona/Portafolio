@@ -1,4 +1,5 @@
 import { profile } from "@portfolio/content";
+import { Scramble } from "@/components/ui/scramble-text";
 import { Arrow, ButtonAnchor, ButtonLink } from "@/components/ui";
 
 export function Contact() {
@@ -10,7 +11,7 @@ export function Contact() {
         <div className="lg:col-span-7">
           <p className="font-mono text-xs uppercase tracking-[var(--tracking-label)] opacity-70">07 — Contacto</p>
           <h2 id="contacto-title" className="mt-4 text-3xl font-semibold leading-tight sm:text-[length:var(--text-3xl)]">
-            Abierto a oportunidades en Frontend, Full Stack y arquitectura.
+            <Scramble trigger="view" duration={1000}>Abierto a oportunidades en Frontend, Full Stack y arquitectura.</Scramble>
           </h2>
           <p className="mt-4 max-w-xl leading-relaxed opacity-75">
             Interés en asumir responsabilidades de mayor impacto técnico, arquitectura y liderazgo. {profile.location}.

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Scramble } from "./scramble-text";
 
 type SectionProps = {
   id?: string;
@@ -28,7 +29,7 @@ export function Section({ id, index, eyebrow, title, intro, children, className 
               {eyebrow}
             </p>
             <h2 id={headingId} className="mt-4 text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">
-              {title}
+              <Scramble trigger="view" duration={800}>{title}</Scramble>
             </h2>
             {intro ? <div className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">{intro}</div> : null}
             {aside ? <div className="mt-6">{aside}</div> : null}

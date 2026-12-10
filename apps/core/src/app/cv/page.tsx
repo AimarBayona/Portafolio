@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scramble } from "@/components/ui/scramble-text";
 import { capabilities, experiences, profile, projects } from "@portfolio/content";
 import { PrintButton } from "./PrintButton";
 
@@ -24,7 +25,7 @@ export default function CvPage() {
 
       <article className="mx-auto max-w-3xl text-[0.9375rem] leading-relaxed print:max-w-none print:text-[10.5pt]">
         <header className="border-b border-border pb-5">
-          <h1 className="text-3xl font-semibold text-foreground">{profile.name}</h1>
+          <h1 className="text-3xl font-semibold text-foreground"><Scramble delay={120}>{profile.name}</Scramble></h1>
           <p className="mt-1 font-medium text-foreground">{profile.headline}</p>
           <p className="mt-1 text-muted-foreground">
             {profile.location}

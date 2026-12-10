@@ -4,6 +4,7 @@ import { profile } from "@portfolio/content";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ThemeProvider, themeInitScript } from "@/components/theme/ThemeProvider";
+import { PointerSpotlight } from "@/components/ui/pointer-spotlight";
 import { SITE_URL } from "@/config/site";
 import { personJsonLd } from "@/lib/structured-data";
 import "./globals.css";
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Saltar al contenido
         </a>
         <ThemeProvider>
+          <PointerSpotlight />
           <SiteHeader />
           <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
             {children}

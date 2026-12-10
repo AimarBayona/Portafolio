@@ -48,7 +48,7 @@ Cinco aplicaciones, una experiencia. El **core** (Next.js) es dueño de la ident
 | 003 | Modelo de contenido centralizado con evidencia | Integridad: lo no documentado no se puede presentar como experiencia |
 | 004 | Tokens CSS como fuente única + puentes | Un cambio de tema en un sitio, sin tocar las apps |
 | 005 | Sin Pinia en Vue | No hay estado compartido entre vistas que lo justifique |
-| 006 | Tema en dos ejes: modo × paleta, con contraste verificado | Tres paletas sin multiplicar componentes; el contraste AA se comprueba en CI desde tokens.css |
+| 006 | Tema en dos ejes: modo × paleta, con contraste verificado | Ocho paletas y una personalizada sin multiplicar componentes; las generadas y la personalizada salen de `derivePalette`, que garantiza AA por construcción; el contraste se comprueba en CI desde tokens.css |
 
 El texto completo (contexto, alternativas, consecuencias) está en `packages/content/src/adr.ts` y se publica en `/architecture`.
 

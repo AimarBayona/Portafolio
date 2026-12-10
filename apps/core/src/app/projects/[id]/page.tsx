@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scramble } from "@/components/ui/scramble-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
@@ -129,7 +130,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
                 {isDemo ? <span className="rounded-full border border-current px-2 py-0.5 normal-case tracking-normal">Demostración · no comercial</span> : <EvidenceBadge level={project.evidence} />}
               </p>
               <h1 id="project-title" className="mt-4 text-[length:var(--text-display)] font-semibold leading-[var(--leading-tight)] tracking-[var(--tracking-tight)]">
-                {project.name}
+                <Scramble delay={120}>{project.name}</Scramble>
               </h1>
               <p className={`mt-5 max-w-2xl text-xl leading-snug ${isDemo ? "opacity-85" : "text-muted-foreground"}`}>{project.tagline}</p>
             </div>

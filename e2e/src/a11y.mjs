@@ -40,7 +40,8 @@ const HOST_PATHS = [
   "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
   "/architecture", "/lab", "/responsive", "/cv", "/lab/react",
 ];
-const PALETTES = (process.env.PALETTES ?? "ivory,forest,eclipse").split(",");
+// Las 8 predefinidas. La personalizada se verifica con el test de propiedades de contracts (300 semillas).
+const PALETTES = (process.env.PALETTES ?? "ivory,forest,eclipse,nordic,terracotta,lime,sakura,ocean").split(",");
 
 for (const palette of PALETTES) for (const theme of ["light", "dark"]) {
   console.log(`\n# paleta ${palette} · tema ${theme}`);

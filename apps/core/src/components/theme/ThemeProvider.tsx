@@ -124,6 +124,12 @@ function commitTheme(mode: ThemeMode, palette: ThemePalette, seed: PaletteSeed |
   if (reduce) return apply();
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   if (typeof doc.startViewTransition === "function") {
+    // El círculo del nuevo tema nace en el botón del selector (o arriba a la derecha).
+    const origin = document.querySelector("[data-theme-origin]")?.getBoundingClientRect();
+    if (origin) {
+      root.style.setProperty("--vt-x", `${Math.round(origin.left + origin.width / 2)}px`);
+      root.style.setProperty("--vt-y", `${Math.round(origin.top + origin.height / 2)}px`);
+    }
     root.setAttribute("data-theme-vt", "");
     const vt = doc.startViewTransition(apply) as { finished?: Promise<unknown> };
     void vt.finished?.finally(() => root.removeAttribute("data-theme-vt"));

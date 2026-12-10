@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Scramble } from "./scramble-text";
 
 type Crumb = { href?: string; label: string };
 
@@ -41,7 +42,9 @@ export function PageHeader({
           </ol>
         </nav>
         <p className="eyebrow mt-8">{eyebrow}</p>
-        <h1 className="mt-3 text-[length:var(--text-display)] font-semibold leading-[var(--leading-tight)] tracking-[var(--tracking-tight)] text-foreground">{title}</h1>
+        <h1 className="mt-3 text-[length:var(--text-display)] font-semibold leading-[var(--leading-tight)] tracking-[var(--tracking-tight)] text-foreground">
+          <Scramble delay={120}>{title}</Scramble>
+        </h1>
         {intro ? <div className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{intro}</div> : null}
       </div>
       {aside ? <div className="lg:col-span-4">{aside}</div> : null}
@@ -56,7 +59,7 @@ export function Chapter({ id, index, title, children, className = "" }: { id: st
       <div className="grid gap-5 md:grid-cols-12 md:gap-8">
         <h2 id={`${id}-t`} className="flex items-baseline gap-3 md:col-span-4">
           <span className="font-mono text-xs text-subtle-foreground">{index}</span>
-          <span className="text-xl font-semibold leading-snug text-foreground">{title}</span>
+          <Scramble trigger="view" duration={650} className="text-xl font-semibold leading-snug text-foreground">{title}</Scramble>
         </h2>
         <div className="min-w-0 md:col-span-8">{children}</div>
       </div>

@@ -37,11 +37,23 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Cambio de tema con View Transitions: fundido único de la página, sin animar cada nodo. */
-  ::view-transition-old(root),
+  /* Cambio de tema con View Transitions: el tema nuevo se revela en círculo desde el botón
+     del selector (--vt-x/--vt-y los fija ThemeProvider). Una sola captura: ningún nodo se anima. */
+  ::view-transition-old(root) {
+    animation: none;
+  }
   ::view-transition-new(root) {
-    animation-duration: 320ms;
-    animation-timing-function: var(--motion-ease);
+    animation: theme-reveal 620ms var(--motion-ease-out) both;
+  }
+
+  /* Affordance de clic: Tailwind v4 dejó de poner `cursor: pointer` en los botones.
+     :where() (especificidad 0): cualquier utilidad cursor-* explícita prevalece.
+     Misma regla en packages/design-tokens/src/frame-base.css (microfrontends). */
+  :where(button, [role="button"], [role="tab"], [role="option"], [role="switch"], summary, select, label:has(input:not(:disabled)), input[type="checkbox"], input[type="radio"], input[type="color"], input[type="range"], input[type="file"]):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :where(button, input, select, textarea, [role="button"]):is(:disabled, [aria-disabled="true"]) {
+    cursor: not-allowed;
   }
 
   :focus-visible {
@@ -100,9 +112,18 @@
     background: transparent;
   }
 
-  /* Scramble del hero: los glifos en tránsito usan el acento legible. */
-  .scramble-char[data-state="scrambling"] {
+  /* Scramble (components/ui/scramble-text.tsx): el carácter real se vuelve transparente y la
+     capa superpuesta pinta el glifo en tránsito con el acento legible. */
+  .sc[data-s] {
+    color: transparent;
+  }
+  .sc-o {
+    position: absolute;
+    inset: 0;
+    text-align: center;
     color: var(--color-primary-ink);
+    pointer-events: none;
+    user-select: none;
   }
 
   /* Resaltado de sintaxis (colores verificados AA sobre --color-surface en las 6 combinaciones). */
@@ -170,15 +191,70 @@
     mask-image: radial-gradient(ellipse 80% 70% at 70% 30%, #000 30%, transparent 75%);
   }
 
-  /* Reveal: el estado oculto sólo aplica con JS activo y sin reducción de movimiento. */
+  /* Reveal: sube, se enfoca y se asienta. El estado oculto sólo aplica con JS activo y sin
+     reducción de movimiento (los tokens --motion-* valen 0 con reduced motion). */
   .reveal {
     transition:
-      opacity var(--motion-slow) var(--motion-ease-out),
-      transform var(--motion-slow) var(--motion-ease-out);
+      opacity var(--motion-slower) var(--motion-ease-out),
+      transform var(--motion-slower) var(--motion-ease-out),
+      filter var(--motion-slower) var(--motion-ease-out);
   }
   html[data-js] .reveal:not([data-visible]) {
     opacity: 0;
-    transform: translateY(var(--motion-distance));
+    transform: translateY(var(--motion-rise)) scale(0.985);
+    filter: blur(var(--motion-blur));
+  }
+
+  /* Foco luminoso que sigue al puntero (PointerSpotlight fija --mx/--my). Pinta bajo el
+     contenido gracias a isolation; sólo opacity anima. */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(22rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 65%);
+    opacity: 0;
+    transition: opacity var(--motion-slow) var(--motion-ease);
+  }
+  .spotlight:hover::before,
+  .spotlight:focus-within::before {
+    opacity: 1;
+  }
+
+  /* Brillo que cruza el botón al pasar el puntero (sólo transform). */
+  .btn-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%);
+    transform: translateX(-120%);
+    pointer-events: none;
+  }
+  .btn-shine:hover::after {
+    transform: translateX(120%);
+    transition: transform 700ms var(--motion-ease-out);
+  }
+
+  /* Subrayado que se dibuja de izquierda a derecha. */
+  .link-draw {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size var(--motion-slow) var(--motion-ease-out);
+  }
+  .link-draw:hover,
+  .link-draw:focus-visible {
+    background-size: 100% 1px;
   }
 
   .pf-enter {
@@ -226,6 +302,15 @@
   }
 }
 
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vt-x, 100%) var(--vt-y, 0));
+  }
+}
+
 @keyframes shimmer {
   to {
     background-position: -200% 0;
@@ -246,6 +331,7 @@
   html[data-js] .reveal:not([data-visible]) {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 

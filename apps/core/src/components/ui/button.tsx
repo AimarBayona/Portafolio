@@ -2,11 +2,11 @@ import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ComponentProps } from "react";
 
 const base =
-  "group/btn inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 ease-standard active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "group/btn inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,border-color,color,transform,box-shadow] duration-300 ease-emphasized hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:scale-[0.97] active:duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:hover:translate-y-0";
 
 const variantClasses = {
-  primary: "bg-primary text-primary-foreground hover:bg-primary-hover",
-  secondary: "bg-surface-inverse text-inverse-foreground hover:opacity-90",
+  primary: "btn-shine bg-primary text-primary-foreground hover:bg-primary-hover",
+  secondary: "btn-shine bg-surface-inverse text-inverse-foreground hover:opacity-90",
   outline: "border border-border-strong bg-transparent text-foreground hover:bg-surface-2",
   ghost: "text-foreground hover:bg-surface-2",
 } as const;

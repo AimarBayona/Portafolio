@@ -157,6 +157,11 @@
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --motion-distance: 12px;
+  /* Entradas editoriales: más largas, con desenfoque que se resuelve y un resorte leve. */
+  --motion-slower: 760ms;
+  --motion-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --motion-blur: 6px;
+  --motion-rise: 22px;
 }
 
 /* ======== Paleta 01 · Ivory & Surf — oscuro ======== */
@@ -892,5 +897,8 @@
     --motion-base: 0ms;
     --motion-slow: 0ms;
     --motion-distance: 0px;
+    --motion-slower: 0ms;
+    --motion-blur: 0px;
+    --motion-rise: 0px;
   }
 }

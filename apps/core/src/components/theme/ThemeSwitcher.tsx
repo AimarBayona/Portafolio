@@ -79,6 +79,7 @@ export function ThemeSwitcher() {
       <button
         type="button"
         popoverTarget={panelId}
+        data-theme-origin=""
         aria-label={`Tema: ${name}, modo ${modeLabel}. Cambiar tema`}
         title="Cambiar tema"
         className="group/theme grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-surface transition-[border-color,transform] duration-200 hover:border-border-strong active:scale-95"

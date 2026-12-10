@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scramble } from "@/components/ui/scramble-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -73,7 +74,7 @@ async function LabContent({ params }: { params: Params }) {
             <span aria-hidden="true" className="size-2 rounded-full" style={{ background: `var(--brand-${framework})` }} />
             {meta.label} {meta.version} · Demostración técnica
           </p>
-          <h1 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">{lab.title}</h1>
+          <h1 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]"><Scramble delay={120}>{lab.title}</Scramble></h1>
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{lab.focus}</p>
         </div>
         <div className="rounded-lg border border-border bg-surface p-4 text-sm lg:col-span-5">
