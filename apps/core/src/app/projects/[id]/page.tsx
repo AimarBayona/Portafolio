@@ -127,7 +127,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
             <div className="lg:col-span-8">
               <p className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[var(--tracking-label)]">
                 <span className={isDemo ? "text-accent-inverse" : "text-muted-foreground"}>Proyecto {String(index + 1).padStart(2, "0")}</span>
-                {isDemo ? <span className="rounded-full border border-current px-2 py-0.5 normal-case tracking-normal">Demostración · no comercial</span> : <EvidenceBadge level={project.evidence} />}
+                {isDemo ? <span className="rounded-full border border-current px-2 py-0.5 normal-case tracking-normal">Demostración</span> : <EvidenceBadge level={project.evidence} />}
               </p>
               <h1 id="project-title" className="mt-4 text-[length:var(--text-display)] font-semibold leading-[var(--leading-tight)] tracking-[var(--tracking-tight)]">
                 <Scramble delay={120}>{project.name}</Scramble>
