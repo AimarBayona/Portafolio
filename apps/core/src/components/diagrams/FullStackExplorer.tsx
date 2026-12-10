@@ -13,6 +13,9 @@ type Props = {
   evidenceLabels: Record<MapEvidence, string>;
   /** id de proyecto → nombre, para enlazar la ficha. */
   projectNames: Record<string, string>;
+  /** Nodos a resaltar cuando no hay selección ni recorrido (la etapa activa del ciclo de vida). */
+  highlight?: string[];
+  highlightLabel?: string;
 };
 
 // ── Geometría (unidades del viewBox; el SVG escala con el contenedor) ──
@@ -92,7 +95,7 @@ function wrap(label: string, max = 19): [string] | [string, string] {
   return cut < 0 ? [label] : [label.slice(0, cut), label.slice(cut + 1)];
 }
 
-export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLabels, projectNames }: Props) {
+export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLabels, projectNames, highlight, highlightLabel }: Props) {
   const uid = useId().replace(/:/g, "");
   const { flow, lanes, colW, boxes, height } = useMemo(() => layout(domains, nodes), [domains, nodes]);
   const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
@@ -140,6 +143,10 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
     if (sel?.kind === "edge") {
       const [from, to] = sel.id.split(">") as [string, string];
       return { nodes: new Set([from, to]), edges: new Set([sel.id]), primary: new Set([from, to]) };
+    }
+    if (highlight?.length) {
+      const set = new Set(highlight);
+      return { nodes: set, edges: new Set(edges.filter((e) => set.has(e.from) && set.has(e.to)).map(key)), primary: set };
     }
     return null;
   })();
@@ -551,6 +558,11 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
               </div>
             ) : (
               <div className="pf-enter">
+                {highlightLabel ? (
+                  <p className="mb-4 rounded-md border border-primary-ink bg-primary-soft px-3 py-2 text-sm text-foreground">
+                    Resaltada la etapa <strong className="font-semibold">{highlightLabel}</strong>: {highlight?.length ?? 0} componentes.
+                  </p>
+                ) : null}
                 <p className="eyebrow">Cómo leer el mapa</p>
                 <p className="mt-2 text-sm leading-relaxed text-foreground">
                   Selecciona un nodo para ver qué responsabilidad tiene, qué recibe y qué produce, cómo se prueba y con qué se conecta. Selecciona una conexión para ver su contrato: qué viaja, qué responde y qué ocurre si falla. O elige un recorrido y míralo como arquitectura o como secuencia.

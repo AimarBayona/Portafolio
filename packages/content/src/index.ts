@@ -31,3 +31,4 @@ export const EVIDENCE_SHORT: Record<EvidenceLevel, string> = {
   skill: "Competencia",
   demo: "Demo",
 };
+export * from "./lifecycle";

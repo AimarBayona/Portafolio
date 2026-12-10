@@ -3,14 +3,14 @@ import { Scramble } from "@/components/ui/scramble-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { EVIDENCE_LABEL, experiences, profile, projects, requestFlows, type Project } from "@portfolio/content";
+import { EVIDENCE_LABEL, experiences, MAP_NODES, projects, requestFlows, type Project } from "@portfolio/content";
 import { EcosystemDiagram, IntegrationDiagram, SdkDiagram, SequenceDiagram } from "@/components/diagrams/Diagrams";
 import { ModulesMap, PlatformsMap } from "@/components/diagrams/DomainDiagrams";
 import { RequestFlowExplorer } from "@/components/diagrams/RequestFlowExplorer";
 import { CareerTimeline } from "@/components/projects/CareerTimeline";
-import { Arrow, ButtonAnchor, ButtonLink, EvidenceBadge, Tag } from "@/components/ui";
+import { Arrow, EvidenceBadge, Tag } from "@/components/ui";
 import { CodeBlock } from "@/components/ui/code-block";
-import { Chapter, NotDocumented } from "@/components/ui/page-header";
+import { Chapter } from "@/components/ui/page-header";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ id: p.id }));
@@ -80,32 +80,26 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
   const exp = experiences.find((e) => e.id === project.experienceId);
   const prev = projects[index - 1];
   const next = projects[index + 1];
-  const email = profile.contact.find((c) => c.kind === "email");
   const isDemo = project.kind === "portfolio";
 
-  // Capítulos presentes (el índice lateral y la navegación móvil se derivan de aquí).
+  // Integraciones: piezas del mapa E2E cuyo stack coincide con el del proyecto (sólo capas de integración y datos).
+  const integrations = MAP_NODES.filter(
+    (n) => ["api", "services", "integration", "data"].includes(n.domain) && n.evidence !== "reference" && n.tech.some((t) => project.stack.includes(t)),
+  );
+
+  // Capítulos: sólo los que tienen información documentada. La ausencia de datos no se
+  // convierte en una sección; se nombra en una línea dentro de «Evidencia».
+  const hasEvidence = project.outcomes.length > 0 || project.evidenceNotes.length > 0 || project.snippets.length > 0 || project.learnings.length > 0;
   const chapters = [
-    { id: "contexto", title: "Contexto y problema" },
-    { id: "objetivo", title: "Objetivo y solución" },
+    { id: "contexto", title: "Contexto" },
+    { id: "responsabilidades", title: "Responsabilidades y contribución" },
     { id: "arquitectura", title: "Arquitectura" },
-    { id: "decisiones", title: "Decisiones técnicas" },
-    { id: "responsabilidades", title: "Responsabilidades y stack" },
-    { id: "retos", title: "Retos y soluciones" },
-    { id: "resultados", title: "Resultados" },
-    { id: "aprendizajes", title: "Aprendizajes y evolución" },
-    ...(project.snippets.length ? [{ id: "codigo", title: "Código" }] : []),
+    { id: "tecnologias", title: "Tecnologías e integraciones" },
+    ...(project.decisions.length ? [{ id: "decisiones", title: "Decisiones técnicas" }] : []),
+    ...(project.challenges.length ? [{ id: "problemas", title: "Problemas técnicos resueltos" }] : []),
+    ...(hasEvidence ? [{ id: "evidencia", title: "Evidencia" }] : []),
   ];
   const num = (cid: string) => String(chapters.findIndex((c) => c.id === cid) + 1).padStart(2, "0");
-
-  const missing = [
-    project.businessNeed === null && "Necesidad de negocio",
-    project.objective === null && "Objetivo de la solución",
-    !project.decisions.length && "Decisiones técnicas",
-    !project.challenges.length && "Retos encontrados",
-    !project.outcomes.length && "Resultados",
-    !project.learnings.length && "Aprendizajes",
-    !isDemo && "Métricas cuantitativas",
-  ].filter(Boolean) as string[];
 
   return (
     <article aria-labelledby="project-title">
@@ -134,9 +128,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
               </h1>
               <p className={`mt-5 max-w-2xl text-xl leading-snug ${isDemo ? "opacity-85" : "text-muted-foreground"}`}>{project.tagline}</p>
             </div>
-            <dl className={`grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:col-span-4 ${isDemo ? "" : ""}`}>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm lg:col-span-4">
               <div className="col-span-2">
-                <dt className={`eyebrow ${isDemo ? "!text-inverse-foreground opacity-75" : ""}`}>Contexto</dt>
+                <dt className={`eyebrow ${isDemo ? "!text-inverse-foreground opacity-75" : ""}`}>Empresa y sector</dt>
                 <dd className="mt-1">{exp ? `${exp.company} — ${exp.context}` : project.context}</dd>
               </div>
               <div>
@@ -171,21 +165,36 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
         </nav>
 
         <div className="grid min-w-0 gap-14 lg:col-span-9">
-          <Chapter id="contexto" index={num("contexto")} title="Contexto y problema">
+          <Chapter id="contexto" index={num("contexto")} title="Contexto">
             <Prose>
               <p>{project.context}</p>
               <p className="border-l-2 border-accent pl-4 text-xl leading-snug">{project.problem}</p>
-              <Labeled label="Necesidad de negocio">{project.businessNeed ? <p>{project.businessNeed}</p> : <NotDocumented />}</Labeled>
+              {project.businessNeed ? <Labeled label="Necesidad de negocio"><p>{project.businessNeed}</p></Labeled> : null}
+              {project.objective ? <Labeled label="Objetivo"><p>{project.objective}</p></Labeled> : null}
             </Prose>
           </Chapter>
 
-          <Chapter id="objetivo" index={num("objetivo")} title="Objetivo y solución">
-            <Prose>
-              <Labeled label="Objetivo">{project.objective ? <p>{project.objective}</p> : <NotDocumented />}</Labeled>
-              <Labeled label="Solución">
-                <p>{project.solution}</p>
+          <Chapter id="responsabilidades" index={num("responsabilidades")} title="Responsabilidades y contribución">
+            <div className="grid gap-6 md:grid-cols-2">
+              <Labeled label="Responsabilidades personales">
+                <ul className="grid gap-2">
+                  {project.responsibilities.map((r) => (
+                    <li key={r} className="flex gap-3 text-foreground">
+                      <span aria-hidden="true" className="mt-[0.7em] h-px w-3 shrink-0 bg-primary-ink" />
+                      {r}
+                    </li>
+                  ))}
+                </ul>
               </Labeled>
-            </Prose>
+              <Labeled label="Contribución">
+                <p className="leading-relaxed text-foreground">{project.solution}</p>
+              </Labeled>
+            </div>
+            {!isDemo ? (
+              <div className="mt-6">
+                <CareerTimeline highlight={project.experienceId} />
+              </div>
+            ) : null}
           </Chapter>
 
           <Chapter id="arquitectura" index={num("arquitectura")} title="Arquitectura">
@@ -205,8 +214,35 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
             </div>
           </Chapter>
 
-          <Chapter id="decisiones" index={num("decisiones")} title="Decisiones técnicas">
-            {project.decisions.length ? (
+          <Chapter id="tecnologias" index={num("tecnologias")} title="Tecnologías e integraciones">
+            <div className="grid gap-6">
+              <Labeled label="Stack utilizado">
+                <ul className="flex flex-wrap gap-1.5">
+                  {project.stack.map((s) => (
+                    <li key={s}><Tag>{s}</Tag></li>
+                  ))}
+                </ul>
+              </Labeled>
+              {integrations.length ? (
+                <Labeled label="Dónde encaja en el ciclo E2E">
+                  <ul className="grid gap-2 sm:grid-cols-2">
+                    {integrations.map((n) => (
+                      <li key={n.id} className="rounded-md border border-border bg-surface p-3">
+                        <p className="text-sm font-semibold text-foreground">{n.label}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{n.responsibility}</p>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/engineering#ciclo-e2e" className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-primary-ink">
+                    <span className="link-draw">Ver el ciclo completo de una tarea</span> <Arrow />
+                  </Link>
+                </Labeled>
+              ) : null}
+            </div>
+          </Chapter>
+
+          {project.decisions.length ? (
+            <Chapter id="decisiones" index={num("decisiones")} title="Decisiones técnicas">
               <ol className="grid gap-3">
                 {project.decisions.map((d, i) => (
                   <li key={d} className="flex gap-4 rounded-md border border-border bg-surface p-4">
@@ -225,128 +261,66 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
                   </li>
                 ))}
               </ol>
-            ) : (
-              <NotDocumented>Las decisiones técnicas concretas no constan en las fuentes.</NotDocumented>
-            )}
-          </Chapter>
+            </Chapter>
+          ) : null}
 
-          <Chapter id="responsabilidades" index={num("responsabilidades")} title="Responsabilidades y stack">
-            <div className="grid gap-6 md:grid-cols-2">
-              <Labeled label="Responsabilidades personales">
-                <ul className="grid gap-2">
-                  {project.responsibilities.map((r) => (
-                    <li key={r} className="flex gap-3 text-foreground">
-                      <span aria-hidden="true" className="mt-[0.7em] h-px w-3 shrink-0 bg-primary-ink" />
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-              </Labeled>
-              <Labeled label="Tecnologías">
-                <ul className="flex flex-wrap gap-1.5">
-                  {project.stack.map((s) => (
-                    <li key={s}><Tag>{s}</Tag></li>
-                  ))}
-                </ul>
-              </Labeled>
-            </div>
-            {!isDemo ? (
-              <div className="mt-6">
-                <CareerTimeline highlight={project.experienceId} />
-              </div>
-            ) : null}
-          </Chapter>
-
-          <Chapter id="retos" index={num("retos")} title="Retos y soluciones">
-            {project.challenges.length ? (
+          {project.challenges.length ? (
+            <Chapter id="problemas" index={num("problemas")} title="Problemas técnicos resueltos">
               <ol className="grid gap-3">
                 {project.challenges.map((c, i) => (
                   <li key={c.challenge} className="grid overflow-hidden rounded-md border border-border md:grid-cols-2">
                     <div className="bg-surface-2 p-4">
-                      <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted-foreground">Reto {i + 1}</p>
+                      <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-muted-foreground">Problema {i + 1}</p>
                       <p className="mt-1.5 text-foreground">{c.challenge}</p>
                     </div>
                     <div className="border-t border-border bg-surface p-4 md:border-l md:border-t-0">
-                      <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-primary-ink">Solución</p>
+                      <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-primary-ink">Cómo se resolvió</p>
                       <p className="mt-1.5 text-foreground">{c.solution}</p>
                     </div>
                   </li>
                 ))}
               </ol>
-            ) : (
-              <NotDocumented>Los retos específicos de este proyecto no constan en las fuentes.</NotDocumented>
-            )}
-          </Chapter>
-
-          <Chapter id="resultados" index={num("resultados")} title="Resultados">
-            {project.outcomes.length ? (
-              <ul className="grid gap-3">
-                {project.outcomes.map((o) => (
-                  <li key={o} className="rounded-md border border-border bg-surface p-4 text-foreground">{o}</li>
-                ))}
-              </ul>
-            ) : (
-              <NotDocumented>Sin resultados cuantificados en las fuentes.</NotDocumented>
-            )}
-            {project.evidenceNotes.length ? (
-              <ul className="mt-4 grid gap-1 text-sm text-muted-foreground">
-                {project.evidenceNotes.map((n) => (
-                  <li key={n}>— {n}</li>
-                ))}
-              </ul>
-            ) : null}
-          </Chapter>
-
-          <Chapter id="aprendizajes" index={num("aprendizajes")} title="Aprendizajes y evolución">
-            {project.learnings.length ? (
-              <ol className="grid gap-3">
-                {project.learnings.map((l, i) => (
-                  <li key={l} className="flex gap-4">
-                    <span className="font-display text-3xl italic leading-none text-primary-ink">{i + 1}</span>
-                    <p className="text-foreground">{l}</p>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <NotDocumented>Los aprendizajes de este proyecto no están documentados en las fuentes.</NotDocumented>
-            )}
-          </Chapter>
-
-          {project.snippets.length ? (
-            <Chapter id="codigo" index={num("codigo")} title="Código">
-              <div className="grid gap-4">
-                {project.snippets.map((s) => (
-                  <CodeBlock key={s.id} snippet={s} />
-                ))}
-              </div>
             </Chapter>
           ) : null}
 
-          {missing.length ? (
-            <aside aria-labelledby="missing-title" className="rounded-lg border border-dashed border-border-strong p-5">
-              <h2 id="missing-title" className="eyebrow text-foreground">Lo que no consta en las fuentes</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Se deja explícito en lugar de rellenarlo: {missing.join(" · ")}. {EVIDENCE_LABEL[project.evidence]}.
-              </p>
-            </aside>
+          {hasEvidence ? (
+            <Chapter id="evidencia" index={num("evidencia")} title="Evidencia">
+              <div className="grid gap-6">
+                {project.outcomes.length ? (
+                  <ul className="grid gap-3">
+                    {project.outcomes.map((o) => (
+                      <li key={o} className="rounded-md border border-border bg-surface p-4 text-foreground">{o}</li>
+                    ))}
+                  </ul>
+                ) : null}
+                {project.snippets.length ? (
+                  <div className="grid gap-4">
+                    {project.snippets.map((s) => (
+                      <CodeBlock key={s.id} snippet={s} />
+                    ))}
+                  </div>
+                ) : null}
+                {project.learnings.length ? (
+                  <Labeled label="Lo que enseñó la implementación">
+                    <ol className="grid gap-3">
+                      {project.learnings.map((l, i) => (
+                        <li key={l} className="flex gap-4">
+                          <span className="font-display text-2xl italic leading-none text-primary-ink">{i + 1}</span>
+                          <p className="text-foreground">{l}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  </Labeled>
+                ) : null}
+                <ul className="grid gap-1 text-sm text-muted-foreground">
+                  {project.evidenceNotes.map((n) => (
+                    <li key={n}>— {n}</li>
+                  ))}
+                  {!isDemo ? <li>— {EVIDENCE_LABEL[project.evidence]} según el CV y la carta. No constan métricas cuantitativas.</li> : null}
+                </ul>
+              </div>
+            </Chapter>
           ) : null}
-
-          <section aria-label="Contacto" className="grid gap-4 rounded-lg bg-surface-inverse p-6 text-inverse-foreground sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
-            <div>
-              <p className="text-xl font-semibold">¿Un reto parecido en tu equipo?</p>
-              <p className="mt-1 opacity-80">Conversemos sobre arquitectura, frontend o integración.</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {email?.href ? (
-                <ButtonAnchor href={email.href} className="!bg-background !text-foreground">
-                  Escribir <Arrow />
-                </ButtonAnchor>
-              ) : null}
-              <ButtonLink href="/cv" variant="outline" className="!border-[color-mix(in_srgb,var(--color-text-inverse)_35%,transparent)] !text-inverse-foreground hover:!bg-[color-mix(in_srgb,var(--color-text-inverse)_10%,transparent)]">
-                Ver CV
-              </ButtonLink>
-            </div>
-          </section>
 
           <nav aria-label="Otros proyectos" className="grid gap-3 sm:grid-cols-2">
             {prev ? (

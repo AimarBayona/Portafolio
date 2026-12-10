@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { JOURNEYS, MAP_DOMAINS, MAP_EDGES, MAP_EVIDENCE_LABEL, MAP_NODES, dataTechnologies, frontendPractices, projects, requestFlows } from "@portfolio/content";
-import { FullStackExplorer } from "@/components/diagrams/FullStackExplorer";
+import { JOURNEYS, LIFECYCLE, MAP_DOMAINS, MAP_EDGES, MAP_EVIDENCE_LABEL, MAP_NODES, dataTechnologies, frontendPractices, projects, requestFlows } from "@portfolio/content";
+import { TaskLifecycle } from "@/components/diagrams/TaskLifecycle";
 import { Capabilities } from "@/components/home/Capabilities";
 import { Scramble } from "@/components/ui/scramble-text";
 import { TechLandscape } from "@/components/home/TechLandscape";
@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = {
   title: "Ingeniería",
-  description: "Frontend, backend y datos: cómo se relacionan las capas de una solución corporativa, con evidencia documentada y ejemplos técnicos.",
+  description: "Ciclo de vida de una tarea de desarrollo, de la planificación a producción, y las capas que toca: frontend, backend, integración y datos, con evidencia documentada.",
   alternates: { canonical: "/engineering" },
 };
 
@@ -69,22 +69,54 @@ export default function EngineeringPage() {
       <div className="container-pf py-10 sm:py-14">
         <PageHeader
           crumbs={[{ href: "/", label: "Inicio" }, { label: "Ingeniería" }]}
-          eyebrow="Dominios de ingeniería"
+          eyebrow="Ciclo de vida de una tarea"
           title={
             <>
-              De la interfaz <em className="font-display font-normal italic text-primary-ink">a los datos.</em>
+              De la necesidad <em className="font-display font-normal italic text-primary-ink">a producción.</em>
             </>
           }
-          intro={<p>El frontend es la especialidad; el contexto es el sistema completo. Tres dominios, explicados por cómo se relacionan y no como listas de tecnologías.</p>}
+          intro={
+            <p>
+              Cómo se planifica, construye, integra, valida y entrega una tarea en un ecosistema empresarial, y qué capas toca por el camino. El frontend es la especialidad; el contexto es el sistema completo. Cada pieza declara su respaldo en el CV.
+            </p>
+          }
           aside={
-            <Link href="#arquitectura-full-stack" className="group/btn inline-flex items-center gap-2 text-sm font-medium text-foreground">
-              <span className="link-draw">Explorar el mapa Full Stack</span>
+            <Link href="#dominios" className="group/btn inline-flex items-center gap-2 text-sm font-medium text-foreground">
+              <span className="link-draw">Ir a los dominios</span>
               <Arrow />
             </Link>
           }
         />
+      </div>
 
-        <ul className="mt-12 grid gap-3 lg:grid-cols-3">
+      <section id="ciclo-e2e" aria-label="Ciclo de vida de una tarea y recorrido de ejecución" className="surface-ambient ambient-drift scroll-mt-20 overflow-hidden border-t border-border py-[var(--space-section)]">
+        <div className="container-pf">
+          <TaskLifecycle
+            stages={LIFECYCLE}
+            explorer={{
+              domains: MAP_DOMAINS,
+              nodes: MAP_NODES,
+              edges: MAP_EDGES,
+              journeys: JOURNEYS,
+              evidenceLabels: MAP_EVIDENCE_LABEL,
+              projectNames: Object.fromEntries(projects.map((p) => [p.id, p.name])),
+            }}
+          />
+          <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            Representa la relación conceptual entre las tecnologías y responsabilidades documentadas, no la topología de SURA ni de otro cliente. Lo que no consta en el CV aparece como arquitectura o práctica de referencia, nunca como experiencia.
+          </p>
+        </div>
+      </section>
+
+      <div id="dominios" className="container-pf scroll-mt-20 py-[var(--space-section)]">
+        <p className="eyebrow flex items-center gap-3">
+          <span aria-hidden="true" className="h-px w-8 bg-border-strong" />
+          Dominios de ingeniería
+        </p>
+        <h2 className="mt-4 text-3xl font-semibold leading-tight text-foreground">
+          <Scramble trigger="view">Profundidad por capa</Scramble>
+        </h2>
+        <ul className="mt-10 grid gap-3 lg:grid-cols-3">
           {domains.map((d, i) => (
             <Reveal as="li" key={d.href} delay={i * 60}>
               <Link href={d.href} className="group/d flex h-full flex-col gap-6 rounded-lg border border-border bg-surface p-6 transition-[border-color,box-shadow,transform] duration-200 ease-emphasized hover:-translate-y-0.5 hover:border-border-strong hover:shadow-md">
@@ -104,36 +136,6 @@ export default function EngineeringPage() {
         </ul>
       </div>
 
-      <section id="arquitectura-full-stack" aria-labelledby="fullstack-title" className="surface-ambient ambient-drift scroll-mt-20 overflow-hidden border-t border-border py-[var(--space-section)]">
-        <div className="container-pf">
-          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-7">
-              <p className="eyebrow flex items-center gap-3">
-                <span aria-hidden="true" className="h-px w-8 bg-border-strong" />
-                Arquitectura Full Stack empresarial
-              </p>
-              <h2 id="fullstack-title" className="mt-4 text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">
-                <Scramble trigger="view" duration={900}>
-                  De la identidad a los datos. <em className="font-display font-normal italic text-primary-ink">Del commit a producción.</em>
-                </Scramble>
-              </h2>
-            </div>
-            <p className="max-w-xl leading-relaxed text-muted-foreground lg:col-span-5">
-              Qué responsabilidad cumple cada pieza, qué recibe, qué produce y con qué se conecta. Cada nodo declara su respaldo: lo que no consta en el CV aparece como arquitectura de referencia, nunca como experiencia.
-            </p>
-          </div>
-          <div className="mt-10">
-            <FullStackExplorer
-              domains={MAP_DOMAINS}
-              nodes={MAP_NODES}
-              edges={MAP_EDGES}
-              journeys={JOURNEYS}
-              evidenceLabels={MAP_EVIDENCE_LABEL}
-              projectNames={Object.fromEntries(projects.map((p) => [p.id, p.name]))}
-            />
-          </div>
-        </div>
-      </section>
 
       <Capabilities />
       <TechLandscape />

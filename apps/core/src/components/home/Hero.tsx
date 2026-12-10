@@ -6,18 +6,21 @@ import { StackStrata } from "./StackStrata";
 
 /** Accesos directos: el visitante elige su recorrido sin desplazarse por toda la portada. */
 const SHORTCUTS = [
-  { href: "/projects", index: "01", label: "Proyectos", hint: "Historias técnicas, de problema a decisión" },
-  { href: "/engineering", index: "02", label: "Ingeniería", hint: "Frontend, backend y datos de extremo a extremo" },
+  { href: "/projects", index: "01", label: "Proyectos", hint: "Responsabilidades, arquitectura y stack por proyecto" },
+  { href: "/engineering", index: "02", label: "Ingeniería", hint: "El ciclo de una tarea, de la planificación a producción" },
   { href: "/#experiencia", index: "03", label: "Experiencia", hint: "Trayectoria documentada desde 2023" },
   { href: "/#contacto", index: "04", label: "Contacto", hint: "Correo, CV y disponibilidad" },
 ] as const;
 
 /** Especialización: qué domina y en qué capa, con el respaldo del CV. */
 const FOCUS = [
-  { label: "React · Next.js · TypeScript", note: "Fortaleza principal" },
-  { label: "Java · Spring Boot · Node.js", note: "Servicios" },
-  { label: "Oracle · PL/SQL · MongoDB", note: "Datos" },
-  { label: "SDKs y microfrontends", note: "Arquitectura" },
+  { label: "React · Next.js · TypeScript", note: "Especialidad" },
+  { label: "SDKs · Atomic Design · microfrontends", note: "Arquitectura" },
+  { label: "Java · Spring Boot · Node.js · Express", note: "Backend" },
+  { label: "REST · Service Bus", note: "Integración" },
+  { label: "Oracle · PL/SQL · MongoDB · MySQL", note: "Datos" },
+  { label: "Form.io · Prismic", note: "Plataformas" },
+  { label: "Git · Azure DevOps", note: "Entrega" },
 ] as const;
 
 export function Hero() {
@@ -57,7 +60,7 @@ export function Hero() {
         <div className="mt-8 grid gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">
             <p className="pf-enter max-w-2xl text-2xl leading-snug text-foreground sm:text-[length:var(--text-3xl)] sm:leading-tight" style={{ animationDelay: "120ms" }}>
-              Arquitectura Frontend para aplicaciones corporativas,{" "}
+              Full Stack con especialización en arquitectura Frontend,{" "}
               <em className="font-display text-[1.12em] font-normal italic text-primary-ink">de la interfaz a los datos.</em>
             </p>
             <p className="pf-enter mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg" style={{ animationDelay: "160ms" }}>

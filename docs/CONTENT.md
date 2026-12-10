@@ -34,10 +34,12 @@ Los conceptos de arquitectura sin respaldo se marcan `not-documented` y se muest
 |---------|-----------|
 | `types.ts` | Tipos del modelo (`Profile`, `Experience`, `Project`, `CodeSnippet`, `RequestFlow`, `FrontendPractice`, `DataTechnology`, `TradeOff`, `Capability`, `Technology`, `ArchitectureConcept`, `LeadershipPractice`, `Adr`, `LabEntry`) |
 | `profile.ts` | Perfil, contacto público y experiencias |
-| `projects.ts` | Proyectos con narrativa (`tagline`, `layout`, necesidad, objetivo, retos, aprendizajes, fragmentos). Los campos sin fuente son `null` o listas vacías y se muestran como "no consta" |
+| `projects.ts` | Proyectos con narrativa (`tagline`, `layout`, necesidad, objetivo, retos, aprendizajes, fragmentos). Los campos sin fuente son `null` o listas vacías y **no generan sección**: la página de proyecto sólo muestra capítulos con información documentada (contexto, responsabilidades, arquitectura, tecnologías e integraciones; decisiones, problemas resueltos y evidencia sólo si existen) |
 | `domains.ts` | Contenido de `/engineering/*`: recorridos de petición, prácticas frontend, tecnologías de datos, modelo de datos ilustrativo, fragmentos y criterios de diseño |
 | `engineering.ts` | Capacidades por dominio, tecnologías por categoría, conceptos de arquitectura, prácticas de liderazgo, laboratorios |
 | `adr.ts` | ADR-001 … ADR-006 |
+| `fullstack.ts` | Mapa Full Stack: nodos, conexiones con contrato y recorridos con secuencia |
+| `lifecycle.ts` | Ciclo de vida de una tarea (seis etapas). Cita literal del CV en `cv`; tecnologías profesionales verificadas contra el stack o una cita (`quote`); prácticas no detalladas en el CV en `reference` |
 
 ### Fragmentos de código (`CodeSnippet.origin`)
 

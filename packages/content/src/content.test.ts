@@ -9,6 +9,7 @@ import {
   experiences,
   frontendPractices,
   JOURNEYS,
+  LIFECYCLE,
   leadership,
   MAP_DOMAINS,
   MAP_EDGES,
@@ -166,5 +167,29 @@ describe("mapa Full Stack", () => {
   it("los proyectos enlazados existen", () => {
     const projectIds = new Set(projects.map((p) => p.id));
     for (const n of MAP_NODES) if (n.projectId) expect(projectIds.has(n.projectId), n.id).toBe(true);
+  });
+});
+
+describe("ciclo de vida de una tarea", () => {
+  const cvText = experiences.flatMap((e) => [...e.responsibilities, ...e.leadership]).join("\n");
+  const stack = new Set(experiences.filter((e) => e.evidence === "professional").flatMap((e) => e.stack));
+  const nodeIds = new Set(MAP_NODES.map((n) => n.id));
+
+  it("seis etapas con ids únicos que apuntan a nodos del mapa", () => {
+    expect(LIFECYCLE).toHaveLength(6);
+    expect(new Set(LIFECYCLE.map((s) => s.id)).size).toBe(6);
+    for (const s of LIFECYCLE) for (const n of s.nodes) expect(nodeIds.has(n), `${s.id}: ${n}`).toBe(true);
+  });
+
+  it("las responsabilidades citadas son literales del CV", () => {
+    for (const s of LIFECYCLE) for (const line of s.cv) expect(cvText.includes(line), `${s.id}: ${line}`).toBe(true);
+  });
+
+  it("una tecnología profesional está en un stack o cita literalmente el CV", () => {
+    for (const s of LIFECYCLE)
+      for (const t of s.tech.filter((x) => x.evidence === "professional")) {
+        const ok = stack.has(t.name) || (t.quote !== undefined && cvText.includes(t.quote));
+        expect(ok, `${s.id}: ${t.name}`).toBe(true);
+      }
   });
 });
