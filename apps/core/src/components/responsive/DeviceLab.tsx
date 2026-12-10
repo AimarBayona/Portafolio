@@ -201,15 +201,16 @@ export function DeviceLab({ routes }: { routes: Route[] }) {
 
       {/* Escenario */}
       <div className="min-w-0">
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-t-lg border border-b-0 border-border bg-border sm:grid-cols-5" aria-live="polite">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-t-lg border border-b-0 border-border bg-border sm:grid-cols-3 2xl:grid-cols-6" aria-live="polite">
           {[
             { k: "Dispositivo", v: device?.name ?? "Personalizado" },
             { k: "Resolución", v: `${size.width} × ${size.height} px` },
             { k: "Orientación", v: orientationLabel(size.width, size.height) },
             { k: "Proporción", v: aspectLabel(size.width, size.height) },
-            { k: "Breakpoint", v: `${bp} · escala ${Math.round(scale * 100)} %` },
+            { k: "Breakpoint", v: bp },
+            { k: "Escala", v: `${Math.round(scale * 100)} %` },
           ].map((item) => (
-            <div key={item.k} className="bg-surface px-3 py-2.5 last:col-span-2 sm:last:col-span-1">
+            <div key={item.k} className="bg-surface px-3 py-2.5">
               <dt className="font-mono text-[0.625rem] uppercase tracking-wider text-muted-foreground">{item.k}</dt>
               <dd className="mt-0.5 truncate font-mono text-sm text-foreground">{item.v}</dd>
             </div>

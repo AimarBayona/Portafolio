@@ -20,27 +20,39 @@ Pirámide pragmática: la lógica sin UI se prueba en unidad; la integración en
 
 ## Resultados de la última ejecución
 
-- `pnpm lint`: 7/7 tareas. `pnpm test`: 6/6 tareas (29 tests). `pnpm build`: 7/7 tareas.
-- E2E integración: 68/68. Overflow: 32 combinaciones sin desbordamiento. Escenarios: 34/34.
-- axe: 0 violaciones en 34 auditorías. Hallazgos corregidos en el proceso: nombre accesible del logotipo (WCAG 2.5.3), contraste de `text-subtle` (4,47 → 5,01:1), contraste de botones Bootstrap en oscuro (puente no aplicado).
-- Defectos reales encontrados por E2E y corregidos: overflow a 320 px por columnas `auto` en grids; hash sin `hashchange`; regex del formulario Vue sin flag `u` (rechazaba tildes); `svelte:boundary` exterior no capturaba el render tras `{#await}`.
+- `pnpm lint`: 7/7 tareas. `pnpm test`: 7/7 tareas (52 tests: contenido 11 · contratos 17 · tokens 9 · Vue 5 · Angular 10). `pnpm build`: 7/7 tareas.
+- E2E integración: 4 frames × handshake, bus, altura, NAVIGATE→ROUTE, tema y paleta, overflow — todas OK. Overflow del host: 13 rutas × 8 anchos sin desbordamiento. Escenarios Vue y Svelte: OK.
+- axe: 0 violaciones en 150 auditorías (3 paletas × 2 modos × 25 vistas).
+- Defectos encontrados por esta ronda y corregidos:
+  - `/responsive` desbordaba ~1 300 px por debajo de 1280 px: los `<input class="sr-only">` (absolutos) escapaban del recorte de la fila desplazable de dispositivos → etiquetas `relative` y pistas `minmax(0,1fr)`.
+  - `<code>` de Bootstrap (#d63384) a 3,5–3,96:1 sobre las superficies cálidas de las paletas claras → `--bs-code-color` mapeado a `--color-primary-ink` en el puente.
+  - Falso positivo intermitente de contraste al medir durante `transition-colors` → la auditoría espera a que terminen las transiciones CSS.
+  - LCP de la portada 3,1 s: el enunciado del hero partía de opacidad 0 y su acento serif llegaba el último → entrada desde 0,4 y sólo la cursiva de Instrument Serif, precargada.
+  - CLS 0,2 en `/responsive` por el alto del escenario calculado en cliente → alto fijo en CSS.
 
-axe detecta una parte de los criterios WCAG; el teclado (pestañas con flechas/Home/End, menú móvil con Escape y retorno de foco, región desplazable enfocable) se verificó manualmente en el diseño de los componentes y con los escenarios E2E, y queda pendiente una revisión con lector de pantalla.
+axe detecta una parte de los criterios WCAG; el teclado (pestañas con flechas/Home/End, menú móvil con Escape y retorno de foco, región desplazable enfocable, redimensionador con flechas) se verificó en el diseño de los componentes y con los escenarios E2E, y queda pendiente una revisión con lector de pantalla.
 
 ## Rendimiento (laboratorio, móvil emulado: CPU 4×, 150 ms, ~1,6 Mbps)
 
+Build de producción (`next start`), máquina sin otros servidores activos; mediana aproximada de dos ejecuciones.
+
 | Ruta | LCP | TBT | CLS | JS transferido |
 |------|-----|-----|-----|----------------|
-| `/` | 2,16 s | 1,46 s | 0 | 145 kB |
-| `/architecture` | 1,45 s | 0,64 s | 0 | 140 kB |
-| `/lab` | 1,20 s | 0,49 s | 0 | 144 kB |
-| `/cv` | 1,28 s | 0,51 s | 0 | 141 kB |
-| `/lab/react` | 1,32 s | 0,53 s | 0 | 144 kB |
+| `/` | 1,72 s | 0,33 s | 0 | 144 kB |
+| `/projects` | 1,30 s | 0,29 s | 0 | 147 kB |
+| `/projects/portfolio-ecosystem` | 1,53 s | 0,26 s | 0 | 147 kB |
+| `/engineering/backend` | 1,56 s | 0,29 s | 0 | 147 kB |
+| `/engineering/data` | 1,61 s | 0,26 s | 0 | 146 kB |
+| `/architecture` | 1,58 s | 0,31 s | 0 | 143 kB |
+| `/responsive` | 1,77 s | 0,48–0,85 s | 0 | 145 kB |
+| `/cv` | 1,35 s | 0,27 s | 0 | 144 kB |
+| `/lab/react` | 1,38 s | 0,31 s | 0 | 150 kB |
 
-Presupuesto: **LCP ≤ 2,5 s · CLS ≤ 0,1 · TBT ≤ 600 ms**. LCP y CLS se cumplen en todas las rutas. **TBT no se cumple en `/` y está en el límite en `/architecture`.**
+Presupuesto: **LCP ≤ 2,5 s · CLS ≤ 0,1 · TBT ≤ 600 ms**. Se cumple en todas las rutas salvo el TBT de `/responsive`, que oscila alrededor del límite.
 
-Diagnóstico: en `/cv` (285 nodos) el bloqueo es una única tarea de ~520 ms: el arranque del runtime de React 19 + Next (~117 kB gzip, ~390 kB descomprimidos), es decir, el coste base del framework. En `/` se suma la hidratación de un documento grande (1 829 nodos, 221 kB de payload RSC). Sin limitación de CPU el TBT es 0 en todas las rutas.
-
-Siguientes pasos, por impacto: (1) reducir el payload RSC del inicio moviendo el detalle de proyectos/experiencia a rutas propias y dejando resúmenes en la portada; (2) diagramas SVG estáticos como assets en lugar de JSX; (3) medir INP con RUM (`web-vitals` → endpoint de analítica) una vez desplegado, porque INP requiere interacciones reales.
+- La portada pasó de 1,46 s a ~0,33 s de TBT al llevar el detalle de proyectos y la arquitectura a rutas propias y dejar resúmenes en el inicio.
+- `/responsive` incrusta por diseño una segunda instancia completa del sitio (mismo origen, mismo hilo principal); su hidratación cuenta en el TBT de la página. Es el coste de mostrar el sitio real en lugar de capturas.
+- INP requiere interacciones reales: se medirá con RUM (`web-vitals` → endpoint de analítica) una vez desplegado.
+- Las mediciones con los servidores de desarrollo recompilando en paralelo triplican el TBT: medir siempre con la máquina en reposo.
 
 Bundles de los microfrontends (gzip, inicial): React ≈ 78 kB · Vue ≈ 35 kB · Svelte ≈ 25 kB · Angular ≈ 106 kB (presupuesto Angular 500 kB raw / actual 475 kB). Las demos secundarias se cargan en chunks propios.
