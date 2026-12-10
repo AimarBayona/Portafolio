@@ -14,6 +14,9 @@ export const FRAME_URLS: Record<PortfolioFrameId, string> = resolveFrameUrls({
   svelte: process.env.NEXT_PUBLIC_FRAME_URL_SVELTE,
 });
 
+/** CV original en PDF (copia de CV_Aimar_Bayona.pdf de la raíz). Publicado por decisión del propietario, referencias incluidas. */
+export const CV_PDF = { href: "/documents/CV_Aimar_Bayona.pdf", fileName: "CV_Aimar_Bayona.pdf", size: "123 kB" } as const;
+
 /** Intervalo del latido FRAME_PING → FRAME_PONG una vez conectado. */
 export const FRAME_HEARTBEAT_MS = 10_000;
 
@@ -31,13 +34,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/projects", label: "Proyectos" },
   { href: "/#experiencia", label: "Experiencia" },
   { href: "/engineering", label: "Ingeniería", also: ["/architecture"] },
-  { href: "/lab", label: "Laboratorio", also: ["/responsive"] },
+  { href: "/lab", label: "Laboratorio" },
+  // Destino principal: es una de las demostraciones de criterio frontend más directas.
+  { href: "/responsive", label: "Responsive" },
   { href: "/#contacto", label: "Contacto" },
 ];
 
 /** Destinos de segundo nivel: menú móvil y pie (en escritorio, CV es el CTA de cabecera). */
 export const NAV_SECONDARY: readonly NavItem[] = [
   { href: "/architecture", label: "Arquitectura y ADRs" },
-  { href: "/responsive", label: "Responsive Lab" },
   { href: "/cv", label: "CV" },
 ];

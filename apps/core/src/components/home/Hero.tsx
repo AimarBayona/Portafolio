@@ -33,7 +33,7 @@ export function Hero() {
   ];
 
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
+    <section aria-labelledby="hero-title" className="surface-ambient relative overflow-hidden">
       <div aria-hidden="true" className="grid-paper pointer-events-none absolute inset-0 -z-10 opacity-70" />
       <div className="container-pf pb-16 pt-10 sm:pt-14 lg:pb-24 lg:pt-20">
         <p className="eyebrow pf-enter flex flex-wrap items-center gap-x-3 gap-y-1">

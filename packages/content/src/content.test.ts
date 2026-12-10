@@ -8,7 +8,11 @@ import {
   documentSnippets,
   experiences,
   frontendPractices,
+  JOURNEYS,
   leadership,
+  MAP_DOMAINS,
+  MAP_EDGES,
+  MAP_NODES,
   PENDING_FIELDS,
   plsqlSnippets,
   profile,
@@ -108,5 +112,43 @@ describe("dominios de ingeniería", () => {
   it("los recorridos de petición sólo usan tecnologías con respaldo", () => {
     const known = new Set([...technologies.map((t) => t.name), "REST", "RxJS", "SDKs internos"]);
     for (const flow of requestFlows) for (const step of flow.steps) for (const t of step.tech) expect(known.has(t), `${flow.id}/${step.id}: ${t}`).toBe(true);
+  });
+});
+
+describe("mapa Full Stack", () => {
+  const ids = new Set(MAP_NODES.map((n) => n.id));
+  const edgeKeys = new Set(MAP_EDGES.map((e) => `${e.from}>${e.to}`));
+
+  it("ids únicos, dominios conocidos y aristas entre nodos existentes", () => {
+    expect(ids.size).toBe(MAP_NODES.length);
+    const domains = new Set(MAP_DOMAINS.map((d) => d.id));
+    for (const n of MAP_NODES) expect(domains.has(n.domain), n.id).toBe(true);
+    for (const e of MAP_EDGES) {
+      expect(ids.has(e.from), e.from).toBe(true);
+      expect(ids.has(e.to), e.to).toBe(true);
+    }
+  });
+
+  it("los recorridos sólo pisan nodos y aristas del mapa", () => {
+    for (const j of JOURNEYS)
+      for (const s of j.steps) {
+        for (const n of s.nodes) expect(ids.has(n), `${j.id}: ${n}`).toBe(true);
+        for (const e of s.edges) expect(edgeKeys.has(e), `${j.id}: ${e}`).toBe(true);
+      }
+  });
+
+  it("un nodo profesional sólo nombra tecnologías del stack de alguna experiencia", () => {
+    // Integridad: el mapa no puede ascender a "profesional" lo que el CV no respalda.
+    const stack = new Set(experiences.filter((e) => e.evidence === "professional").flatMap((e) => e.stack));
+    for (const n of MAP_NODES.filter((x) => x.evidence === "professional")) for (const t of n.tech) expect(stack.has(t), `${n.id}: ${t}`).toBe(true);
+  });
+
+  it("los nodos de referencia declaran que no constan en el CV", () => {
+    for (const n of MAP_NODES.filter((x) => x.evidence === "reference")) expect(n.basis, n.id).toMatch(/No consta en el CV/);
+  });
+
+  it("los proyectos enlazados existen", () => {
+    const projectIds = new Set(projects.map((p) => p.id));
+    for (const n of MAP_NODES) if (n.projectId) expect(projectIds.has(n.projectId), n.id).toBe(true);
   });
 });

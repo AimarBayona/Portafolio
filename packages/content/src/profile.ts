@@ -1,7 +1,7 @@
 import type { Experience, Profile } from "./types";
 
 /**
- * Fuentes: "CV_Aimar_Bayona_Actualizado.pdf" (cv) y
+ * Fuentes: "CV_Aimar_Bayona.pdf" (cv, revisión de diciembre de 2026) y
  * "Carta_presentacion_y_perfil_profesional_Aimar_Bayona.pdf" (carta).
  * Toda afirmación profesional de este archivo procede de esos documentos.
  * Los campos sin respaldo quedan en `null` y se listan en `PENDING_FIELDS`.
@@ -31,8 +31,8 @@ export const profile: Profile = {
   education: [{ degree: "Ingeniería de Sistemas", institution: "Universidad de Pamplona", status: "Graduado" }],
   contact: [
     { kind: "email", label: "aimarbayonab@gmail.com", href: "mailto:aimarbayonab@gmail.com", public: true },
-    // El teléfono figura en el CV, pero no se publica en el sitio por defecto (decisión del propietario).
-    { kind: "phone", label: "Teléfono (disponible en el CV)", href: null, public: false },
+    // Publicado por decisión del propietario (figura en el CV actualizado).
+    { kind: "phone", label: "+57 312 356 8798", href: "tel:+573123568798", public: true },
     { kind: "linkedin", label: "LinkedIn", href: null, public: true },
     { kind: "github", label: "GitHub", href: null, public: true },
   ],

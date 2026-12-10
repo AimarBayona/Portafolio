@@ -9,6 +9,7 @@ function safeJson(value: unknown): string {
 export function personJsonLd(): string {
   const current = experiences.find((e) => e.period.end === null && e.evidence === "professional");
   const sameAs = profile.contact.filter((c) => c.public && c.href && (c.kind === "linkedin" || c.kind === "github")).map((c) => c.href);
+  const phone = profile.contact.find((c) => c.kind === "phone" && c.public && c.href);
   const person = {
     "@type": "Person",
     "@id": `${SITE_URL}/#person`,
@@ -17,6 +18,7 @@ export function personJsonLd(): string {
     description: profile.positioning,
     url: SITE_URL,
     email: profile.contact.find((c) => c.kind === "email")?.label,
+    ...(phone ? { telephone: phone.label.replace(/\s+/g, "") } : {}),
     address: { "@type": "PostalAddress", addressLocality: "Cúcuta", addressCountry: "CO" },
     alumniOf: profile.education.map((e) => ({ "@type": "CollegeOrUniversity", name: e.institution })),
     worksFor: current ? { "@type": "Organization", name: current.company } : undefined,

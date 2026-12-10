@@ -247,6 +247,61 @@
     transition: transform 700ms var(--motion-ease-out);
   }
 
+  /* ── Familias de superficie ──
+     Todas derivan de los tokens de la paleta activa (también la personalizada): ningún color
+     fijo. Regla 80/20: la mayoría de la página es superficie tranquila; estas se reservan
+     para hero, mapas y demostraciones. */
+  .surface-ambient {
+    background:
+      radial-gradient(60rem 30rem at 8% -10%, color-mix(in srgb, var(--color-primary) 11%, transparent), transparent 62%),
+      radial-gradient(48rem 26rem at 96% 38%, color-mix(in srgb, var(--color-evidence-demo) 8%, transparent), transparent 60%),
+      var(--color-background);
+  }
+  .surface-technical {
+    background-color: color-mix(in srgb, var(--color-surface) 70%, var(--color-background));
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--color-text) 5%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--color-text) 5%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .surface-elevated {
+    background: linear-gradient(160deg, var(--color-surface), color-mix(in srgb, var(--color-surface-2) 55%, var(--color-surface)));
+    border: 1px solid var(--color-border);
+    box-shadow:
+      0 1px 0 color-mix(in srgb, var(--color-text) 4%, transparent),
+      0 24px 48px -28px color-mix(in srgb, var(--color-text) 28%, transparent);
+  }
+  /* Luz ambiental que deriva muy despacio (sólo transform, en un pseudo-elemento decorativo). */
+  .ambient-drift {
+    position: relative;
+    isolation: isolate;
+  }
+  .ambient-drift::before {
+    content: "";
+    position: absolute;
+    inset: -20% -10%;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(40% 50% at 30% 40%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 70%);
+    animation: ambient-drift 26s var(--motion-ease) infinite alternate;
+  }
+
+  /* Mapa Full Stack: aristas activas con flujo; foco de teclado visible en los nodos SVG. */
+  .map-edge-live {
+    stroke-dasharray: 8 6;
+    animation: map-flow 0.9s linear infinite;
+  }
+  .map-node .map-node-box {
+    transition: stroke 200ms var(--motion-ease), fill 200ms var(--motion-ease);
+  }
+  .map-node:hover .map-node-box {
+    stroke: var(--color-text);
+  }
+  .map-node:focus-visible .map-node-box {
+    stroke: var(--color-ring);
+    stroke-width: 3;
+  }
+
   /* Subrayado que se dibuja de izquierda a derecha. */
   .link-draw {
     background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
@@ -299,6 +354,21 @@
   from {
     opacity: 0.4;
     transform: translateY(var(--motion-distance));
+  }
+}
+
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes ambient-drift {
+  from {
+    transform: translate3d(-4%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, 4%, 0) scale(1.08);
   }
 }
 

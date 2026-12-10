@@ -1,20 +1,28 @@
 import Link from "next/link";
 import { profile } from "@portfolio/content";
 import { FRAME_IDS, FRAME_META } from "@portfolio/contracts";
+import { CV_PDF } from "@/config/site";
 
 export function SiteFooter() {
   const email = profile.contact.find((c) => c.kind === "email");
+  const phone = profile.contact.find((c) => c.kind === "phone" && c.public);
   return (
     <footer className="no-print border-t border-border">
       <div className="container-pf grid gap-10 py-12 md:grid-cols-12">
         <div className="md:col-span-5">
           <p className="text-sm font-semibold text-foreground">{profile.name}</p>
           <p className="mt-2 max-w-sm text-sm text-muted-foreground">{profile.headline} · {profile.location}</p>
-          {email?.href ? (
-            <a href={email.href} className="mt-4 inline-block text-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground">
-              {email.label}
-            </a>
-          ) : null}
+          <ul className="mt-4 grid gap-1 text-sm">
+            {[email, phone].map((c) =>
+              c?.href ? (
+                <li key={c.kind}>
+                  <a href={c.href} className="text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground">
+                    {c.label}
+                  </a>
+                </li>
+              ) : null,
+            )}
+          </ul>
         </div>
         <nav aria-label="Laboratorio" className="md:col-span-3">
           <p className="eyebrow">Laboratorio</p>
@@ -37,7 +45,8 @@ export function SiteFooter() {
             <li><Link href="/engineering/data" className="text-muted-foreground hover:text-foreground">Ingeniería de datos</Link></li>
             <li><Link href="/architecture" className="text-muted-foreground hover:text-foreground">Arquitectura y ADRs</Link></li>
             <li><Link href="/responsive" className="text-muted-foreground hover:text-foreground">Responsive Lab</Link></li>
-            <li><Link href="/cv" className="text-muted-foreground hover:text-foreground">CV imprimible</Link></li>
+            <li><Link href="/cv" className="text-muted-foreground hover:text-foreground">CV web</Link></li>
+            <li><a href={CV_PDF.href} download={CV_PDF.fileName} className="text-muted-foreground hover:text-foreground">CV en PDF ({CV_PDF.size})</a></li>
           </ul>
         </nav>
       </div>

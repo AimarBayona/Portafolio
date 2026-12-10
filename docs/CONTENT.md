@@ -60,7 +60,8 @@ Mientras un enlace sea `null`, la interfaz lo omite (no se muestran enlaces vac�
 
 ## Privacidad
 
-- El teléfono del CV está en el modelo con `public: false` y **no se publica** (ni en la web ni en `/cv` imprimible).
+- El teléfono se publica por decisión del propietario (`public: true`, enlace `tel:`), en contacto, pie, `/cv` y JSON-LD (`telephone`).
+- El PDF original (`CV_Aimar_Bayona.pdf`, copiado en `apps/core/public/documents/`) se ofrece como descarga **tal cual**, por decisión del propietario: incluye las referencias de terceros con sus datos de contacto. La versión web `/cv` no reproduce esas referencias. Si el CV cambia, hay que actualizar el modelo de contenido **y** sustituir esa copia.
 - Las referencias personales del CV y sus datos de contacto **no se incluyen** en el modelo.
 - Se publica el correo profesional y la ciudad (Cúcuta, Colombia).
 

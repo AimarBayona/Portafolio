@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Scramble } from "@/components/ui/scramble-text";
 import { capabilities, experiences, profile, projects } from "@portfolio/content";
+import { ButtonAnchor } from "@/components/ui";
+import { CV_PDF } from "@/config/site";
 import { PrintButton } from "./PrintButton";
 
 export const metadata: Metadata = {
@@ -10,17 +12,23 @@ export const metadata: Metadata = {
 };
 
 /**
- * CV generado desde el modelo de contenido. Se descarga como PDF con la impresión del
- * navegador. No incluye teléfono ni referencias de terceros (datos personales).
+ * CV generado desde el modelo de contenido, más la descarga del PDF original. La versión
+ * web no reproduce las referencias de terceros; el PDF original sí las contiene.
  */
 export default function CvPage() {
   const email = profile.contact.find((c) => c.kind === "email");
+  const phone = profile.contact.find((c) => c.kind === "phone" && c.public && c.href);
   const sdk = projects.find((p) => p.id === "sdk-sura");
   return (
     <div className="container-pf py-10 print:p-0">
       <div className="no-print mb-8 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4">
         <p className="text-sm text-muted-foreground">Versión web del CV, generada desde el mismo modelo de contenido que el resto del sitio.</p>
-        <PrintButton />
+        <div className="flex flex-wrap items-center gap-2">
+          <ButtonAnchor href={CV_PDF.href} download={CV_PDF.fileName} variant="primary">
+            Descargar PDF <span className="font-mono text-xs opacity-75">{CV_PDF.size}</span>
+          </ButtonAnchor>
+          <PrintButton />
+        </div>
       </div>
 
       <article className="mx-auto max-w-3xl text-[0.9375rem] leading-relaxed print:max-w-none print:text-[10.5pt]">
@@ -29,6 +37,7 @@ export default function CvPage() {
           <p className="mt-1 font-medium text-foreground">{profile.headline}</p>
           <p className="mt-1 text-muted-foreground">
             {profile.location}
+            {phone ? <> · <a href={phone.href ?? undefined} className="underline underline-offset-2">{phone.label}</a></> : null}
             {email ? <> · <a href={email.href ?? undefined} className="underline underline-offset-2">{email.label}</a></> : null}
           </p>
         </header>

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { dataTechnologies, frontendPractices, requestFlows } from "@portfolio/content";
+import { JOURNEYS, MAP_DOMAINS, MAP_EDGES, MAP_EVIDENCE_LABEL, MAP_NODES, dataTechnologies, frontendPractices, projects, requestFlows } from "@portfolio/content";
+import { FullStackExplorer } from "@/components/diagrams/FullStackExplorer";
 import { Capabilities } from "@/components/home/Capabilities";
+import { Scramble } from "@/components/ui/scramble-text";
 import { TechLandscape } from "@/components/home/TechLandscape";
 import { Arrow, Reveal } from "@/components/ui";
 import { PageHeader } from "@/components/ui/page-header";
@@ -74,6 +76,12 @@ export default function EngineeringPage() {
             </>
           }
           intro={<p>El frontend es la especialidad; el contexto es el sistema completo. Tres dominios, explicados por cómo se relacionan y no como listas de tecnologías.</p>}
+          aside={
+            <Link href="#arquitectura-full-stack" className="group/btn inline-flex items-center gap-2 text-sm font-medium text-foreground">
+              <span className="link-draw">Explorar el mapa Full Stack</span>
+              <Arrow />
+            </Link>
+          }
         />
 
         <ul className="mt-12 grid gap-3 lg:grid-cols-3">
@@ -95,6 +103,38 @@ export default function EngineeringPage() {
           ))}
         </ul>
       </div>
+
+      <section id="arquitectura-full-stack" aria-labelledby="fullstack-title" className="surface-ambient ambient-drift scroll-mt-20 overflow-hidden border-t border-border py-[var(--space-section)]">
+        <div className="container-pf">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="eyebrow flex items-center gap-3">
+                <span aria-hidden="true" className="h-px w-8 bg-border-strong" />
+                Arquitectura Full Stack empresarial
+              </p>
+              <h2 id="fullstack-title" className="mt-4 text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">
+                <Scramble trigger="view" duration={900}>
+                  De la identidad a los datos. <em className="font-display font-normal italic text-primary-ink">Del commit a producción.</em>
+                </Scramble>
+              </h2>
+            </div>
+            <p className="max-w-xl leading-relaxed text-muted-foreground lg:col-span-5">
+              Qué responsabilidad cumple cada pieza, qué recibe, qué produce y con qué se conecta. Cada nodo declara su respaldo: lo que no consta en el CV aparece como arquitectura de referencia, nunca como experiencia.
+            </p>
+          </div>
+          <div className="mt-10">
+            <FullStackExplorer
+              domains={MAP_DOMAINS}
+              nodes={MAP_NODES}
+              edges={MAP_EDGES}
+              journeys={JOURNEYS}
+              evidenceLabels={MAP_EVIDENCE_LABEL}
+              projectNames={Object.fromEntries(projects.map((p) => [p.id, p.name]))}
+            />
+          </div>
+        </div>
+      </section>
+
       <Capabilities />
       <TechLandscape />
     </>

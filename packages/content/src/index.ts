@@ -4,6 +4,7 @@ export * from "./projects";
 export * from "./domains";
 export * from "./engineering";
 export * from "./adr";
+export * from "./fullstack";
 
 import type { EvidenceLevel } from "./types";
 
