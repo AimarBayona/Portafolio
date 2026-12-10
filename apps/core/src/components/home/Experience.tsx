@@ -6,7 +6,7 @@ export function Experience() {
     <Section
       id="experiencia"
       index="02"
-      eyebrow="Professional experience"
+      eyebrow="Experiencia profesional"
       title="Trayectoria profesional."
       intro={<p>El CV no documenta métricas cuantitativas. Los resultados se describen tal como figuran en las fuentes.</p>}
     >

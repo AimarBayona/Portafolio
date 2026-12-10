@@ -20,18 +20,24 @@ export const FRAME_HEARTBEAT_MS = 10_000;
 /** Tiempo máximo para completar el handshake antes de mostrar el estado de error. */
 export const FRAME_HANDSHAKE_TIMEOUT_MS = 12_000;
 
-/** Navegación principal: rutas propias en lugar de anclas de una página interminable. */
-export const NAV_ITEMS = [
-  { href: "/#experiencia", label: "Experiencia" },
-  { href: "/projects", label: "Proyectos" },
-  { href: "/engineering", label: "Ingeniería" },
-  { href: "/architecture", label: "Arquitectura" },
-  { href: "/lab", label: "Laboratorio" },
-  { href: "/responsive", label: "Responsive" },
-] as const;
+export type NavItem = { href: string; label: string; /** Rutas hijas que también lo marcan como activo. */ also?: readonly string[] };
 
-/** Sólo en el menú móvil (en escritorio viven como CTA de cabecera, hero y pie). */
-export const NAV_SECONDARY = [
+/**
+ * Navegación principal: cinco destinos, en el orden en que un evaluador los busca
+ * (evidencia → trayectoria → profundidad → demostración → contacto). Las anclas de la
+ * portada (`/#…`) se marcan activas por scrollspy.
+ */
+export const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/projects", label: "Proyectos" },
+  { href: "/#experiencia", label: "Experiencia" },
+  { href: "/engineering", label: "Ingeniería", also: ["/architecture"] },
+  { href: "/lab", label: "Laboratorio", also: ["/responsive"] },
   { href: "/#contacto", label: "Contacto" },
+];
+
+/** Destinos de segundo nivel: menú móvil y pie (en escritorio, CV es el CTA de cabecera). */
+export const NAV_SECONDARY: readonly NavItem[] = [
+  { href: "/architecture", label: "Arquitectura y ADRs" },
+  { href: "/responsive", label: "Responsive Lab" },
   { href: "/cv", label: "CV" },
-] as const;
+];

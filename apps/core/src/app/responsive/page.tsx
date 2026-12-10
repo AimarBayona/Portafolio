@@ -35,7 +35,7 @@ export default function ResponsivePage() {
     <div className="container-pf py-10 sm:py-14">
       <PageHeader
         crumbs={[{ href: "/", label: "Inicio" }, { label: "Responsive Lab" }]}
-        eyebrow="Responsive Lab · Device experience"
+        eyebrow="Responsive Lab · Experiencia por dispositivo"
         title={
           <>
             La misma experiencia, <em className="font-display font-normal italic text-primary-ink">en cada pantalla.</em>

@@ -4,7 +4,7 @@ import type { ArchitectureConcept, Capability, LabEntry, LeadershipPractice, Tec
 export const capabilities: Capability[] = [
   {
     id: "frontend",
-    domain: "Frontend Engineering",
+    domain: "Ingeniería Frontend",
     summary: "Fortaleza principal: aplicaciones corporativas con React, Next.js y TypeScript.",
     items: [
       { label: "React · Next.js · TypeScript", evidence: "professional" },
@@ -17,7 +17,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: "architecture",
-    domain: "Frontend Architecture",
+    domain: "Arquitectura Frontend",
     summary: "Estándares técnicos, SDKs y librerías internas para múltiples aplicaciones.",
     items: [
       { label: "Decisiones de arquitectura Frontend", evidence: "professional" },
@@ -28,7 +28,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: "backend",
-    domain: "Backend Engineering",
+    domain: "Ingeniería Backend",
     summary: "Servicios y lógica de negocio que complementan el trabajo frontend.",
     items: [
       { label: "Java · Spring Boot", evidence: "professional" },
@@ -48,7 +48,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: "data",
-    domain: "Database Engineering",
+    domain: "Ingeniería de datos",
     summary: "Consultas, lógica y mantenimiento de datos empresariales.",
     items: [
       { label: "Oracle · SQL · PL/SQL", evidence: "professional" },
@@ -59,7 +59,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: "enterprise",
-    domain: "Enterprise Development",
+    domain: "Desarrollo empresarial",
     summary: "Plataformas corporativas con contenido administrable y formularios gestionados.",
     items: [
       { label: "Form.io", evidence: "professional" },
@@ -80,7 +80,7 @@ export const capabilities: Capability[] = [
   },
   {
     id: "performance",
-    domain: "Performance Engineering",
+    domain: "Ingeniería de rendimiento",
     summary: "Optimización de rendimiento en estructuras frontend escalables.",
     items: [
       { label: "Optimización de rendimiento frontend", evidence: "professional" },

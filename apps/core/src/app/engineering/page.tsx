@@ -18,7 +18,7 @@ export default function EngineeringPage() {
     {
       href: "/engineering/frontend",
       index: "01",
-      name: "Frontend Engineering",
+      name: "Ingeniería Frontend",
       claim: "El frontend como sistema: tokens, componentes, contratos y aplicaciones.",
       stat: `${frontendPractices.filter((p) => p.evidence === "professional").length} de ${frontendPractices.length} prácticas con respaldo profesional`,
       visual: (
@@ -32,7 +32,7 @@ export default function EngineeringPage() {
     {
       href: "/engineering/backend",
       index: "02",
-      name: "Backend Engineering",
+      name: "Ingeniería Backend",
       claim: "El recorrido de una petición: servicios, lógica de negocio, integración y persistencia.",
       stat: `${corp.steps.length} capas en el recorrido corporativo documentado`,
       visual: (
@@ -49,7 +49,7 @@ export default function EngineeringPage() {
     {
       href: "/engineering/data",
       index: "03",
-      name: "Database Engineering",
+      name: "Ingeniería de datos",
       claim: "PL/SQL, SQL y modelos documentales: lógica cerca de los datos y criterio para elegir.",
       stat: `${dataTechnologies.filter((t) => t.evidence === "professional").length} tecnologías de datos con uso profesional`,
       visual: (
@@ -67,7 +67,7 @@ export default function EngineeringPage() {
       <div className="container-pf py-10 sm:py-14">
         <PageHeader
           crumbs={[{ href: "/", label: "Inicio" }, { label: "Ingeniería" }]}
-          eyebrow="Engineering domains"
+          eyebrow="Dominios de ingeniería"
           title={
             <>
               De la interfaz <em className="font-display font-normal italic text-primary-ink">a los datos.</em>

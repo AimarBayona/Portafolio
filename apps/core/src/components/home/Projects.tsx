@@ -15,7 +15,7 @@ export function Projects() {
     <Section
       id="proyectos"
       index="03"
-      eyebrow="Selected projects"
+      eyebrow="Proyectos seleccionados"
       title="Proyectos contados como historias técnicas."
       intro={<p>Problema, arquitectura, decisiones y resultados documentados. El ecosistema de este portafolio aparece separado como proyecto demostrativo.</p>}
       aside={

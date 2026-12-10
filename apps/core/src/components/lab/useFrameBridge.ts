@@ -1,6 +1,18 @@
 "use client";
 
-import { postToFrame, readFrameMessage, toOrigin, type FrameSection, type PaletteSeed, type PortfolioFrameId, type ThemeMode, type ThemePalette } from "@portfolio/contracts";
+import {
+  PORTFOLIO_CHANNEL,
+  PORTFOLIO_MESSAGE_VERSION,
+  createMessage,
+  postToFrame,
+  readFrameMessage,
+  toOrigin,
+  type FrameSection,
+  type PaletteSeed,
+  type PortfolioFrameId,
+  type ThemeMode,
+  type ThemePalette,
+} from "@portfolio/contracts";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { FRAME_HANDSHAKE_TIMEOUT_MS, FRAME_HEARTBEAT_MS } from "@/config/site";
 
@@ -10,9 +22,43 @@ import { FRAME_HANDSHAKE_TIMEOUT_MS, FRAME_HEARTBEAT_MS } from "@/config/site";
  * connecting → error (timeout de handshake o FRAME_ERROR fatal) → retry
  */
 export type FrameStatus = "connecting" | "connected" | "disconnected" | "error";
-export type LogEntry = { id: number; at: string; direction: "in" | "out"; type: string; detail?: string };
+export type LogEntry = {
+  id: number;
+  at: string;
+  direction: "in" | "out";
+  type: string;
+  detail?: string;
+  /** `rejected`: llegó del iframe pero no superó la validación (origin, versión o esquema). */
+  status: "ok" | "rejected" | "local";
+  /** Payload tal como viajó (JSON), para el inspector. */
+  payload?: string;
+  origin?: string;
+};
 
-const MAX_LOG = 40;
+const MAX_LOG = 60;
+
+const stamp = () => {
+  const d = new Date();
+  return `${d.toLocaleTimeString("es-CO", { hour12: false })}.${String(d.getMilliseconds()).padStart(3, "0")}`;
+};
+
+const json = (data: unknown) => {
+  try {
+    return JSON.stringify(data, null, 2);
+  } catch {
+    return String(data);
+  }
+};
+
+/** Motivo de rechazo de un mensaje que sí procede del iframe (mismo `source`). */
+function rejection(event: MessageEvent, expectedOrigin: string): string {
+  if (event.origin !== expectedOrigin) return `origin no autorizado (${event.origin})`;
+  const d = event.data as Record<string, unknown> | null;
+  if (!d || typeof d !== "object") return "payload no es un objeto";
+  if (d["channel"] !== PORTFOLIO_CHANNEL) return "canal desconocido";
+  if (d["v"] !== PORTFOLIO_MESSAGE_VERSION) return `versión de protocolo incompatible (v${String(d["v"])})`;
+  return "esquema inválido";
+}
 
 type Options = {
   frameId: PortfolioFrameId;
@@ -49,15 +95,26 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
   const lastPongRef = useRef(0);
   const nonceRef = useRef(0);
 
-  const addLog = useCallback((direction: LogEntry["direction"], type: string, detail?: string) => {
-    const entry: LogEntry = { id: ++seq.current, at: new Date().toLocaleTimeString("es-CO", { hour12: false }), direction, type, detail };
+  const addLog = useCallback((direction: LogEntry["direction"], type: string, detail?: string, extra?: Pick<LogEntry, "status" | "payload" | "origin">) => {
+    const entry: LogEntry = { id: ++seq.current, at: stamp(), direction, type, detail, status: "local", ...extra };
     setLog((prev) => [entry, ...prev].slice(0, MAX_LOG));
   }, []);
+
+  /** Registra un mensaje entrante válido con su payload real. */
+  const logIn = useCallback(
+    (event: MessageEvent, type: string, detail?: string) => addLog("in", type, detail, { status: "ok", payload: json(event.data), origin: event.origin }),
+    [addLog],
+  );
 
   const send = useCallback(
     (payload: Parameters<typeof postToFrame>[1]) => {
       const ok = postToFrame(iframeRef.current?.contentWindow, payload, origin);
-      if (ok) addLog("out", payload.type, "theme" in payload ? [payload.theme, payload.palette].filter(Boolean).join(" · ") : "section" in payload ? payload.section : undefined);
+      if (ok)
+        addLog("out", payload.type, "theme" in payload ? [payload.theme, payload.palette].filter(Boolean).join(" · ") : "section" in payload ? payload.section : undefined, {
+          status: "ok",
+          payload: json(createMessage(payload)),
+          origin,
+        });
     },
     [iframeRef, origin, addLog],
   );
@@ -92,15 +149,23 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
     }, FRAME_HEARTBEAT_MS);
 
     const onMessage = (event: MessageEvent) => {
-      const msg = readFrameMessage(event, { origin, source: iframeRef.current?.contentWindow, frameId });
-      if (!msg) return;
+      const source = iframeRef.current?.contentWindow;
+      const msg = readFrameMessage(event, { origin, source, frameId });
+      if (!msg) {
+        // Sólo se registra lo que procede de este iframe: el resto de la página no es asunto del bus.
+        if (source && event.source === source) {
+          const d = event.data as { type?: unknown } | null;
+          addLog("in", typeof d?.type === "string" ? d.type : "MENSAJE", rejection(event, origin), { status: "rejected", payload: json(event.data), origin: event.origin });
+        }
+        return;
+      }
       switch (msg.type) {
         case "FRAME_READY": {
           // Idempotente: el frame reintenta hasta recibir HOST_READY; respondemos siempre.
           const first = !readyRef.current;
           readyRef.current = true;
           window.clearTimeout(timer);
-          if (first) addLog("in", "FRAME_READY", `${msg.sections.length} secciones`);
+          if (first) logIn(event, "FRAME_READY", `${msg.sections.length} secciones`);
           setSections(msg.sections);
           setStatus("connected");
           setLastError(null);
@@ -115,7 +180,7 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
           break;
         case "ROUTE":
           setActiveSection(msg.section);
-          addLog("in", "ROUTE", msg.section);
+          logIn(event, "ROUTE", msg.section);
           // El host refleja la sección en su URL; el frame nunca navega al host.
           window.history.replaceState(window.history.state, "", `#${msg.section}`);
           // El iframe no tiene scroll propio: si el inicio quedó fuera de vista, el host lo trae.
@@ -128,18 +193,18 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
           }
           break;
         case "FRAME_ERROR":
-          addLog("in", msg.fatal ? "FRAME_ERROR (fatal)" : "FRAME_ERROR", msg.message);
+          logIn(event, msg.fatal ? "FRAME_ERROR (fatal)" : "FRAME_ERROR", msg.message);
           if (msg.fatal) {
             setStatus("error");
             setLastError(msg.message);
           }
           break;
         case "INTERACTION":
-          addLog("in", "INTERACTION", msg.detail ? `${msg.action} · ${msg.detail}` : msg.action);
+          logIn(event, "INTERACTION", msg.detail ? `${msg.action} · ${msg.detail}` : msg.action);
           break;
         case "FRAME_PONG": {
           // Sin registro por latido (inundaría el bus); sólo el primero, como prueba de vida.
-          if (!heartbeatRef.current) addLog("in", "FRAME_PONG", "latido activo");
+          if (!heartbeatRef.current) logIn(event, "FRAME_PONG", "latido activo");
           heartbeatRef.current = true;
           lastPongRef.current = Date.now();
           break;
@@ -148,7 +213,7 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
           readyRef.current = false;
           heartbeatRef.current = false;
           setStatus("disconnected");
-          addLog("in", "FRAME_DISCONNECT", msg.reason);
+          logIn(event, "FRAME_DISCONNECT", msg.reason);
           // Si el frame se recarga, volverá a anunciar FRAME_READY y se reconecta solo.
           break;
       }
@@ -160,7 +225,7 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
       window.clearTimeout(timer);
       window.clearInterval(heartbeat);
     };
-  }, [attempt, origin, frameId, iframeRef, addLog, send]);
+  }, [attempt, origin, frameId, iframeRef, addLog, logIn, send]);
 
   // Propagación de modo y paleta a un frame ya conectado. La semilla se compara por valor
   // (clave estable) para no reenviar THEME por una identidad de objeto nueva.

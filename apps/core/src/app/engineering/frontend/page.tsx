@@ -7,7 +7,7 @@ import { Arrow, ButtonLink, EvidenceBadge, Reveal } from "@/components/ui";
 import { Chapter, PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = {
-  title: "Frontend Engineering",
+  title: "Ingeniería Frontend",
   description: "Component engineering, design systems, microfrontends, estado, formularios dinámicos, rendimiento y accesibilidad: qué problema resuelve cada práctica y dónde está la evidencia.",
   alternates: { canonical: "/engineering/frontend" },
 };
@@ -17,7 +17,7 @@ export default function FrontendPage() {
     <div className="container-pf py-10 sm:py-14">
       <PageHeader
         crumbs={[{ href: "/", label: "Inicio" }, { href: "/engineering", label: "Ingeniería" }, { label: "Frontend" }]}
-        eyebrow="01 · Frontend Engineering"
+        eyebrow="01 · Ingeniería Frontend"
         title={
           <>
             El frontend como sistema, <em className="font-display font-normal italic text-primary-ink">no como pantallas.</em>

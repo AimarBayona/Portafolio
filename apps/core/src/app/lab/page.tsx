@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function LabIndexPage() {
   return (
     <div className="container-pf py-12 sm:py-16">
-      <p className="eyebrow">Engineering lab</p>
+      <p className="eyebrow">Laboratorio de ingeniería</p>
       <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">
         <Scramble delay={120}>Cinco tecnologías, una identidad, un mismo estándar de ingeniería.</Scramble>
       </h1>

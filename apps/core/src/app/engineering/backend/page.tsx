@@ -7,7 +7,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { Chapter, PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = {
-  title: "Backend Engineering",
+  title: "Ingeniería Backend",
   description: "El recorrido de una petición desde el frontend hasta los servicios Spring Boot y Node.js, la integración por REST y Service Bus y la persistencia.",
   alternates: { canonical: "/engineering/backend" },
 };
@@ -25,7 +25,7 @@ export default function BackendPage() {
     <div className="container-pf py-10 sm:py-14">
       <PageHeader
         crumbs={[{ href: "/", label: "Inicio" }, { href: "/engineering", label: "Ingeniería" }, { label: "Backend" }]}
-        eyebrow="02 · Backend Engineering"
+        eyebrow="02 · Ingeniería Backend"
         title={
           <>
             El recorrido completo <em className="font-display font-normal italic text-primary-ink">de una petición.</em>

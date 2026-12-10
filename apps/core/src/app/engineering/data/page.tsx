@@ -9,7 +9,7 @@ import { Scramble } from "@/components/ui/scramble-text";
 import { Tabs } from "@/components/ui/tabs";
 
 export const metadata: Metadata = {
-  title: "Database Engineering",
+  title: "Ingeniería de datos",
   description: "Oracle, SQL y PL/SQL, MongoDB, MySQL, Prisma y Mongoose: paquetes, procedimientos, consultas analíticas, planes de ejecución y criterios de diseño de datos.",
   alternates: { canonical: "/engineering/data" },
 };
@@ -38,7 +38,7 @@ export default function DataPage() {
       <div className="container-pf py-10 sm:py-14">
         <PageHeader
           crumbs={[{ href: "/", label: "Inicio" }, { href: "/engineering", label: "Ingeniería" }, { label: "Datos" }]}
-          eyebrow="03 · Database Engineering"
+          eyebrow="03 · Ingeniería de datos"
           title={
             <>
               Lógica cerca de los datos, <em className="font-display font-normal italic text-primary-ink">criterio para decidir cuándo.</em>

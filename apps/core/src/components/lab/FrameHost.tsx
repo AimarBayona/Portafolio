@@ -1,6 +1,6 @@
 "use client";
 
-import { FRAME_META, type PortfolioFrameId } from "@portfolio/contracts";
+import { FRAME_META, PORTFOLIO_MESSAGE_VERSION, type PortfolioFrameId } from "@portfolio/contracts";
 import { useRef, useState } from "react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { Button } from "@/components/ui/button";
@@ -29,6 +29,8 @@ export function FrameHost({ frameId, src }: Props) {
   const meta = FRAME_META[frameId];
 
   const statusLabel = STATUS_LABEL[bridge.status];
+  const rejected = bridge.log.filter((e) => e.status === "rejected").length;
+  const valid = bridge.log.filter((e) => e.status === "ok").length;
   const live = bridge.status === "connected" || bridge.status === "disconnected";
 
   return (
@@ -127,26 +129,65 @@ export function FrameHost({ frameId, src }: Props) {
       <aside className="min-w-0 lg:col-span-3" aria-labelledby="bus-title">
         <details open className="group rounded-lg border border-border bg-surface lg:sticky lg:top-20">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 border-b border-border px-4 py-3 [&::-webkit-details-marker]:hidden">
-            <span id="bus-title" className="eyebrow">Bus postMessage</span>
+            <span id="bus-title" className="eyebrow">Inspector postMessage</span>
             <span className="font-mono text-[0.6875rem] text-subtle-foreground">{bridge.log.length} eventos</span>
           </summary>
-          <ol className="max-h-[420px] overflow-y-auto p-2 font-mono text-[0.6875rem]">
+          <dl className="grid grid-cols-3 border-b border-border text-center font-mono text-[0.6875rem]">
+            <div className="px-2 py-2">
+              <dt className="text-subtle-foreground">protocolo</dt>
+              <dd className="text-foreground">v{PORTFOLIO_MESSAGE_VERSION}</dd>
+            </div>
+            <div className="border-x border-border px-2 py-2">
+              <dt className="text-subtle-foreground">válidos</dt>
+              <dd className="text-success">{valid}</dd>
+            </div>
+            <div className="px-2 py-2">
+              <dt className="text-subtle-foreground">rechazados</dt>
+              <dd className={rejected ? "text-danger" : "text-foreground"}>{rejected}</dd>
+            </div>
+          </dl>
+          <ol className="max-h-[460px] overflow-y-auto p-2 font-mono text-[0.6875rem]" aria-label="Eventos del bus, del más reciente al más antiguo">
             {bridge.log.length === 0 ? <li className="px-2 py-3 text-subtle-foreground">Esperando FRAME_READY…</li> : null}
-            {bridge.log.map((e) => (
-              <li key={e.id} className="pf-enter grid grid-cols-[auto_1fr] gap-x-2 rounded-sm px-2 py-1.5 odd:bg-surface-2/60">
-                <span className={e.direction === "in" ? "text-ev-professional" : "text-primary-ink"} aria-label={e.direction === "in" ? "entrante" : "saliente"}>
-                  {e.direction === "in" ? "←" : "→"}
+            {bridge.log.map((e) => {
+              const arrow = (
+                <span className={e.status === "rejected" ? "text-danger" : e.direction === "in" ? "text-ev-professional" : "text-primary-ink"}>
+                  <span aria-hidden="true">{e.status === "rejected" ? "✕" : e.direction === "in" ? "←" : "→"}</span>
+                  <span className="sr-only">{e.status === "rejected" ? "rechazado" : e.direction === "in" ? "entrante" : "saliente"}</span>
                 </span>
+              );
+              const body = (
                 <span className="min-w-0">
-                  <span className="text-foreground">{e.type}</span>
+                  <span className={e.status === "rejected" ? "text-danger line-through decoration-danger/50" : "text-foreground"}>{e.type}</span>
                   {e.detail ? <span className="block truncate text-muted-foreground" title={e.detail}>{e.detail}</span> : null}
                   <span className="block text-subtle-foreground">{e.at}</span>
                 </span>
-              </li>
-            ))}
+              );
+              return (
+                <li key={e.id} className="pf-enter rounded-sm odd:bg-surface-2/60">
+                  {e.payload ? (
+                    <details className="group/ev">
+                      <summary className="grid cursor-pointer list-none grid-cols-[auto_1fr_auto] gap-x-2 px-2 py-1.5 [&::-webkit-details-marker]:hidden">
+                        {arrow}
+                        {body}
+                        <span aria-hidden="true" className="text-subtle-foreground transition-transform duration-200 group-open/ev:rotate-90">›</span>
+                      </summary>
+                      <div className="px-2 pb-2">
+                        {e.origin ? <p className="truncate text-subtle-foreground" title={e.origin}>origin {e.origin}</p> : null}
+                        <pre className="mt-1 max-h-48 overflow-auto rounded-sm border border-border bg-background p-2 text-[0.625rem] leading-relaxed text-foreground">{e.payload}</pre>
+                      </div>
+                    </details>
+                  ) : (
+                    <div className="grid grid-cols-[auto_1fr] gap-x-2 px-2 py-1.5">
+                      {arrow}
+                      {body}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ol>
           <p className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-            Mensajes reales entre este host y el iframe, validados por origin, source y esquema.
+            Mensajes reales entre este host y el iframe. Despliega un evento para ver su payload. Los que llegan del iframe sin superar la validación (origin, versión o esquema) se muestran rechazados y no se procesan.
           </p>
         </details>
       </aside>

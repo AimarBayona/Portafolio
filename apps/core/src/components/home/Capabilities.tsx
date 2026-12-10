@@ -6,7 +6,7 @@ export function Capabilities() {
     <Section
       id="capacidades"
       index="04"
-      eyebrow="Engineering capabilities"
+      eyebrow="Capacidades de ingeniería"
       title="Capacidades organizadas por dominio, con su nivel de evidencia."
       intro={<p>Sin porcentajes ni barras de nivel: cada capacidad indica de dónde procede su respaldo.</p>}
       aside={<EvidenceLegend className="flex-col items-start" />}

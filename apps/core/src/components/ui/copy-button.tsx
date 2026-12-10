@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 type State = "idle" | "copied" | "error";
 
 /** Copia texto al portapapeles con feedback visual y anuncio para lectores de pantalla. */
-export function CopyButton({ text, label = "Copiar código" }: { text: string; label?: string }) {
+export function CopyButton({ text, label = "Copiar código", what = "Código", className = "" }: { text: string; label?: string; /** Qué se copia, para el anuncio accesible. */ what?: string; className?: string }) {
   const [state, setState] = useState<State>("idle");
   const timer = useRef<number | undefined>(undefined);
 
@@ -29,7 +29,7 @@ export function CopyButton({ text, label = "Copiar código" }: { text: string; l
         type="button"
         onClick={copy}
         aria-label={label}
-        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 font-mono text-[0.6875rem] transition-[border-color,color,background-color,transform] duration-150 active:scale-95 ${
+        className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 font-mono text-[0.6875rem] transition-[border-color,color,background-color,transform] duration-150 active:scale-95 ${className} ${
           state === "copied" ? "border-success/50 text-success" : state === "error" ? "border-danger/50 text-danger" : "border-border text-muted-foreground hover:border-border-strong hover:text-foreground"
         }`}
       >
@@ -39,7 +39,7 @@ export function CopyButton({ text, label = "Copiar código" }: { text: string; l
         <span aria-hidden="true">{state === "copied" ? "Copiado" : state === "error" ? "No disponible" : "Copiar"}</span>
       </button>
       <span role="status" aria-live="polite" className="sr-only">
-        {state === "copied" ? "Código copiado al portapapeles" : state === "error" ? "No se pudo copiar el código" : ""}
+        {state === "copied" ? `${what} copiado al portapapeles` : state === "error" ? `No se pudo copiar: ${what.toLowerCase()}` : ""}
       </span>
     </>
   );

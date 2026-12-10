@@ -55,7 +55,7 @@ export function LabPreview({ standalone = false }: { standalone?: boolean }) {
     <Section
       id="laboratorio"
       index="06"
-      eyebrow="Engineering lab"
+      eyebrow="Laboratorio de ingeniería"
       title="Cuatro microfrontends, una experiencia."
       intro={
         <p>

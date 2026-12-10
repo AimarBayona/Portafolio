@@ -8,7 +8,7 @@ export function ArchitectureSection() {
   return (
     <Section
       id="estilos"
-      eyebrow="Architectural styles"
+      eyebrow="Estilos arquitectónicos"
       title="Pensamiento arquitectónico con evidencia."
       intro={<p>Cada estilo se clasifica por su respaldo: experiencia profesional, experiencia complementaria o demostración en este portafolio.</p>}
     >
@@ -32,7 +32,7 @@ export function LeadershipSection() {
     <Section
       id="liderazgo"
       index="05"
-      eyebrow="Technical leadership"
+      eyebrow="Liderazgo técnico"
       title="Liderazgo técnico respaldado por ejemplos."
       intro={<p>Sólo prácticas con un ejemplo concreto en las fuentes. Mentoría y code reviews no figuran en la documentación y no se presentan.</p>}
     >

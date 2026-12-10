@@ -35,7 +35,8 @@ Cinco aplicaciones, una experiencia. El **core** (Next.js) es dueño de la ident
 
 ## Navegación
 
-- **Global:** cabecera del core (Inicio, Arquitectura, Laboratorio, CV) con menú móvil accesible.
+- **Global:** cabecera del core con cinco destinos (Proyectos, Experiencia, Ingeniería, Laboratorio, Contacto) y CV como CTA. Arquitectura y Responsive Lab son de segundo nivel: activan a su sección madre (`also` en `config/site.ts`) y aparecen en el menú móvil y el pie. En la portada, las anclas se marcan activas por scrollspy (un `IntersectionObserver` sobre la franja central). La cabecera se compacta al desplazarse. Menú móvil con foco gestionado, Escape y bloqueo de scroll.
+- **Proyectos:** filtro por área (`?area=`), derivado del stack y el tipo de cada ficha, no etiquetado a mano. El estado vive en la URL (`useSyncExternalStore`), así que la página sigue siendo estática.
 - **Laboratorio:** `/lab/<framework>` (rutas estáticas generadas). El selector de secciones vive en el host; al pulsar envía `NAVIGATE` y el frame responde con `ROUTE`. El host refleja la sección en el hash (`history.replaceState`), por lo que `/lab/vue#cases` es un enlace profundo estable.
 - **Standalone:** si un microfrontend no está dentro de un iframe, muestra su propia navegación y no intenta conectarse.
 
@@ -56,6 +57,8 @@ Decisiones adicionales tomadas durante la implementación:
 
 - **Svelte sin stores:** las runes en `.svelte.ts` cubren el estado compartido; un store sólo se justificaría para interoperar con APIs de suscripción.
 - **Angular con Bootstrap modular:** se importan sólo los módulos SCSS usados (presupuesto inicial 500 kB; actual ≈ 475 kB). El puente de tokens se importa **sin extensión** para que Sass lo inline después de Bootstrap (con `.css` el bundler lo elevaba por encima y Bootstrap ganaba la cascada).
+- **Inspector postMessage:** el panel de `/lab/<framework>` muestra el payload real de cada mensaje, su origin y la hora en ms. Los mensajes que proceden del iframe (mismo `source`) pero no superan la validación se registran como rechazados, con su motivo (origin, versión, canal o esquema), y no se procesan.
+- **Sin librería de animación:** el movimiento (reveal, spotlight, revelado circular del tema, transiciones de filtro) se hace con CSS, View Transitions e `IntersectionObserver`. Motion/Framer Motion añadiría una dependencia y JavaScript a la hidratación sin cubrir nada que la plataforma no resuelva.
 - **`<svelte:boundary>` dentro de `{:then}`:** un boundary que envuelve el `{#await}` no captura el render posterior a la resolución (verificado con E2E).
 
 ## Estrategia responsive
