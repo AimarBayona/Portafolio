@@ -3,6 +3,9 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { profile } from "@portfolio/content";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { ContextPanel, FloatingNav, SiteSidebar } from "@/components/layout/ShellNavigation";
+import { SettingsProvider } from "@/components/settings/SettingsProvider";
+import { settingsInitSnippet } from "@portfolio/contracts";
 import { ThemeProvider, themeInitScript } from "@/components/theme/ThemeProvider";
 import { PointerSpotlight } from "@/components/ui/pointer-spotlight";
 import { SITE_URL } from "@/config/site";
@@ -55,6 +58,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" data-theme="light" data-palette="ivory" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} h-full`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Configuración del visitante (layout, densidad, accesibilidad…) antes del primer pintado. */}
+        <script dangerouslySetInnerHTML={{ __html: settingsInitSnippet() }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: personJsonLd() }} />
       </head>
       <body className="flex min-h-full flex-col">
@@ -66,12 +71,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Saltar al contenido
         </a>
         <ThemeProvider>
-          <PointerSpotlight />
-          <SiteHeader />
-          <main id="contenido" tabIndex={-1} className="flex-1 outline-none">
-            {children}
-          </main>
-          <SiteFooter />
+          <SettingsProvider>
+            <PointerSpotlight />
+            {/*
+              Shell común a las seis estrategias de composición (config/layouts.ts). Todas las
+              piezas se renderizan siempre en la misma posición y el CSS decide cuáles se ven
+              según html[data-layout]: cambiar de layout nunca remonta <main> ni su contenido.
+            */}
+            <div className="app-shell">
+              <SiteSidebar />
+              <div className="shell-column">
+                <SiteHeader />
+                <div className="shell-body">
+                  <main id="contenido" tabIndex={-1} className="shell-main outline-none">
+                    {children}
+                  </main>
+                  <ContextPanel />
+                </div>
+                <SiteFooter />
+              </div>
+            </div>
+            <FloatingNav />
+          </SettingsProvider>
         </ThemeProvider>
       </body>
     </html>

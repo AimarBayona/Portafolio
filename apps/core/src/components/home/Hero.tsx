@@ -7,14 +7,15 @@ import { StackStrata } from "./StackStrata";
 /** Accesos directos: el visitante elige su recorrido sin desplazarse por toda la portada. */
 const SHORTCUTS = [
   { href: "/projects", index: "01", label: "Proyectos", hint: "Responsabilidades, arquitectura y stack por proyecto" },
-  { href: "/engineering", index: "02", label: "Ingeniería", hint: "El ciclo de una tarea, de la planificación a producción" },
-  { href: "/#experiencia", index: "03", label: "Experiencia", hint: "Trayectoria documentada desde 2023" },
-  { href: "/#contacto", index: "04", label: "Contacto", hint: "Correo, CV y disponibilidad" },
+  { href: "/lab/react", index: "02", label: "Laboratorio React", hint: "Props, estado, renders y errores que se pueden provocar" },
+  { href: "/lab/angular", index: "03", label: "Laboratorio Angular", hint: "Signals, DI, RxJS y formularios reactivos" },
+  { href: "/cockpit", index: "04", label: "Cockpit", hint: "Microfrontends, eventos y contratos en vivo" },
 ] as const;
 
 /** Especialización: qué domina y en qué capa, con el respaldo del CV. */
 const FOCUS = [
   { label: "React · Next.js · TypeScript", note: "Especialidad" },
+  { label: "Angular · servicios · observables", note: "Segunda especialidad" },
   { label: "SDKs · Atomic Design · microfrontends", note: "Arquitectura" },
   { label: "Java · Spring Boot · Node.js · Express", note: "Backend" },
   { label: "REST · Service Bus", note: "Integración" },
@@ -36,7 +37,7 @@ export function Hero() {
   ];
 
   return (
-    <section aria-labelledby="hero-title" className="surface-ambient relative overflow-hidden">
+    <section data-component="Hero · components/home/Hero.tsx" aria-labelledby="hero-title" className="surface-ambient relative overflow-hidden">
       <div aria-hidden="true" className="grid-paper pointer-events-none absolute inset-0 -z-10 opacity-70" />
       <div className="container-pf pb-16 pt-10 sm:pt-14 lg:pb-24 lg:pt-20">
         <p className="eyebrow pf-enter flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -53,7 +54,7 @@ export function Hero() {
           <span className="hidden sm:inline">{profile.headline}</span>
         </p>
 
-        <h1 id="hero-title" className="pf-enter mt-6 text-hero font-semibold text-foreground sm:mt-8" style={{ animationDelay: "60ms" }}>
+        <h1 id="hero-title" className="hero-title pf-enter mt-6 text-hero font-semibold text-foreground sm:mt-8" style={{ animationDelay: "60ms" }}>
           <ScrambleText text="Aimar Bayona" delay={180} duration={1000} className="hero-name" />
         </h1>
 
@@ -96,12 +97,12 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="pf-enter lg:col-span-5" style={{ animationDelay: "200ms" }}>
+          <div className="hero-aside pf-enter lg:col-span-5" style={{ animationDelay: "200ms" }}>
             <StackStrata />
           </div>
         </div>
 
-        <nav aria-label="Accesos directos" className="pf-enter mt-14 lg:mt-16" style={{ animationDelay: "280ms" }}>
+        <nav aria-label="Accesos directos" className="hero-shortcuts pf-enter mt-14 lg:mt-16" style={{ animationDelay: "280ms" }}>
           <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
             {SHORTCUTS.map((s) => (
               <li key={s.href} className="bg-surface">

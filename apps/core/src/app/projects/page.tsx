@@ -6,7 +6,7 @@ import { ProjectIndex, type ProjectSummary } from "@/components/projects/Project
 
 export const metadata: Metadata = {
   title: "Proyectos",
-  description: "Historias técnicas de los proyectos de Aimar Bayona: contexto, problema, arquitectura, decisiones, retos y resultados documentados.",
+  description: "Proyectos de Aimar Bayona: contexto, problema, arquitectura, decisiones, retos y resultados documentados en el CV.",
   alternates: { canonical: "/projects" },
 };
 
@@ -35,12 +35,12 @@ export default function ProjectsPage() {
         eyebrow="Proyectos"
         title={
           <>
-            Cada proyecto, <em className="font-display font-normal italic text-primary-ink">una historia técnica.</em>
+            Proyectos, <em className="font-display font-normal italic text-primary-ink">con lo que consta y lo que no.</em>
           </>
         }
         intro={
           <p>
-            Contexto, problema, arquitectura, decisiones y resultados, contados sólo con lo que consta en el CV y la carta. Lo que no está documentado se
+            Contexto, problema, arquitectura, decisiones y resultados, sólo con lo que consta en el CV y la carta. Lo que no está documentado se
             declara, no se inventa.
           </p>
         }

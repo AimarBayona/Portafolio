@@ -12,7 +12,7 @@ export function EngineeringPreview() {
   return (
     <Section
       id="ingenieria"
-      index="04"
+      index="05"
       eyebrow="Dominios de ingeniería"
       title="De la interfaz a los datos."
       intro={<p>Especialización en frontend con participación práctica en servicios, integración y datos. Cada dominio explica cómo se relaciona con los demás.</p>}

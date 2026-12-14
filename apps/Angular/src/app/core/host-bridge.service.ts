@@ -7,8 +7,16 @@ import { HOST_DEV_ORIGIN, connectToHost, type HostConnection, type ThemeMode } f
 /** Inyectado en build mediante `define` (angular.json, o `scripts/build.mjs` desde PORTFOLIO_HOST_ORIGIN). Admite varios orígenes separados por comas. */
 declare const PORTFOLIO_HOST_ORIGIN: string | undefined;
 
+/** Secciones declaradas al host (máx. 12). Cada id es una ruta de primer nivel lazy. */
 export const FRAME_SECTIONS = [
   { id: 'overview', label: 'Visión general' },
+  { id: 'components', label: 'Componentes' },
+  { id: 'signals', label: 'Signals' },
+  { id: 'di', label: 'Inyección de dependencias' },
+  { id: 'rxjs', label: 'RxJS' },
+  { id: 'forms', label: 'Formularios' },
+  { id: 'routing', label: 'Routing y guards' },
+  { id: 'dashboard', label: 'Dashboard' },
   { id: 'cases', label: 'Casos técnicos' },
   { id: 'architecture', label: 'Arquitectura' },
 ] as const;

@@ -8,3 +8,14 @@
   --color-brand: var(--brand-react);
   --color-brand-ink: var(--brand-react-ink);
 }
+
+/* Resaltado de commit para los contadores de render (useRenderCount + data-flash). */
+.lab-flash {
+  animation: lab-flash 700ms var(--motion-ease-out, ease-out);
+}
+
+@keyframes lab-flash {
+  from {
+    background-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
+  }
+}

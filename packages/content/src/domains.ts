@@ -482,7 +482,7 @@ export const frontendPractices: FrontendPractice[] = [
     approach: "Átomos y moléculas con API mínima y composición (compound components, slots, snippets) en lugar de props booleanas que se multiplican.",
     professional: "Arquitectura modular, componentes reutilizables y Atomic Design en aplicaciones de SURA México.",
     demos: [
-      { label: "Compound components (React)", href: "/lab/react#cases" },
+      { label: "Compound components (React)", href: "/lab/react#components" },
       { label: "Slots y defineModel (Vue)", href: "/lab/vue#cases" },
       { label: "Snippets (Svelte)", href: "/lab/svelte#cases" },
     ],
@@ -544,7 +544,7 @@ export const frontendPractices: FrontendPractice[] = [
     approach: "Prerender estático con shell + streaming en Next.js, carga por ruta de los microfrontends, virtualización y render diferido medidos.",
     professional: "Optimización de rendimiento en estructuras frontend escalables (Nelumbo, 2024).",
     demos: [
-      { label: "useDeferredValue + memo (React)", href: "/lab/react#cases" },
+      { label: "useDeferredValue + memo (React)", href: "/lab/react#performance" },
       { label: "Lista virtualizada (Svelte)", href: "/lab/svelte#cases" },
       { label: "ref vs shallowRef medido (Vue)", href: "/lab/vue#cases" },
     ],
@@ -557,7 +557,7 @@ export const frontendPractices: FrontendPractice[] = [
     approach: "Suspense + lazy, límites de error por zona y estados de carga y error diseñados, no improvisados.",
     professional: null,
     demos: [
-      { label: "Suspense + Error Boundaries (React)", href: "/lab/react#cases" },
+      { label: "Suspense + Error Boundaries (React)", href: "/lab/react#resilience" },
       { label: "svelte:boundary (Svelte)", href: "/lab/svelte#cases" },
       { label: "Rutas lazy + guards (Angular)", href: "/lab/angular#architecture" },
     ],

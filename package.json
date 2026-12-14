@@ -7,7 +7,8 @@
     "lint": "turbo lint",
     "test": "turbo test",
     "e2e": "pnpm --filter @portfolio/e2e all",
-    "e2e:vitals": "pnpm --filter @portfolio/e2e vitals"
+    "e2e:vitals": "pnpm --filter @portfolio/e2e vitals",
+    "quality": "node scripts/quality-report.mjs"
   },
   "devDependencies": {
     "turbo": "^2.5.8"

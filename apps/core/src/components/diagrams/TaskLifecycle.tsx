@@ -125,7 +125,7 @@ export function TaskLifecycle({ stages, explorer }: Props) {
 
             {stage.reference.length ? (
               <div>
-                <p className="eyebrow">Práctica de referencia · el CV no la detalla</p>
+                <p className="eyebrow">Práctica de referencia</p>
                 <ul className="mt-2 grid gap-1.5">
                   {stage.reference.map((r) => (
                     <li key={r} className="flex gap-2 text-sm leading-relaxed text-muted-foreground">

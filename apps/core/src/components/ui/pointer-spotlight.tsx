@@ -21,7 +21,7 @@ export function PointerSpotlight() {
       card.style.setProperty("--my", `${Math.round(e.clientY - rect.top)}px`);
     };
     const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") return;
+      if (e.pointerType !== "mouse" || document.documentElement.dataset["effects"] === "none") return;
       last = e;
       if (!frame) frame = requestAnimationFrame(update);
     };

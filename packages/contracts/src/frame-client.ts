@@ -1,11 +1,16 @@
 import { HOST_DEV_ORIGIN, detectParentOrigin, parseOriginList, resolveHostOrigin, type PortfolioFrameId } from "./frames";
 import {
+  PORTFOLIO_CHANNEL,
+  PORTFOLIO_MESSAGE_VERSION,
   createMessage,
+  explainHostToFrameRejection,
   isHostToFrameMessage,
   truncate,
   type FrameSection,
   type FrameToHostPayload,
+  type ProbeKind,
 } from "./messages";
+import { applySettingsToElement, type FrameAppearance } from "./settings";
 import type { PaletteSeed } from "./palette";
 import { applyPortfolioTheme, getSystemTheme, type ThemeMode, type ThemePalette } from "./theme";
 
@@ -21,7 +26,7 @@ export type ConnectToHostOptions = {
   /** El host solicita mostrar una sección. El frame decide cómo navegar. */
   onNavigate?: (section: string) => void;
   /** Tema aplicado. `palette` llega sólo si el host la envía (hosts v2 previos no lo hacen). */
-  onTheme?: (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed) => void;
+  onTheme?: (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed, appearance?: FrameAppearance) => void;
   onConnectionChange?: (connected: boolean) => void;
   /** Ventana a observar (inyectable para tests). */
   win?: Window;
@@ -96,9 +101,47 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
     options.onConnectionChange?.(value);
   };
 
-  const setTheme = (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed) => {
+  const setTheme = (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed, appearance?: FrameAppearance) => {
     applyPortfolioTheme(theme, palette, custom);
-    options.onTheme?.(theme, palette, custom);
+    // Apariencia del host (densidad, radios, movimiento…): mismos atributos data-* que en el host.
+    if (appearance && win.document?.documentElement) applySettingsToElement(win.document.documentElement, appearance);
+    options.onTheme?.(theme, palette, custom, appearance);
+  };
+
+  /** Envía un objeto arbitrario (sólo sondas de diagnóstico que emiten mensajes inválidos a propósito). */
+  const postRaw = (data: Record<string, unknown>) => {
+    if (!hostOrigin || disposed) return;
+    win.parent.postMessage({ v: PORTFOLIO_MESSAGE_VERSION, channel: PORTFOLIO_CHANNEL, frameId, ...data }, hostOrigin);
+  };
+
+  const runProbe = (probe: ProbeKind, nonce: number) => {
+    const result = (ok: boolean, detail: string) => post({ type: "PROBE_RESULT", frameId, probe, nonce, ok, detail: truncate(detail, 300) });
+    switch (probe) {
+      case "state": {
+        const d = win.document.documentElement.dataset;
+        const keys = ["theme", "palette", "density", "radius", "shadow", "motion", "contrast", "textScale", "font"];
+        result(true, keys.map((k) => `${k}=${d[k] ?? "—"}`).join(" "));
+        break;
+      }
+      case "emit-invalid-schema":
+        postRaw({ type: "RESIZE", height: -1 });
+        result(true, "Emitido RESIZE con height=-1 (fuera de rango)");
+        break;
+      case "emit-bad-version":
+        postRaw({ type: "ROUTE", section: "overview", v: 1 });
+        result(true, "Emitido ROUTE con v=1");
+        break;
+      case "emit-unknown-type":
+        postRaw({ type: "FRAME_TAKEOVER" });
+        result(true, "Emitido tipo FRAME_TAKEOVER, no definido en el contrato");
+        break;
+      case "throw-error":
+        result(true, "Se lanzará un error no capturado en el siguiente tick");
+        setTimeout(() => {
+          throw new Error(`Error provocado por la sonda PROBE en ${frameId}`);
+        }, 0);
+        break;
+    }
   };
 
   const reportHeight = () => {
@@ -127,14 +170,20 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== hostOrigin || event.source !== win.parent) return;
       const data: unknown = event.data;
-      if (!isHostToFrameMessage(data)) return;
+      if (!isHostToFrameMessage(data)) {
+        // Sólo se informa del tráfico del canal del portafolio (el resto no es asunto del contrato).
+        const reason = explainHostToFrameRejection(data);
+        const received = typeof (data as { type?: unknown })?.type === "string" ? String((data as { type: string }).type) : "desconocido";
+        if (reason) post({ type: "FRAME_REJECTED", frameId, received: truncate(received, 40), reason: truncate(reason, 200) });
+        return;
+      }
 
       switch (data.type) {
         case "HOST_READY":
           if (data.frameId !== frameId) return;
           if (retryTimer) clearInterval(retryTimer);
           retryTimer = undefined;
-          setTheme(data.theme, data.palette, data.custom);
+          setTheme(data.theme, data.palette, data.custom, data.appearance);
           setConnected(true);
           // Tras el handshake, el host necesita el estado actual completo.
           lastHeight = -1;
@@ -142,7 +191,7 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
           if (lastRoute) post({ type: "ROUTE", frameId, section: lastRoute });
           break;
         case "THEME":
-          setTheme(data.theme, data.palette, data.custom);
+          setTheme(data.theme, data.palette, data.custom, data.appearance);
           break;
         case "NAVIGATE":
           options.onNavigate?.(data.section);
@@ -150,6 +199,10 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
         case "FRAME_PING":
           if (data.frameId !== frameId) return;
           post({ type: "FRAME_PONG", frameId, nonce: data.nonce });
+          break;
+        case "PROBE":
+          if (data.frameId !== frameId) return;
+          runProbe(data.probe, data.nonce);
           break;
       }
     };

@@ -9,6 +9,17 @@
 @import "bootstrap/scss/maps";
 @import "bootstrap/scss/mixins";
 @import "bootstrap/scss/utilities";
+
+// Variantes responsive (-sm-, -md-…) sólo para los grupos de utilidades que se usan con breakpoint
+// (d-md-*, mt-md-*, p-sm-*, px-sm-*, py-sm-*). El resto se genera sin breakpoints: recorta el CSS
+// inicial para cumplir el presupuesto. Si una plantilla necesita otra utilidad responsive, añádela aquí.
+$pf-responsive-utilities: ("display", "margin-top", "padding", "padding-x", "padding-y");
+@each $key, $utility in $utilities {
+  @if type-of($utility) == "map" and map-get($utility, responsive) == true and not index($pf-responsive-utilities, $key) {
+    $utilities: map-merge($utilities, ($key: map-merge($utility, (responsive: false))));
+  }
+}
+
 @import "bootstrap/scss/root";
 @import "bootstrap/scss/reboot";
 @import "bootstrap/scss/type";
@@ -57,3 +68,40 @@
 .lead {
   font-size: var(--text-lg);
 }
+
+// Laboratorio: patrones compartidos por todas las secciones. Globales para no repetir CSS
+// en cada componente (presupuesto anyComponentStyle de 4 kB).
+// Los hijos de una rejilla tienen min-width:auto: un <pre> ancho ensancharía la página a 320 px.
+.d-grid > * { min-width: 0; }
+.lab-accent { border-top: 2px solid var(--color-brand); }
+.lab-code { max-height: 28rem; overflow: auto; }
+.lab-scroll { max-height: 18rem; overflow: auto; }
+.lab-log { font-family: var(--font-mono); font-size: var(--text-xs); white-space: pre-wrap; word-break: break-word; }
+.lab-kv {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  font-size: var(--text-sm);
+  dt { color: var(--color-text-muted); font-weight: var(--weight-regular); }
+  dd { margin: 0; font-family: var(--font-mono); overflow-wrap: anywhere; }
+}
+.lab-track {
+  position: relative;
+  height: 1.5rem;
+  min-width: 0;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.lab-bar { position: absolute; top: 0.25rem; bottom: 0.25rem; min-width: 3px; border-radius: var(--radius-xs); }
+.lab-dot { position: absolute; top: 50%; width: 0.625rem; height: 0.625rem; border-radius: 50%; transform: translate(-50%, -50%); }
+.lab-swatch { display: inline-block; width: 0.75rem; height: 0.75rem; border-radius: var(--radius-xs); vertical-align: middle; }
+.lab-tone-ok { background: var(--color-success); }
+.lab-tone-error { background: var(--color-danger); }
+.lab-tone-cancel { background: var(--color-warning); }
+.lab-tone-active { background: var(--color-info); }
+.lab-tone-muted { background: var(--color-border-strong); }
+.lab-tone-brand { background: var(--color-brand); }
+.lab-flash { animation: lab-flash var(--motion-slow) var(--motion-ease-out); }
+@keyframes lab-flash { from { background: color-mix(in srgb, var(--color-brand) 25%, transparent); } }

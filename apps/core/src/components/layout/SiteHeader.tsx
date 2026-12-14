@@ -2,26 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { profile } from "@portfolio/content";
 import { useEffect, useId, useRef, useState } from "react";
-import { NAV_ITEMS, NAV_SECONDARY, type NavItem } from "@/config/site";
+import { CV_PDF, matchNav, NAV_ITEMS, NAV_SECONDARY, type NavItem } from "@/config/site";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { AvatarLightbox } from "./AvatarLightbox";
 
-const under = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
-
-function isActive(pathname: string, item: NavItem, spied: string | null) {
-  if (item.href.startsWith("/#")) return pathname === "/" && spied === item.href.slice(2);
-  return under(pathname, item.href) || (item.also ?? []).some((h) => under(pathname, h));
-}
-
 /** Anclas de la portada que tienen entrada de navegación. */
-const SPY_IDS = NAV_ITEMS.filter((i) => i.href.startsWith("/#")).map((i) => i.href.slice(2));
+const SPY_IDS = [...NAV_ITEMS, ...NAV_SECONDARY].filter((i) => i.href.startsWith("/#")).map((i) => i.href.slice(2));
 
 /**
  * Scrollspy: la sección anclada que ocupa la franja central del viewport. Un solo
  * IntersectionObserver (sin listener de scroll); sólo en la portada.
  */
-function useScrollSpy(enabled: boolean) {
+export function useScrollSpy(enabled: boolean) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     if (!enabled) return;
@@ -47,14 +41,29 @@ function useScrollSpy(enabled: boolean) {
   return enabled ? active : null;
 }
 
-export function SiteHeader() {
+/** Estado activo de una entrada: ruta más específica o ancla vigilada por scrollspy. */
+export function useNavState() {
   const pathname = usePathname();
+  const spied = useScrollSpy(pathname === "/");
+  const routeMatch = matchNav(pathname, [...NAV_ITEMS, ...NAV_SECONDARY]);
+  const isActive = (item: NavItem) => (item.href.startsWith("/#") ? pathname === "/" && spied === item.href.slice(2) : routeMatch === item.href);
+  return { pathname, isActive };
+}
+
+/**
+ * Cabecera común a todas las estrategias de composición. Qué partes se ven lo decide el CSS
+ * según `html[data-layout]` (globals.css, «Shell»): barra institucional en Corporate,
+ * cápsula en Bento, índice desplegable en Minimal, oculta en Workspace (≥ lg) e Immersive.
+ */
+export function SiteHeader() {
+  const { pathname, isActive } = useNavState();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const spied = useScrollSpy(pathname === "/");
   const menuId = useId();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const email = profile.contact.find((c) => c.kind === "email" && c.href);
+  const phone = profile.contact.find((c) => c.kind === "phone" && c.public && c.href);
 
   // Cerrar el menú al cambiar de ruta (ajuste de estado durante el render, sin efecto).
   const [lastPath, setLastPath] = useState(pathname);
@@ -72,7 +81,7 @@ export function SiteHeader() {
     return () => io.disconnect();
   }, []);
 
-  // Menú móvil: Escape cierra y devuelve el foco; el foco entra en el panel al abrir.
+  // Menú: Escape cierra y devuelve el foco; el foco entra en el panel al abrir.
   useEffect(() => {
     if (!open) return;
     const panel = panelRef.current;
@@ -93,12 +102,37 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`no-print sticky top-0 z-[var(--z-sticky)] border-b transition-[background-color,border-color,box-shadow] duration-200 ${
-        scrolled || open ? "border-border bg-background/90 shadow-sm backdrop-blur-md" : "border-transparent bg-background"
-      }`}
+      data-component="SiteHeader · components/layout/SiteHeader.tsx"
+      data-scrolled={scrolled || open ? "" : undefined}
+      className="site-header no-print sticky top-0 z-[var(--z-sticky)] border-b transition-[background-color,border-color,box-shadow] duration-200"
     >
-      {/* La cabecera se compacta al desplazarse: más contenido visible, misma jerarquía. */}
-      <div className={`container-pf flex items-center justify-between gap-4 transition-[height] duration-300 ease-emphasized ${scrolled && !open ? "h-14" : "h-16"}`}>
+      {/* Barra institucional: sólo en Classic Corporate. */}
+      <div className="header-utility border-b border-border bg-surface-inverse text-inverse-foreground">
+        <div className="container-pf flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-1 py-1 text-xs">
+          <p className="opacity-80">
+            {profile.roles[0]} · {profile.location}
+          </p>
+          <ul className="flex flex-wrap items-center gap-x-5">
+            {email ? (
+              <li>
+                <a href={email.href!} className="underline-offset-4 hover:underline">{email.label}</a>
+              </li>
+            ) : null}
+            {phone ? (
+              <li className="hidden sm:block">
+                <a href={phone.href!} className="underline-offset-4 hover:underline">{phone.label}</a>
+              </li>
+            ) : null}
+            <li>
+              <a href={CV_PDF.href} download={CV_PDF.fileName} className="font-medium underline-offset-4 hover:underline">
+                Descargar CV
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="site-header-inner container-pf flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {/* La foto es un control propio (ampliar); el enlace a inicio es el nombre visible (WCAG 2.5.3). */}
           <AvatarLightbox name="Aimar Bayona" />
@@ -107,17 +141,17 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <nav aria-label="Principal" className="hidden lg:block">
+        <nav aria-label="Principal" className="nav-desktop">
           <ul className="flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
-              const active = isActive(pathname, item, spied);
+              const active = isActive(item);
               const isAnchor = item.href.startsWith("/#");
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={active ? (isAnchor ? "location" : "page") : undefined}
-                    className={`group/nav relative inline-flex min-h-10 items-center rounded-full px-3 text-sm transition-colors duration-200 ${
+                    className={`nav-link group/nav relative inline-flex min-h-10 items-center rounded-full px-3 text-sm transition-colors duration-200 ${
                       active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -137,17 +171,30 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/settings"
+            aria-label="Configuración de la experiencia"
+            title="Configuración"
+            aria-current={pathname === "/settings" ? "page" : undefined}
+            className="grid size-11 place-items-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="10" cy="17" r="2" />
+            </svg>
+          </Link>
           <ThemeSwitcher />
           <Link
             href="/cv"
-            className="hidden min-h-10 items-center rounded-full bg-surface-inverse px-4 text-sm font-medium text-inverse-foreground transition-opacity hover:opacity-90 md:inline-flex"
+            className="header-cta hidden min-h-10 items-center rounded-full bg-surface-inverse px-4 text-sm font-medium text-inverse-foreground transition-opacity hover:opacity-90 md:inline-flex"
           >
             CV
           </Link>
           <button
             ref={toggleRef}
             type="button"
-            className="grid size-11 place-items-center rounded-full border border-border lg:hidden"
+            className="nav-toggle size-11 place-items-center gap-2 rounded-full border border-border"
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
@@ -157,35 +204,43 @@ export function SiteHeader() {
               <path className={`origin-center transition-transform duration-200 ${open ? "translate-y-[5px] rotate-45" : ""}`} d="M4 7h16" />
               <path className={`origin-center transition-transform duration-200 ${open ? "-translate-y-[5px] -rotate-45" : ""}`} d="M4 17h16" />
             </svg>
+            <span aria-hidden="true" className="nav-toggle-label text-sm">Índice</span>
           </button>
         </div>
       </div>
 
-      <div
-        id={menuId}
-        ref={panelRef}
-        hidden={!open}
-        className="border-t border-border bg-background lg:hidden"
-      >
-        <nav aria-label="Principal (móvil)" className="container-pf py-4">
-          <ul className="grid gap-1">
-            {[...NAV_ITEMS, ...NAV_SECONDARY].map((item, i) => {
-              const active = isActive(pathname, item, spied);
-              return (
-                <li key={item.href} className="pf-enter" style={{ animationDelay: `${i * 30}ms` }}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex min-h-12 items-center justify-between rounded-md px-3 text-base ${active ? "bg-surface-2 font-medium" : "text-foreground"}`}
-                  >
-                    {item.label}
-                    <span aria-hidden="true" className="font-mono text-xs text-subtle-foreground">0{i + 1}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+      <div id={menuId} ref={panelRef} hidden={!open} className="nav-panel border-t border-border bg-background">
+        <nav aria-label="Principal (menú)" className="container-pf grid gap-6 py-4 md:grid-cols-2">
+          {[
+            { title: "Principal", items: NAV_ITEMS },
+            { title: "Más", items: NAV_SECONDARY },
+          ].map((group, g) => (
+            <div key={group.title}>
+              <p className="eyebrow px-3 pb-2">{group.title}</p>
+              <ul className="grid gap-1">
+                {group.items.map((item, i) => {
+                  const active = isActive(item);
+                  const n = g * NAV_ITEMS.length + i + 1;
+                  return (
+                    <li key={item.href} className="pf-enter" style={{ animationDelay: `${n * 25}ms` }}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex min-h-12 items-center justify-between gap-4 rounded-md px-3 text-base ${active ? "bg-surface-2 font-medium" : "text-foreground hover:bg-surface-2"}`}
+                      >
+                        <span>
+                          {item.label}
+                          {item.hint ? <span className="nav-panel-hint block text-xs text-muted-foreground">{item.hint}</span> : null}
+                        </span>
+                        <span aria-hidden="true" className="font-mono text-xs text-subtle-foreground">{String(n).padStart(2, "0")}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </nav>
       </div>
     </header>

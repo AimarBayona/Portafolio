@@ -7,6 +7,7 @@ const HOME_PATHS = [
   "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem", "/projects/progresar",
   "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
   "/architecture", "/lab", "/responsive", "/cv",
+  "/cockpit", "/design-system", "/ai-workflow", "/settings",
 ];
 const frames = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome", headless: true });
@@ -56,11 +57,14 @@ for (const id of frames) {
   ok(h1 > 480, `altura dinámica del iframe aplicada (${Math.round(h1)} px)`);
 
   // Navegación host → frame
-  await page.getByRole("navigation", { name: /Secciones de/ }).getByRole("button").nth(1).click();
+  const second = page.getByRole("navigation", { name: /Secciones de/ }).getByRole("button").nth(1);
+  const target = (await second.innerText()).trim();
+  await second.click();
   await page.waitForTimeout(700);
-  const active = await page.getByRole("navigation", { name: /Secciones de/ }).locator('[aria-current="true"]').innerText();
-  ok(/Casos/i.test(active), `NAVIGATE → ROUTE sincroniza la sección activa (${active})`);
-  ok(page.url().endsWith("#cases"), "el host refleja la sección en el hash");
+  const active = (await page.getByRole("navigation", { name: /Secciones de/ }).locator('[aria-current="true"]').innerText()).trim();
+  ok(active === target, `NAVIGATE → ROUTE sincroniza la sección activa (${active})`);
+  const hash = new URL(page.url()).hash;
+  ok(hash.length > 1 && hash !== "#overview", `el host refleja la sección en el hash (${hash})`);
 
   // Tema host → frame (modo y paleta, desde el selector de la cabecera)
   await setTheme(page, { mode: "Tema oscuro" });

@@ -16,8 +16,8 @@ export function Projects() {
       id="proyectos"
       index="03"
       eyebrow="Proyectos seleccionados"
-      title="Proyectos contados como historias técnicas."
-      intro={<p>Problema, arquitectura, decisiones y resultados documentados. El ecosistema de este portafolio aparece separado como proyecto demostrativo.</p>}
+      title="Problema, decisión y evidencia, proyecto por proyecto."
+      intro={<p>Lo que no consta en el CV se marca como no documentado. El ecosistema de este portafolio figura aparte, como proyecto demostrativo.</p>}
       aside={
         <ButtonLink href="/projects" variant="outline">
           Todos los proyectos <Arrow />
@@ -49,7 +49,7 @@ export function Projects() {
         </Link>
       </Reveal>
 
-      <ol className="mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border">
+      <ol className="projects-rest mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border">
         {rest.map((p, i) => (
           <Reveal as="li" key={p.id} delay={i * 40}>
             <Link href={`/projects/${p.id}`} className="group/p flex items-start gap-4 bg-surface p-5 transition-colors duration-150 hover:bg-surface-2">

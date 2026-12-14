@@ -1,5 +1,6 @@
 "use client";
 
+import { decorativeEffectsOff } from "@/lib/motion";
 import { Children, cloneElement, isValidElement, useCallback, useEffect, useRef, type ReactElement, type ReactNode } from "react";
 
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>/{}[]=+*#";
@@ -70,7 +71,7 @@ export function Scramble({ children, className = "", duration = 900, delay = 0, 
   const run = useCallback(() => {
     const el = root.current;
     if (!el || running.current) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (decorativeEffectsOff()) return;
     const chars = [...el.querySelectorAll<HTMLElement>(".sc")];
     if (!chars.length) return;
     running.current = true;

@@ -1,0 +1,364 @@
+/*
+ * Shell y estrategias de composición (config/layouts.ts).
+ * ------------------------------------------------------------------
+ * Fuera de capas a propósito: debe prevalecer sobre las utilidades de Tailwind de los
+ * componentes del shell. Todas las piezas (cabecera, barra lateral, panel auxiliar,
+ * navegación flotante) están siempre en el DOM en la misma posición; estas reglas sólo
+ * deciden cuáles se ven según html[data-layout], que el script sin destello fija antes
+ * del primer pintado. Por eso cambiar de layout no remonta <main>.
+ */
+
+.app-shell {
+  display: flex;
+  flex: 1;
+  min-height: 100%;
+}
+.shell-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.shell-body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.shell-main {
+  flex: 1;
+  min-width: 0;
+  /* Tooltips centrados cerca del borde no deben ensanchar el documento a 320 px.
+     clip (no hidden): no crea contenedor de scroll, así que sticky sigue funcionando. */
+  overflow-x: clip;
+}
+.shell-sidebar,
+.shell-aux,
+.shell-floating {
+  display: none;
+}
+
+/* ---------- Cabecera: base (Editorial) ---------- */
+.site-header {
+  background: var(--color-background);
+  border-color: transparent;
+}
+.site-header[data-scrolled] {
+  border-color: var(--color-border);
+  background: color-mix(in srgb, var(--color-background) 90%, transparent);
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(12px);
+}
+.site-header-inner {
+  height: 4rem;
+  transition: height var(--motion-slow) var(--motion-ease-out);
+}
+.site-header[data-scrolled] .site-header-inner {
+  height: 3.5rem;
+}
+.header-utility {
+  display: none;
+}
+.nav-desktop {
+  display: none;
+}
+.nav-toggle {
+  display: grid;
+}
+.nav-toggle-label {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .nav-desktop {
+    display: block;
+  }
+  html:not([data-layout="minimal"]) .nav-toggle,
+  html:not([data-layout="minimal"]) .nav-panel {
+    display: none;
+  }
+}
+
+/* ---------- B · Sidebar Workspace ---------- */
+@media (min-width: 1024px) {
+  html[data-layout="workspace"] .site-header {
+    display: none;
+  }
+  html[data-layout="workspace"] .shell-sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: 15.5rem;
+    height: 100dvh;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface);
+    transition: width var(--motion-base) var(--motion-ease);
+  }
+  html[data-layout="workspace"][data-sidebar="collapsed"] .shell-sidebar {
+    width: 4.25rem;
+  }
+  html[data-layout="workspace"][data-sidebar="collapsed"] .sidebar-label {
+    display: none;
+  }
+  /* Con barra lateral, el contenido aprovecha el ancho sin la caja centrada de 76 rem. */
+  html[data-layout="workspace"] .shell-main .container-pf {
+    max-width: 68rem;
+    margin-inline: 0;
+  }
+  html[data-layout="workspace"] {
+    scroll-padding-top: 1.5rem;
+  }
+}
+@media (min-width: 1280px) {
+  html[data-layout="workspace"][data-aux="on"]:not([data-reading="on"]) .shell-aux {
+    position: sticky;
+    top: 0;
+    display: block;
+    flex-shrink: 0;
+    width: 18rem;
+    height: 100dvh;
+    overflow-y: auto;
+    border-left: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+}
+/* Hero compacto: identidad y accesos, sin escena (la barra lateral ya orienta). */
+html[data-layout="workspace"] .hero-title {
+  font-size: var(--text-display);
+}
+html[data-layout="workspace"] .hero-shortcuts {
+  display: none;
+}
+@media (min-width: 1024px) {
+  html[data-layout="workspace"] .hero-aside {
+    display: none;
+  }
+}
+
+/* ---------- C · Modern Bento: cabecera en cápsula ---------- */
+html[data-layout="bento"] .site-header,
+html[data-layout="bento"] .site-header[data-scrolled] {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-top: 0.75rem;
+}
+html[data-layout="bento"] .site-header-inner {
+  height: 3.5rem;
+  max-width: min(var(--container-max), calc(100% - 1.5rem));
+  padding-inline: 0.5rem 0.375rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(12px);
+}
+html[data-layout="bento"] .nav-panel {
+  margin: 0.5rem 0.75rem 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+/* ---------- D · Clean Minimal: índice discreto en todos los tamaños ---------- */
+html[data-layout="minimal"] .site-header,
+html[data-layout="minimal"] .site-header[data-scrolled] {
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-layout="minimal"] .nav-desktop,
+html[data-layout="minimal"] .header-cta {
+  display: none;
+}
+html[data-layout="minimal"] .nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding-inline: 0.875rem;
+}
+html[data-layout="minimal"] .nav-toggle-label {
+  display: inline;
+}
+html[data-layout="minimal"] .nav-panel nav {
+  max-width: 48rem;
+}
+
+/* ---------- E · Classic Corporate: barra institucional y navegación formal ---------- */
+html[data-layout="corporate"] .header-utility {
+  display: block;
+}
+html[data-layout="corporate"] .site-header,
+html[data-layout="corporate"] .site-header[data-scrolled] {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  backdrop-filter: none;
+}
+html[data-layout="corporate"] .nav-link {
+  border-radius: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+html[data-layout="corporate"] .nav-link[aria-current] {
+  box-shadow: inset 0 -2px 0 var(--color-primary-ink);
+}
+
+/* ---------- F · Immersive: navegación flotante, sin cabecera ---------- */
+html[data-layout="immersive"] .site-header {
+  display: none;
+}
+html[data-layout="immersive"] .shell-floating {
+  position: fixed;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.3125rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px);
+}
+html[data-layout="immersive"] .shell-column > footer {
+  padding-bottom: 5rem;
+}
+html[data-layout="immersive"] {
+  scroll-padding-top: 0;
+}
+
+/* ---------- Portada: las composiciones propias sustituyen a las secciones ----------
+ * El HTML del servidor siempre trae las secciones (lo que leen buscadores y visitantes sin
+ * JS). Si el layout guardado usa otra composición, se ocultan antes del primer pintado y
+ * HomeComposer monta la composición elegida al hidratar: sin destello de la anterior. */
+html:is([data-layout="bento"], [data-layout="minimal"], [data-layout="corporate"], [data-layout="immersive"]) .home-sections {
+  display: none;
+}
+
+/* ---------- Distribución de proyectos y presentación de experiencia ---------- */
+html:is([data-projects="grid"], [data-projects="auto"][data-layout="bento"]) .projects-rest {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+html:is([data-projects="grid"], [data-projects="auto"][data-layout="bento"]) .projects-rest > li {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+html:is([data-projects="grid"], [data-projects="auto"][data-layout="bento"]) .projects-rest > li > a {
+  height: 100%;
+}
+html:is([data-experience="compact"], [data-experience="auto"][data-layout="workspace"]) .exp-detail {
+  display: none;
+}
+html:is([data-experience="compact"], [data-experience="auto"][data-layout="workspace"]) .exp-list {
+  gap: 1.5rem;
+}
+
+/* ---------- Efectos visuales y modo lectura ---------- */
+html:is([data-effects="subtle"], [data-effects="none"], [data-reading="on"]) .grid-paper,
+html:is([data-effects="subtle"], [data-effects="none"], [data-reading="on"]) .ambient-drift::before {
+  display: none;
+}
+html:is([data-effects="none"], [data-reading="on"]) .surface-ambient {
+  background: var(--color-background);
+}
+html:is([data-effects="none"], [data-reading="on"]) .spotlight::before,
+html:is([data-effects="none"], [data-reading="on"]) .btn-shine::after {
+  display: none;
+}
+html[data-reading="on"] .shell-main :is(p, li) {
+  line-height: 1.75;
+}
+html[data-reading="on"] .shell-main p {
+  max-width: 70ch;
+}
+
+/* ---------- Transiciones y diagramas ---------- */
+html[data-transitions="off"] :is(.page-enter, .pf-enter) {
+  animation: none;
+}
+html[data-transitions="off"]::view-transition-new(root) {
+  animation: none;
+}
+html[data-diagrams="static"] :is(.diagram-flow, .map-edge-live, .ambient-drift::before),
+html[data-diagrams="static"] svg * {
+  animation: none !important;
+}
+
+/* ---------- Modo de inspección técnica ----------
+ * Contorno y etiqueta con el componente y su archivo en cada pieza marcada con
+ * data-component. Las piezas sticky/fixed ya son contenedor de posicionamiento. */
+html[data-inspect="on"] [data-component] {
+  outline: 1px dashed color-mix(in srgb, var(--color-primary-ink) 75%, transparent);
+  outline-offset: -1px;
+}
+html[data-inspect="on"] [data-component]:not(.site-header, .shell-sidebar, .shell-aux, .shell-floating) {
+  position: relative;
+}
+html[data-inspect="on"] [data-component]::after {
+  content: attr(data-component);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: var(--z-raised);
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 0 0 var(--radius-xs) 0;
+  background: var(--color-primary-ink);
+  color: var(--color-background);
+  font: 500 0.625rem/1.5 var(--font-mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* ---------- Immersive: capítulos ---------- */
+html[data-layout="immersive"]:has(.immersive-home) {
+  scroll-snap-type: y proximity;
+}
+.immersive-chapter {
+  scroll-snap-align: start;
+}
+@supports (animation-timeline: view()) {
+  html:not([data-motion="off"], [data-reduce-motion="always"]) .immersive-reveal {
+    animation: immersive-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .immersive-reveal {
+    animation: none !important;
+  }
+}
+@keyframes immersive-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(var(--motion-rise)) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Design System Explorer: muestra de duración de movimiento (respeta motion=off). */
+.ds-motion {
+  animation: ds-motion 1s var(--motion-ease) infinite alternate;
+}
+@keyframes ds-motion {
+  to {
+    transform: translateX(1.5rem);
+  }
+}

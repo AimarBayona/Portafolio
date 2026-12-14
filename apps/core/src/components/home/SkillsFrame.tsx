@@ -103,7 +103,7 @@ export function SkillsFrame() {
   const levels: EvidenceLevel[] = ["professional", "complementary", "skill", "demo"];
 
   return (
-    <section aria-labelledby="skills-title" className="border-t border-border py-[var(--space-section)]">
+    <section data-component="SkillsFrame · components/home/SkillsFrame.tsx" aria-labelledby="skills-title" className="border-t border-border py-[var(--space-section)]">
       <div className="container-pf">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
@@ -113,7 +113,7 @@ export function SkillsFrame() {
             </p>
             <h2 id="skills-title" className="mt-4 text-3xl font-semibold leading-tight text-foreground sm:text-[length:var(--text-3xl)]">
               <Scramble trigger="view" duration={850}>
-                Lo que domino, <em className="font-display font-normal italic text-primary-ink">y dónde lo he aplicado.</em>
+                Cada tecnología, <em className="font-display font-normal italic text-primary-ink">con la organización donde se usó.</em>
               </Scramble>
             </h2>
           </div>

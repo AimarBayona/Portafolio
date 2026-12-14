@@ -3,6 +3,7 @@
 import { FRAME_META, PORTFOLIO_MESSAGE_VERSION, type PortfolioFrameId } from "@portfolio/contracts";
 import { useRef, useState } from "react";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { useSettings } from "@/components/settings/SettingsProvider";
 import { Button } from "@/components/ui/button";
 import { useFrameBridge, type FrameStatus } from "./useFrameBridge";
 
@@ -24,13 +25,14 @@ function readHash() {
 export function FrameHost({ frameId, src }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { theme, palette, customSeed } = useTheme();
+  const { appearance } = useSettings();
   const [initialSection] = useState(readHash);
-  const bridge = useFrameBridge({ frameId, src, theme, palette, custom: customSeed, iframeRef, initialSection });
+  const bridge = useFrameBridge({ frameId, src, theme, palette, custom: customSeed, iframeRef, initialSection, appearance });
   const meta = FRAME_META[frameId];
 
   const statusLabel = STATUS_LABEL[bridge.status];
-  const rejected = bridge.log.filter((e) => e.status === "rejected").length;
-  const valid = bridge.log.filter((e) => e.status === "ok").length;
+  const rejected = bridge.metrics.rejected;
+  const valid = bridge.metrics.received;
   const live = bridge.status === "connected" || bridge.status === "disconnected";
 
   return (

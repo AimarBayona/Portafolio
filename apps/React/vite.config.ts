@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => {
   const headers = { "Content-Security-Policy": `frame-ancestors 'self' ${host}`, "X-Content-Type-Options": "nosniff" };
   return {
     plugins: [tailwindcss(), react()],
+    // El laboratorio de rendimiento mide con <Profiler>, que en el build de producción normal
+    // no invoca onRender. react-dom/profiling (incluido en react-dom) lo habilita.
+    resolve: { alias: [{ find: /^react-dom\/client$/, replacement: "react-dom/profiling" }] },
     server: { headers },
     preview: { headers, port: 3001 },
     build: { target: "es2022", sourcemap: true },

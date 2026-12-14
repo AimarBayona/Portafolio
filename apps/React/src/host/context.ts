@@ -1,8 +1,13 @@
 import { createContext, use } from "react";
 
+/** Secciones declaradas al host (FRAME_READY). id: /^[a-z0-9-]{1,40}$/, label ≤ 60 caracteres. */
 export const SECTIONS = [
   { id: "overview", label: "Visión general" },
-  { id: "cases", label: "Casos técnicos" },
+  { id: "components", label: "Componentes" },
+  { id: "state", label: "Estado" },
+  { id: "performance", label: "Rendimiento" },
+  { id: "resilience", label: "Resiliencia" },
+  { id: "forms", label: "Formularios" },
   { id: "architecture", label: "Arquitectura" },
 ] as const;
 

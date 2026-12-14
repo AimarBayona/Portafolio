@@ -10,7 +10,7 @@ export function Experience() {
       title="Trayectoria profesional."
       intro={<p>El CV no documenta métricas cuantitativas. Los resultados se describen tal como figuran en las fuentes.</p>}
     >
-      <ol className="relative grid gap-12 border-l border-border pl-6 sm:pl-10">
+      <ol className="exp-list relative grid gap-12 border-l border-border pl-6 sm:pl-10">
         {experiences.map((exp, i) => (
           <Reveal as="li" key={exp.id} className="relative">
             <span
@@ -31,7 +31,7 @@ export function Experience() {
                 {exp.company} <span className="text-muted-foreground">— {exp.context}</span>
               </p>
 
-              <div className="mt-5 grid gap-6 xl:grid-cols-5">
+              <div className="exp-detail mt-5 grid gap-6 xl:grid-cols-5">
                 <div className="xl:col-span-3">
                   <h4 className="eyebrow">Responsabilidades y contribuciones</h4>
                   <ul className="mt-3 grid gap-2 text-[0.9375rem] leading-relaxed text-muted-foreground">

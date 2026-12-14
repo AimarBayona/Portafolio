@@ -7,24 +7,28 @@ import { Hero } from "@/components/home/Hero";
 import { LabPreview } from "@/components/home/LabPreview";
 import { Projects } from "@/components/home/Projects";
 import { SkillsFrame } from "@/components/home/SkillsFrame";
+import { HomeComposer } from "@/components/home/compositions/HomeComposer";
 
 /**
- * Narrativa: autoridad → evidencia → profundidad → liderazgo → conversión.
- * La portada resume; la profundidad vive en rutas propias (/projects, /engineering,
- * /architecture, /lab, /responsive) en lugar de una página interminable de anclas.
+ * Portada. Las secciones se renderizan en el servidor (Editorial y Workspace, y lo que leen
+ * buscadores y visitantes sin JS). HomeComposer las sustituye por la composición propia de
+ * Bento, Minimal, Corporate o Immersive cuando el visitante elige una (config/layouts.ts).
+ * Narrativa: identidad → evidencia → especialización → liderazgo → contacto.
  */
 export default function Home() {
   return (
-    <>
-      <Hero />
-      <SkillsFrame />
-      <ExecutiveProfile />
-      <Experience />
-      <Projects />
-      <EngineeringPreview />
-      <LeadershipSection />
-      <LabPreview />
-      <Contact />
-    </>
+    <HomeComposer>
+      <div className="home-sections">
+        <Hero />
+        <SkillsFrame />
+        <ExecutiveProfile />
+        <Experience />
+        <Projects />
+        <LabPreview />
+        <EngineeringPreview />
+        <LeadershipSection />
+        <Contact />
+      </div>
+    </HomeComposer>
   );
 }

@@ -180,14 +180,14 @@ export const labEntries: LabEntry[] = [
     frameId: "react",
     title: "Component Engineering",
     focus: "Composición, hooks y resiliencia de interfaces.",
-    demonstrates: ["Compound Components + Context", "Custom Hooks", "useDeferredValue + memo", "Suspense + lazy", "Error Boundaries", "TypeScript genérico"],
+    demonstrates: ["Compound Components + Context", "Controlado vs no controlado", "Context vs store externo (useSyncExternalStore)", "Profiler + virtualización medidos", "Suspense + lazy por sección", "Error Boundaries y reintentos", "Formularios con esquema tipado", "TypeScript genérico"],
     careerRelation: { evidence: "professional", note: "React es la fortaleza principal documentada (SURA México y proyectos sectoriales)." },
   },
   {
     frameId: "angular",
     title: "Enterprise Architecture",
     focus: "Modularización por dominio, DI y flujos reactivos.",
-    demonstrates: ["Standalone Components", "Signals", "Dependency Injection", "RxJS", "Lazy routes + Guards", "Interceptors", "Reactive Forms", "Testing"],
+    demonstrates: ["Standalone Components + model()", "Signals y effects", "Ámbitos de inyección (root, componente, ruta)", "RxJS: switch/merge/concat/exhaustMap", "Reactive Forms tipados y validadores async", "Guards, resolvers, interceptors y lazy routes", "Dashboard con ErrorHandler", "108 pruebas con vitest"],
     careerRelation: { evidence: "professional", note: "Angular usado en Fundación Progresar y en proyectos orientados a microfrontends." },
   },
   {

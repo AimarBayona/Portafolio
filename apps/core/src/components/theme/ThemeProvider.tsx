@@ -120,7 +120,9 @@ function commitTheme(mode: ThemeMode, palette: ThemePalette, seed: PaletteSeed |
   const apply = () => applyPortfolioTheme(mode, palette, custom);
   const same = root.dataset["theme"] === mode && root.dataset["palette"] === palette;
   if (same) return apply(); // sólo la semilla (o nada) cambió: idempotente e instantáneo
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Preferencias del Configuration Center: sin transiciones o sin movimiento → cambio inmediato.
+  const d = root.dataset;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || d["transitions"] === "off" || d["motion"] === "off" || d["reduceMotion"] === "always";
   if (reduce) return apply();
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   if (typeof doc.startViewTransition === "function") {

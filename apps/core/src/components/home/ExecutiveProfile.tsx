@@ -1,10 +1,12 @@
+import Link from "next/link";
 import { profile } from "@portfolio/content";
 import { Reveal, Section } from "@/components/ui";
 
+/** Tres prácticas del rol actual, tal como las describe el CV, con dónde comprobarlas aquí. */
 const APPROACH = [
-  { title: "Reutilizar antes que repetir", body: "SDKs, librerías internas y componentes compartidos para estandarizar entre aplicaciones." },
-  { title: "Estructura antes que volumen", body: "Arquitectura modular y Atomic Design como base de interfaces mantenibles." },
-  { title: "Entender el flujo completo", body: "De la interfaz y las reglas de negocio a los servicios, las integraciones y los datos." },
+  { title: "SDKs y librerías internas", body: "Componentes, funcionalidades y procesos compartidos entre varias aplicaciones, en lugar de reimplementarlos en cada una.", href: "/projects/sdk-sura", link: "Ficha del proyecto" },
+  { title: "Arquitectura modular y Atomic Design", body: "Base de las aplicaciones React, Next.js y TypeScript del rol actual. El laboratorio React muestra los mismos patrones con código ejecutable.", href: "/lab/react", link: "Laboratorio React" },
+  { title: "Del formulario al core", body: "Form.io y Prismic en la interfaz; Spring Boot, Oracle/PL-SQL, MongoDB y Service Bus detrás.", href: "/engineering/backend", link: "Recorrido de una petición" },
 ];
 
 export function ExecutiveProfile() {
@@ -12,9 +14,9 @@ export function ExecutiveProfile() {
     <Section
       id="perfil"
       index="01"
-      eyebrow="Perfil ejecutivo"
-      title="Frontend como especialidad. El sistema completo como contexto."
-      intro={<p>Síntesis extraída de la hoja de vida y la carta de presentación.</p>}
+      eyebrow="Perfil"
+      title="React y TypeScript como especialidad; servicios, integraciones y datos como contexto de trabajo."
+      intro={<p>Resumen del CV y la carta de presentación.</p>}
     >
       <div className="grid gap-10">
         <Reveal className="grid gap-4 text-lg leading-relaxed text-foreground">
@@ -29,6 +31,9 @@ export function ExecutiveProfile() {
               <span className="font-mono text-xs text-subtle-foreground">0{i + 1}</span>
               <h3 className="mt-2 font-semibold text-foreground">{item.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+              <Link href={item.href} className="link-draw mt-3 inline-block text-sm text-foreground">
+                {item.link} <span aria-hidden="true">→</span>
+              </Link>
             </div>
           ))}
         </Reveal>

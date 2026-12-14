@@ -39,6 +39,7 @@ const HOST_PATHS = [
   "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem",
   "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
   "/architecture", "/lab", "/responsive", "/cv", "/lab/react",
+  "/cockpit", "/design-system", "/ai-workflow", "/settings",
 ];
 // Las 8 predefinidas. La personalizada se verifica con el test de propiedades de contracts (300 semillas).
 const PALETTES = (process.env.PALETTES ?? "ivory,forest,eclipse,nordic,terracotta,lime,sakura,ocean").split(",");
@@ -54,18 +55,23 @@ for (const palette of PALETTES) for (const theme of ["light", "dark"]) {
     await page.waitForTimeout(600);
     await audit(page, `host ${path}`);
   }
-  // Cada microfrontend en standalone (mismo documento que se incrusta), en sus tres secciones.
+  // Cada microfrontend en standalone (mismo documento que se incrusta), en todas las secciones que declara.
   for (const [id, url] of Object.entries(FRAMES)) {
-    for (const section of ["overview", "cases", "architecture"]) {
+    await page.goto(`${url}/`, { waitUntil: "load" });
+    const count = await page.getByRole("navigation", { name: "Secciones" }).getByRole("button").count();
+    for (let i = 0; i < Math.max(count, 1); i++) {
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForTimeout(800);
       // En standalone el frame no recibe paleta del host: se aplica igual que haría HOST_READY.
       await page.evaluate((p) => (document.documentElement.dataset.palette = p), palette);
-      if (section !== "overview") {
-        await page.getByRole("navigation", { name: "Secciones" }).getByText(section === "cases" ? "Casos técnicos" : "Arquitectura", { exact: true }).click();
+      let label = "inicial";
+      if (i > 0) {
+        const button = page.getByRole("navigation", { name: "Secciones" }).getByRole("button").nth(i);
+        label = (await button.innerText()).trim();
+        await button.click();
         await page.waitForTimeout(1200);
       }
-      await audit(page, `${id} · ${section}`);
+      await audit(page, `${id} · ${label}`);
     }
   }
   await ctx.close();

@@ -31,6 +31,7 @@ export function personJsonLd(): string {
     "@graph": [
       { "@type": "ProfilePage", "@id": `${SITE_URL}/#profile`, url: SITE_URL, name: `${profile.name} — Portafolio`, inLanguage: "es", mainEntity: { "@id": `${SITE_URL}/#person` } },
       person,
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: `${profile.name} — Portafolio`, inLanguage: "es", publisher: { "@id": `${SITE_URL}/#person` } },
     ],
   });
 }

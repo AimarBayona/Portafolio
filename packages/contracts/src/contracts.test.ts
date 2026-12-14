@@ -12,6 +12,15 @@ import {
   derivePalette,
   PALETTE_TOKEN_KEYS,
   type PaletteSeed,
+  pickFrameAppearance,
+  DEFAULT_SETTINGS,
+  explainHostToFrameRejection,
+  coerceSettings,
+  validateSettings,
+  encodeSettings,
+  decodeSettings,
+  settingsInitSnippet,
+  SETTINGS_STORAGE_KEY,
 } from "./index";
 
 const HOST = "http://localhost:3000";
@@ -124,7 +133,7 @@ describe("connectToHost (lado frame)", () => {
     const conn = connectToHost({ frameId: "angular", sections: [], win, hostOrigin: HOST, onTheme });
     emit(createMessage({ type: "HOST_READY", frameId: "angular", theme: "dark", palette: "forest" }));
     expect(document.documentElement.dataset["palette"]).toBe("forest");
-    expect(onTheme).toHaveBeenLastCalledWith("dark", "forest", undefined);
+    expect(onTheme).toHaveBeenLastCalledWith("dark", "forest", undefined, undefined);
     emit(createMessage({ type: "THEME", theme: "light" }));
     expect(document.documentElement.dataset["theme"]).toBe("light");
     expect(document.documentElement.dataset["palette"]).toBe("forest");
@@ -274,5 +283,82 @@ describe("derivePalette (paleta personalizada)", () => {
 
   it("produce exactamente las claves declaradas", () => {
     expect(Object.keys(derivePalette({ base: "#ffffff", ink: "#000000", accent: "#00aa55" }, "light")).sort()).toEqual([...PALETTE_TOKEN_KEYS].sort());
+  });
+});
+
+describe("extensiones de diagnóstico (PROBE, FRAME_REJECTED, appearance)", () => {
+  const appearance = pickFrameAppearance({ ...DEFAULT_SETTINGS, density: "compact", radius: "round" });
+
+  it("valida PROBE, PROBE_RESULT, FRAME_REJECTED y appearance", () => {
+    expect(isHostToFrameMessage(createMessage({ type: "PROBE", frameId: "react", probe: "state", nonce: 1 }))).toBe(true);
+    expect(isHostToFrameMessage(createMessage({ type: "PROBE", frameId: "react", probe: "rm -rf" as never, nonce: 1 }))).toBe(false);
+    expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", appearance }))).toBe(true);
+    expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", appearance: { ...appearance, density: "huge" } as never }))).toBe(false);
+    expect(isHostToFrameMessage(createMessage({ type: "THEME", theme: "dark", appearance: { ...appearance, extra: "x" } as never }))).toBe(false);
+    expect(isFrameToHostMessage(createMessage({ type: "PROBE_RESULT", frameId: "vue", probe: "state", nonce: 2, ok: true, detail: "theme=dark" }))).toBe(true);
+    expect(isFrameToHostMessage(createMessage({ type: "FRAME_REJECTED", frameId: "vue", received: "THEME", reason: "esquema" }))).toBe(true);
+  });
+
+  it("explica el motivo de rechazo sólo para tráfico del canal del portafolio", () => {
+    expect(explainHostToFrameRejection({ channel: "otro", type: "THEME" })).toBeNull();
+    expect(explainHostToFrameRejection(createMessage({ type: "THEME", theme: "dark" }))).toBeNull();
+    expect(explainHostToFrameRejection({ v: 1, channel: "portfolio", type: "THEME" })).toMatch(/versión/);
+    expect(explainHostToFrameRejection({ v: PORTFOLIO_MESSAGE_VERSION, channel: "portfolio", type: "DROP_TABLE" })).toMatch(/tipo desconocido/);
+    expect(explainHostToFrameRejection({ v: PORTFOLIO_MESSAGE_VERSION, channel: "portfolio", type: "THEME", theme: "blue" })).toMatch(/esquema/);
+  });
+
+  it("el frame aplica appearance, responde sondas y emite mensajes inválidos que el host rechaza", () => {
+    const { win, parent, emit } = createFrameWindow();
+    const conn = connectToHost({ frameId: "svelte", sections: [], win, hostOrigin: HOST });
+    emit(createMessage({ type: "HOST_READY", frameId: "svelte", theme: "light", appearance }));
+    expect(document.documentElement.getAttribute("data-density")).toBe("compact");
+    expect(document.documentElement.getAttribute("data-radius")).toBe("round");
+
+    emit(createMessage({ type: "PROBE", frameId: "svelte", probe: "state", nonce: 7 }));
+    const result = parent.postMessage.mock.calls.map(([m]) => m).find((m) => m.type === "PROBE_RESULT");
+    expect(result).toMatchObject({ nonce: 7, ok: true });
+    expect(result.detail).toContain("density=compact");
+
+    emit(createMessage({ type: "PROBE", frameId: "svelte", probe: "emit-invalid-schema", nonce: 8 }));
+    const invalid = parent.postMessage.mock.calls.map(([m]) => m).find((m) => m.type === "RESIZE" && m.height === -1);
+    expect(invalid).toBeDefined();
+    expect(isFrameToHostMessage(invalid)).toBe(false);
+
+    emit({ v: PORTFOLIO_MESSAGE_VERSION, channel: "portfolio", type: "THEME", theme: "blue" });
+    const rejected = parent.postMessage.mock.calls.map(([m]) => m).find((m) => m.type === "FRAME_REJECTED");
+    expect(rejected).toMatchObject({ received: "THEME" });
+    expect(isFrameToHostMessage(rejected)).toBe(true);
+    conn.disconnect();
+  });
+});
+
+describe("configuración del visitante", () => {
+  it("coerceSettings descarta valores inválidos sin lanzar", () => {
+    expect(coerceSettings(null)).toEqual(DEFAULT_SETTINGS);
+    expect(coerceSettings({ layout: "bento", density: "huge" })).toEqual({ ...DEFAULT_SETTINGS, layout: "bento" });
+  });
+
+  it("validateSettings es estricta con versión, campos y valores", () => {
+    expect(validateSettings({ v: 1, settings: { layout: "minimal" } })).toMatchObject({ ok: true, value: { layout: "minimal" } });
+    expect(validateSettings({ v: 2, settings: {} }).ok).toBe(false);
+    expect(validateSettings({ v: 1, settings: { layout: "grid" } }).ok).toBe(false);
+    expect(validateSettings({ v: 1, settings: { __proto__x: "1" } }).ok).toBe(false);
+    expect(validateSettings("x").ok).toBe(false);
+  });
+
+  it("enlace compartible: ida y vuelta, y rechazo de valores manipulados", () => {
+    const s = { ...DEFAULT_SETTINGS, layout: "immersive" as const, contrast: "high" as const };
+    expect(decodeSettings(encodeSettings(s))).toEqual(s);
+    expect(decodeSettings("not base64!")).toBeNull();
+    expect(decodeSettings(btoa(JSON.stringify({ layout: "evil" })).replace(/=+$/, ""))).toBeNull();
+  });
+
+  it("el script sin destello aplica atributos válidos y descarta los inválidos", () => {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ layout: "workspace", density: "x" }));
+    new Function(settingsInitSnippet())();
+    expect(document.documentElement.getAttribute("data-layout")).toBe("workspace");
+    expect(document.documentElement.getAttribute("data-density")).toBe(DEFAULT_SETTINGS.density);
+    expect(document.documentElement.getAttribute("data-text-scale")).toBe("100");
+    localStorage.removeItem(SETTINGS_STORAGE_KEY);
   });
 });

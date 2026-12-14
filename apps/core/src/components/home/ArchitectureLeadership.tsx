@@ -31,7 +31,7 @@ export function LeadershipSection() {
   return (
     <Section
       id="liderazgo"
-      index="05"
+      index="06"
       eyebrow="Liderazgo técnico"
       title="Liderazgo técnico respaldado por ejemplos."
       intro={<p>Sólo prácticas con un ejemplo concreto en las fuentes. Mentoría y code reviews no figuran en la documentación y no se presentan.</p>}

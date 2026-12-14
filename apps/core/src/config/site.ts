@@ -23,25 +23,55 @@ export const FRAME_HEARTBEAT_MS = 10_000;
 /** Tiempo máximo para completar el handshake antes de mostrar el estado de error. */
 export const FRAME_HANDSHAKE_TIMEOUT_MS = 12_000;
 
-export type NavItem = { href: string; label: string; /** Rutas hijas que también lo marcan como activo. */ also?: readonly string[] };
+export type NavItem = {
+  href: string;
+  label: string;
+  /** Rutas hijas que también lo marcan como activo. */
+  also?: readonly string[];
+  /** Descripción corta para la navegación lateral y el panel contextual. */
+  hint?: string;
+};
 
 /**
- * Navegación principal: cinco destinos, en el orden en que un evaluador los busca
- * (evidencia → trayectoria → profundidad → demostración → contacto). Las anclas de la
- * portada (`/#…`) se marcan activas por scrollspy.
+ * Navegación principal, en el orden en que un evaluador técnico la recorre: evidencia
+ * (proyectos, trayectoria) → especializaciones (React primero, Angular segundo) → resto del
+ * laboratorio → inspección del sistema. Las anclas de la portada (`/#…`) se marcan por scrollspy.
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: "/projects", label: "Proyectos" },
-  { href: "/#experiencia", label: "Experiencia" },
-  { href: "/engineering", label: "Ingeniería", also: ["/architecture"] },
-  { href: "/lab", label: "Laboratorio" },
-  // Destino principal: es una de las demostraciones de criterio frontend más directas.
-  { href: "/responsive", label: "Responsive" },
-  { href: "/#contacto", label: "Contacto" },
+  { href: "/projects", label: "Proyectos", hint: "Problema, arquitectura y decisiones por proyecto" },
+  { href: "/#experiencia", label: "Experiencia", hint: "Trayectoria documentada en el CV" },
+  { href: "/lab/react", label: "React", hint: "Componentes, estado, rendimiento, resiliencia y formularios" },
+  { href: "/lab/angular", label: "Angular", hint: "Signals, DI, RxJS, formularios reactivos y rutas" },
+  { href: "/lab", label: "Laboratorio", hint: "Los cuatro microfrontends y su protocolo", also: ["/lab/vue", "/lab/svelte"] },
+  { href: "/engineering", label: "Ingeniería", hint: "Frontend, servicios, datos y ADRs", also: ["/architecture"] },
+  { href: "/cockpit", label: "Cockpit", hint: "Estado real de los microfrontends, eventos y contratos" },
 ];
 
-/** Destinos de segundo nivel: menú móvil y pie (en escritorio, CV es el CTA de cabecera). */
+/** Destinos de segundo nivel: menú móvil, barra lateral y pie (en escritorio, CV es el CTA de cabecera). */
 export const NAV_SECONDARY: readonly NavItem[] = [
-  { href: "/architecture", label: "Arquitectura y ADRs" },
-  { href: "/cv", label: "CV" },
+  { href: "/design-system", label: "Design System", hint: "Tokens y componentes inspeccionables" },
+  { href: "/ai-workflow", label: "IA en el flujo de trabajo", hint: "Dónde interviene la asistencia y dónde decide el ingeniero" },
+  { href: "/architecture", label: "Arquitectura y ADRs", hint: "Decisiones documentadas con alternativas" },
+  { href: "/responsive", label: "Responsive", hint: "Viewports reales con iframes" },
+  { href: "/settings", label: "Configuración", hint: "Layout, apariencia, accesibilidad y experiencia" },
+  { href: "/#contacto", label: "Contacto", hint: "Correo, teléfono y CV" },
+  { href: "/cv", label: "CV", hint: "Versión web e impresión" },
 ];
+
+/** Comprueba si `href` es la ruta actual o una de sus hijas. */
+export const isUnder = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+/**
+ * Entrada activa: la coincidencia más específica (así `/lab/react` marca «React» y no
+ * «Laboratorio»). Las anclas de portada se resuelven aparte, por scrollspy.
+ */
+export function matchNav(pathname: string, items: readonly NavItem[]): string | null {
+  let best: { href: string; len: number } | null = null;
+  for (const item of items) {
+    if (item.href.startsWith("/#")) continue;
+    for (const h of [item.href, ...(item.also ?? [])]) {
+      if (isUnder(pathname, h) && (!best || h.length > best.len)) best = { href: item.href, len: h.length };
+    }
+  }
+  return best?.href ?? null;
+}

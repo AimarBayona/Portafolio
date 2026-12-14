@@ -1,5 +1,6 @@
 import { isPortfolioFrameId, type PortfolioFrameId } from "./frames";
 import { isPaletteSeed, type PaletteSeed } from "./palette";
+import { isFrameAppearance, type FrameAppearance } from "./settings";
 import { isThemeMode, isThemePalette, type ThemeMode, type ThemePalette } from "./theme";
 
 /**
@@ -10,6 +11,9 @@ import { isThemeMode, isThemePalette, type ThemeMode, type ThemePalette } from "
  * `palette` (opcional en HOST_READY/THEME) también es aditivo: un frame antiguo aplica
  * sólo el modo; uno actual, modo y paleta. `custom` (semilla de la paleta personalizada,
  * tres colores hex) acompaña a `palette: "custom"`: cada frame deriva los mismos tokens.
+ * Extensiones aditivas de diagnóstico (Control Center): `appearance` (densidad, radios,
+ * movimiento, contraste… ver settings.ts), PROBE → PROBE_RESULT y FRAME_REJECTED (el frame
+ * informa de un mensaje del host que no superó su validación). Un frame previo ignora PROBE.
  */
 export const PORTFOLIO_MESSAGE_VERSION = 2 as const;
 
@@ -18,16 +22,31 @@ export const PORTFOLIO_CHANNEL = "portfolio" as const;
 
 export type FrameSection = { id: string; label: string };
 
+/**
+ * Sondas de diagnóstico que el host puede pedir a un frame. Todas recorren el canal real:
+ * - `state`: el frame responde con el tema y la apariencia que tiene aplicados.
+ * - `emit-*`: el frame envía a propósito un mensaje inválido; la validación real del host lo rechaza.
+ * - `throw-error`: el frame lanza un error no capturado; su listener global lo reporta como FRAME_ERROR.
+ */
+export const PROBE_KINDS = ["state", "emit-invalid-schema", "emit-bad-version", "emit-unknown-type", "throw-error"] as const;
+export type ProbeKind = (typeof PROBE_KINDS)[number];
+
+export function isProbeKind(value: unknown): value is ProbeKind {
+  return typeof value === "string" && (PROBE_KINDS as readonly string[]).includes(value);
+}
+
 type Envelope = { v: typeof PORTFOLIO_MESSAGE_VERSION; channel: typeof PORTFOLIO_CHANNEL };
 
 /** Host → Frame */
 export type HostToFrameMessage = Envelope &
   (
-    | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed }
-    | { type: "THEME"; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed }
+    | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed; appearance?: FrameAppearance }
+    | { type: "THEME"; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed; appearance?: FrameAppearance }
     | { type: "NAVIGATE"; section: string }
     /** Latido del host: el frame debe contestar FRAME_PONG con el mismo `nonce`. */
     | { type: "FRAME_PING"; frameId: PortfolioFrameId; nonce: number }
+    /** Diagnóstico: el frame contesta PROBE_RESULT con el mismo `nonce`. */
+    | { type: "PROBE"; frameId: PortfolioFrameId; probe: ProbeKind; nonce: number }
   );
 
 /** Frame → Host */
@@ -41,6 +60,9 @@ export type FrameToHostMessage = Envelope &
     | { type: "FRAME_PONG"; frameId: PortfolioFrameId; nonce: number }
     /** El frame se descarga (navegación, recarga, cierre): el host pasa a DISCONNECTED. */
     | { type: "FRAME_DISCONNECT"; frameId: PortfolioFrameId; reason: string }
+    | { type: "PROBE_RESULT"; frameId: PortfolioFrameId; probe: ProbeKind; nonce: number; ok: boolean; detail: string }
+    /** Un mensaje del host con el canal del portafolio no superó la validación del frame. */
+    | { type: "FRAME_REJECTED"; frameId: PortfolioFrameId; received: string; reason: string }
   );
 
 export type PortfolioMessage = HostToFrameMessage | FrameToHostMessage;
@@ -97,6 +119,10 @@ function isOptionalSeed(value: unknown): boolean {
   return value === undefined || isPaletteSeed(value);
 }
 
+function isOptionalAppearance(value: unknown): boolean {
+  return value === undefined || isFrameAppearance(value);
+}
+
 function hasEnvelope(data: unknown): data is Record<string, unknown> {
   return (
     isRecord(data) &&
@@ -110,16 +136,32 @@ export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage 
   if (!hasEnvelope(data)) return false;
   switch (data["type"]) {
     case "HOST_READY":
-      return isPortfolioFrameId(data["frameId"]) && isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]) && isOptionalSeed(data["custom"]);
+      return isPortfolioFrameId(data["frameId"]) && isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]) && isOptionalSeed(data["custom"]) && isOptionalAppearance(data["appearance"]);
     case "THEME":
-      return isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]) && isOptionalSeed(data["custom"]);
+      return isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]) && isOptionalSeed(data["custom"]) && isOptionalAppearance(data["appearance"]);
     case "NAVIGATE":
       return isSectionId(data["section"]);
     case "FRAME_PING":
       return isPortfolioFrameId(data["frameId"]) && isNonce(data["nonce"]);
+    case "PROBE":
+      return isPortfolioFrameId(data["frameId"]) && isProbeKind(data["probe"]) && isNonce(data["nonce"]);
     default:
       return false;
   }
+}
+
+const HOST_TYPES = ["HOST_READY", "THEME", "NAVIGATE", "FRAME_PING", "PROBE"];
+
+/**
+ * Motivo legible por el que un dato no es un HostToFrameMessage válido, o `null` si lo es
+ * o si no pertenece al canal del portafolio (tráfico ajeno: se ignora sin informar).
+ */
+export function explainHostToFrameRejection(data: unknown): string | null {
+  if (!isRecord(data) || data["channel"] !== PORTFOLIO_CHANNEL) return null;
+  if (isHostToFrameMessage(data)) return null;
+  if (data["v"] !== PORTFOLIO_MESSAGE_VERSION) return `versión de protocolo incompatible (v${String(data["v"])})`;
+  if (typeof data["type"] !== "string" || !HOST_TYPES.includes(data["type"])) return `tipo desconocido (${String(data["type"])})`;
+  return `payload de ${data["type"]} no cumple el esquema`;
 }
 
 export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage {
@@ -147,6 +189,10 @@ export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage 
       return isNonce(data["nonce"]);
     case "FRAME_DISCONNECT":
       return isShortText(data["reason"], 80);
+    case "PROBE_RESULT":
+      return isProbeKind(data["probe"]) && isNonce(data["nonce"]) && typeof data["ok"] === "boolean" && isShortText(data["detail"], 300);
+    case "FRAME_REJECTED":
+      return isShortText(data["received"], 40) && isShortText(data["reason"], 200);
     default:
       return false;
   }

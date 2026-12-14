@@ -25,8 +25,18 @@ Todo mensaje viaja en un sobre común; cualquier otro dato que llegue por `messa
 | host → frame | `FRAME_PING` | `nonce` | Latido cada 10 s (`FRAME_HEARTBEAT_MS`) mientras está conectado |
 | frame → host | `FRAME_PONG` | `nonce` | Respuesta al latido (sólo el primero se muestra en el bus) |
 | frame → host | `FRAME_DISCONNECT` | `reason` | `pagehide` del frame (recarga, navegación, cierre) |
+| host → frame | `PROBE` | `probe` (lista cerrada `PROBE_KINDS`), `nonce` | Sólo desde el Cockpit, a petición del visitante |
+| frame → host | `PROBE_RESULT` | `probe`, `nonce`, `ok`, `detail` (≤ 300) | Respuesta a `PROBE`; `state` devuelve el tema y la apariencia aplicados de verdad |
+| frame → host | `FRAME_REJECTED` | `received` (≤ 40), `reason` (≤ 200) | El frame descartó un mensaje del canal `portfolio` por versión, tipo o esquema |
 
 `palette` es opcional y se valida con `isThemePalette`: un frame anterior la ignora y aplica sólo el modo; sin `palette`, el frame conserva la suya. `custom` también es opcional y se valida con `isPaletteSeed`; con `palette: "custom"` el frame deriva sus tokens con `derivePalette` (no recibe CSS, sólo tres colores validados), y al salir de `custom` elimina las propiedades inline. `FRAME_PING`/`FRAME_PONG`/`FRAME_DISCONNECT` son extensiones aditivas de v2: un frame anterior ignora `FRAME_PING` y el host sólo vigila el latido tras recibir el primer `FRAME_PONG`.
+
+### Extensiones de diagnóstico y apariencia (aditivas, ADR-008 y ADR-009)
+
+- `HOST_READY` y `THEME` aceptan `appearance?: FrameAppearance` (densidad, radios, sombras, movimiento, reducción de movimiento, contraste, escala de texto, foco y tipografía). Cada valor es un enumerado de `SETTINGS_SCHEMA`; `isFrameAppearance` exige exactamente esas claves. El frame lo aplica con `applySettingsToElement` sobre su `<html>`.
+- Sondas disponibles (`PROBE_KINDS`): `state`, `emit-invalid-schema` (RESIZE con altura -1), `emit-bad-version` (ROUTE con `v: 1`), `emit-unknown-type` (FRAME_TAKEOVER) y `throw-error` (error no capturado, que el listener global reporta como FRAME_ERROR). Ninguna ejecuta código enviado por el host.
+- `explainHostToFrameRejection(data)` devuelve el motivo legible del rechazo o `null` si el mensaje es válido o ajeno al canal; lo usan el frame (para FRAME_REJECTED) y el Contract Inspector del Cockpit.
+- Un frame con una versión anterior del cliente ignora `appearance` y `PROBE`; el host no depende de ellos para funcionar.
 
 ## Validación (en ambos extremos)
 

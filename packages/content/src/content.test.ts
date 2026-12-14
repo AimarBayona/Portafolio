@@ -100,7 +100,7 @@ describe("fragmentos de código", () => {
 
 describe("dominios de ingeniería", () => {
   it("las prácticas frontend enlazan rutas existentes del sitio", () => {
-    const routes = /^\/(architecture|responsive|lab\/(react|angular|vue|svelte)(#(overview|cases|architecture))?)$/;
+    const routes = /^\/(architecture|responsive|lab\/(react|angular|vue|svelte)(#(overview|cases|architecture|components|state|performance|resilience|forms|signals|di|rxjs|routing|dashboard))?)$/;
     for (const p of frontendPractices) {
       expect(p.demos.length, p.id).toBeGreaterThan(0);
       for (const d of p.demos) expect(d.href, `${p.id}: ${d.href}`).toMatch(routes);

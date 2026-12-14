@@ -1,6 +1,7 @@
 @import "@portfolio/design-tokens/tokens.css";
 @import "tailwindcss";
 @import "@portfolio/design-tokens/tailwind-theme.css";
+@import "./shell.css";
 
 @source "../**/*.{tsx,ts,jsx,js}";
 
