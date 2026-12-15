@@ -51,7 +51,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="container-pf flex flex-col gap-2 border-t border-border py-6 text-xs text-subtle-foreground sm:flex-row sm:justify-between">
-        <p>Contenido profesional basado exclusivamente en el CV y la carta de presentación.</p>
+        <p>Aimar Bayona Barrientos - 312 356 8798</p>
         <p className="font-mono">Next.js · React · Angular · Vue · Svelte</p>
       </div>
     </footer>
