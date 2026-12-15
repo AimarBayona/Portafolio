@@ -370,13 +370,16 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                 const dim = off || (focus && !related);
                 const ref = n.evidence === "reference";
                 const techLine = n.tech.slice(0, 2).join(" · ");
+                const lines = wrap(n.label);
+                // Texto visible = nombre accesible (WCAG 2.5.3): la línea técnica forma parte de ambos.
+                const shownTech = !b.lane && techLine && lines.length === 1 ? (techLine.length > 24 ? `${techLine.slice(0, 23)}…` : techLine) : null;
                 return (
                   <g
                     key={n.id}
                     role="button"
                     tabIndex={off ? -1 : 0}
                     aria-pressed={sel?.kind === "node" && sel.id === n.id}
-                    aria-label={`${n.label}. ${evidenceLabels[n.evidence]}.`}
+                    aria-label={`${n.label}${shownTech ? ` ${shownTech}` : ""}. ${evidenceLabels[n.evidence]}.`}
                     onClick={() => !off && select({ kind: "node", id: n.id })}
                     onKeyDown={(e) => onNodeKey(e, n.id)}
                     className="map-node cursor-pointer outline-none transition-opacity duration-300"
@@ -401,16 +404,16 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                       </text>
                     ) : (
                       <text x={b.x + 24} y={b.y + 21} className="fill-[var(--color-text)] text-[12.5px] font-semibold">
-                        {wrap(n.label).map((line, i) => (
+                        {lines.map((line, i) => (
                           <tspan key={i} x={b.x + 24} dy={i === 0 ? 0 : 15}>
-                            {line}
+                            {i < lines.length - 1 ? `${line} ` : line}
                           </tspan>
                         ))}
                       </text>
                     )}
-                    {!b.lane && techLine && wrap(n.label).length === 1 ? (
+                    {shownTech ? (
                       <text x={b.x + 24} y={b.y + 40} className="fill-[var(--color-text-muted)] font-mono text-[10px]">
-                        {techLine.length > 24 ? `${techLine.slice(0, 23)}…` : techLine}
+                        {` ${shownTech}`}
                       </text>
                     ) : null}
                   </g>

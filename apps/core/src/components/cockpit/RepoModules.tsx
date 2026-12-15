@@ -6,7 +6,7 @@ export function ArchitectureExplorer({ packages }: { packages: PackageFact[] | n
   const shared = packages.filter((p) => p.kind === "package");
   return (
     <div className="grid gap-4">
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div tabIndex={0} className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <caption className="sr-only">Workspaces del monorepo y sus dependencias</caption>
           <thead className="bg-surface-2 text-xs text-muted-foreground">

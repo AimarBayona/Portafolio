@@ -56,7 +56,7 @@ export function ThemeSync() {
           {live.length ? `${live.length} conectados.` : "Monta al menos un microfrontend en la vista general."} Cambia tema, paleta o densidad y vuelve a verificar.
         </span>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div tabIndex={0} className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[40rem] text-left font-mono text-xs">
           <caption className="sr-only">Valores aplicados en el host y en cada microfrontend</caption>
           <thead className="bg-surface-2 text-muted-foreground">
@@ -129,6 +129,7 @@ export function ContractInspector() {
         <label htmlFor="ci-json" className="sr-only">Mensaje a validar</label>
         <textarea id="ci-json" value={text} onChange={(e) => setText(e.target.value)} rows={12} spellCheck={false} className="w-full rounded-md border border-border-strong bg-background p-3 font-mono text-xs text-foreground" />
       </div>
+      <div className="grid content-start gap-3">
       <dl className="grid content-start gap-3 text-sm" aria-live="polite">
         {parseError ? (
           <div className="rounded-md border border-danger/40 bg-danger-surface p-3">
@@ -152,8 +153,9 @@ export function ContractInspector() {
             </div>
           </>
         )}
-        <dd className="text-xs text-muted-foreground">Validadores importados de @portfolio/contracts: los mismos que ejecutan el host y los cuatro frames.</dd>
       </dl>
+      <p className="text-xs text-muted-foreground">Validadores importados de @portfolio/contracts: los mismos que ejecutan el host y los cuatro frames.</p>
+      </div>
     </div>
   );
 }

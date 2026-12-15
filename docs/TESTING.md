@@ -4,21 +4,26 @@ Pirámide pragmática: la lógica sin UI se prueba en unidad; la integración en
 
 | Nivel | Qué | Dónde | Comando |
 |-------|-----|-------|---------|
-| Contrato | Esquemas de mensajes (incl. `palette`), origin/source, reintentos del handshake, sin rutas duplicadas, `disconnect`, standalone, aplicación de paleta en el frame | `packages/contracts/src/contracts.test.ts` (17) | `pnpm test` |
-| Integridad de contenido | Fuentes, evidencia, pendientes, sin métricas inventadas, ADR referenciados existentes, fragmentos `portfolio` presentes literalmente en su archivo, proyectos profesionales sin código, prácticas y recorridos coherentes con la evidencia | `packages/content/src/content.test.ts` (11) | `pnpm test` |
-| Contraste de tokens | WCAG AA de cada par texto/fondo en 3 paletas × 2 modos, paridad claro/oscuro, canales `-rgb`, muestras de `PALETTE_META` | `packages/design-tokens/test/contrast.test.mjs` (9) | `pnpm test` |
+| Contrato | Esquemas de mensajes (incl. `palette`), origin/source, reintentos del handshake, sin rutas duplicadas, `disconnect`, standalone, aplicación de paleta en el frame | `packages/contracts/src/contracts.test.ts` (28; incluye PROBE/FRAME_REJECTED/appearance y el esquema de preferencias: validación, importación, enlace compartido, script inicial) | `pnpm test` |
+| Integridad de contenido | Fuentes, evidencia, pendientes, sin métricas inventadas, ADR referenciados existentes, fragmentos `portfolio` presentes literalmente en su archivo, proyectos profesionales sin código, prácticas y recorridos coherentes con la evidencia | `packages/content/src/content.test.ts` (21) | `pnpm test` |
+| Contraste de tokens | WCAG AA de cada par texto/fondo en 3 paletas × 2 modos, paridad claro/oscuro, canales `-rgb`, muestras de `PALETTE_META` | `packages/design-tokens/test/contrast.test.mjs` (20) | `pnpm test` |
 | Unidad | Composables Vue (`useSchemaForm`, `useLocalStorage`) | `apps/vue/src/composables/composables.test.ts` (5) | `pnpm test` |
-| Unidad / componente | App, validadores, store de releases, guard `canMatch` | `apps/Angular/src/**/*.spec.ts` (10) | `pnpm test` |
+| Unidad / componente | App, rutas de cada sección, validadores, stores con signals, flujo RxJS con tiempo virtual, guards y resolvers, ámbitos de DI, extractos de código presentes literalmente en su archivo, render de cada página | `apps/Angular/src/**/*.spec.ts` (108 en 15 archivos) | `pnpm test` |
 | Tipos | TS estricto (`strict`, `noUncheckedIndexedAccess`, `strictTemplates`) | todas las apps | `pnpm lint` |
 | Integración E2E | Handshake, bus, altura, NAVIGATE→ROUTE, hash, THEME claro/oscuro desde el selector, paleta propagada (`data-palette`) y restaurada, deep link, overflow 320/375/768 (host y frame), consola limpia — por frame | `e2e/src/integration.mjs` (17 × 4) | `pnpm e2e` |
-| Responsive | Sin desbordamiento horizontal en 13 rutas (`/`, `/projects`, 3 historias, `/engineering` y sus 3 dominios, `/architecture`, `/lab`, `/responsive`, `/cv`) a 320–1920 px (8 anchos) | `e2e/src/integration.mjs --home` | `pnpm e2e` |
+| Responsive | Sin desbordamiento horizontal en 17 rutas (las 13 anteriores más `/cockpit`, `/design-system`, `/ai-workflow`, `/settings`) a 320–1920 px (8 anchos) | `e2e/src/integration.mjs --home` | `pnpm e2e` |
 | Escenarios | Formulario por esquema, borrador persistido, componentes asíncronos, ErrorBoundary→FRAME_ERROR, reactividad medida (Vue) · virtualización 10 000 filas, filtros, FLIP, `svelte:boundary`, reduced motion (Svelte) | `e2e/src/scenarios-*.mjs` (16 + 18) | `pnpm e2e` |
-| Accesibilidad | axe-core, reglas WCAG 2.0/2.1/2.2 A y AA, 8 paletas × 2 modos (`PALETTES=` para acotar), 13 rutas del host + 3 secciones de cada frame | `e2e/src/a11y.mjs` (150 auditorías) | `pnpm e2e` |
+| Accesibilidad | axe-core, reglas WCAG 2.0/2.1/2.2 A y AA, 8 paletas × 2 modos (`PALETTES=` para acotar), 17 rutas del host + todas las secciones que declara cada frame (React 7, Angular 10, Vue 3, Svelte 3) | `e2e/src/a11y.mjs` (150 auditorías) | `pnpm e2e` |
 | Rendimiento | FCP, LCP, TBT, CLS, JS transferido con CPU 4× y red lenta | `e2e/src/vitals.mjs` | `pnpm e2e:vitals` |
+| Informe | Ejecuta pruebas unitarias + lint y escribe `docs/testing/quality-report.json` (Quality Center del Cockpit) | `scripts/quality-report.mjs` | `pnpm quality` |
 
 `pnpm e2e` requiere el ecosistema en marcha (`pnpm dev`). Para otros puertos: `HOST_URL` y `NEXT_PUBLIC_FRAME_URL_*`.
 
 ## Resultados de la última ejecución
+
+Ver [docs/testing/QUALITY_REPORT.md](testing/QUALITY_REPORT.md) (2026-12-14). Lo que sigue es la ronda anterior, conservada como histórico.
+
+## Ronda anterior
 
 - `pnpm lint`: 7/7 tareas. `pnpm test`: 7/7 tareas (52 tests: contenido 11 · contratos 17 · tokens 9 · Vue 5 · Angular 10). `pnpm build`: 7/7 tareas.
 - E2E integración: 4 frames × handshake, bus, altura, NAVIGATE→ROUTE, tema y paleta, overflow — todas OK. Overflow del host: 13 rutas × 8 anchos sin desbordamiento. Escenarios Vue y Svelte: OK.

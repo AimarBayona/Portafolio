@@ -33,7 +33,7 @@ export function CodeViewer({ files, label }: { files: SourceFile[]; label: strin
             <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
               src/{f.path} · {note}
             </p>
-            <pre className="pf-code mt-2 max-h-[32rem] overflow-auto text-xs">
+            <pre tabIndex={0} className="pf-code mt-2 max-h-[32rem] overflow-auto text-xs">
               <code>{text}</code>
             </pre>
           </Tabs.Panel>

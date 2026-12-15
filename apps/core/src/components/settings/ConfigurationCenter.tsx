@@ -213,7 +213,7 @@ function LiveAttributes() {
   return (
     <div className="rounded-lg border border-border bg-surface">
       <p className="eyebrow border-b border-border px-4 py-3">Estado aplicado en &lt;html&gt;</p>
-      <dl className="grid max-h-[26rem] overflow-y-auto p-2 font-mono text-xs sm:grid-cols-2">
+      <dl tabIndex={0} aria-label="Atributos data-* aplicados en html" className="grid max-h-[26rem] overflow-y-auto p-2 font-mono text-xs sm:grid-cols-2">
         {attrs.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-3 rounded-sm px-2 py-1 odd:bg-surface-2/60">
             <dt className="text-muted-foreground">{k}</dt>

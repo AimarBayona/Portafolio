@@ -33,11 +33,11 @@ function Specimen({ spec, controls, preview, props, code }: { spec: Spec; contro
         <div className="grid content-start gap-3 border-t border-border p-4 lg:border-l lg:border-t-0">
           <div>
             <p className="eyebrow">Props actuales</p>
-            <pre className="mt-1 overflow-x-auto rounded-sm bg-background p-2 font-mono text-[0.6875rem] text-foreground">{JSON.stringify(props, null, 2)}</pre>
+            <pre tabIndex={0} className="mt-1 overflow-x-auto rounded-sm bg-background p-2 font-mono text-[0.6875rem] text-foreground">{JSON.stringify(props, null, 2)}</pre>
           </div>
           <div>
             <p className="eyebrow">Uso</p>
-            <pre className="mt-1 overflow-x-auto rounded-sm bg-background p-2 font-mono text-[0.6875rem] text-foreground">{code}</pre>
+            <pre tabIndex={0} className="mt-1 overflow-x-auto rounded-sm bg-background p-2 font-mono text-[0.6875rem] text-foreground">{code}</pre>
           </div>
           <div>
             <p className="eyebrow">Accesibilidad</p>

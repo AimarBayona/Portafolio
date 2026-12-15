@@ -20,7 +20,11 @@ let total = 0;
 async function audit(page, label) {
   // El contraste se mide en estado estable: se espera a que acaben las transiciones CSS en curso
   // (p. ej. el botón de sección que se activa al llegar ROUTE). Las animaciones infinitas no cuentan.
-  await page.waitForFunction(() => document.getAnimations().every((a) => !(a instanceof CSSTransition) || a.playState !== "running"), null, { timeout: 5000 }).catch(() => {});
+  // Se mide el estado final: transiciones y animaciones finitas (p. ej. la entrada de una fila del bus) terminadas.
+  // Las infinitas (esqueletos, indicadores) no terminan nunca y no alteran el color del texto.
+  await page
+    .waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity), null, { timeout: 5000 })
+    .catch(() => {});
   await page.addScriptTag({ content: AXE });
   const res = await page.evaluate(async (tags) => {
     // eslint-disable-next-line no-undef

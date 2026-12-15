@@ -1,0 +1,38 @@
+# Changelog
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones son del ecosistema completo; el protocolo postMessage tiene su propia versión (`PORTFOLIO_MESSAGE_VERSION`, sigue en 2).
+
+## [Sin publicar] — 2026-12-14
+
+### Añadido
+
+- **Composiciones del sitio** (ADR-007): editorial, workspace, bento, minimal, corporativa e inmersiva, descritas por el contrato `LayoutStrategy`. Cambiar de composición no desmonta `<main>` ni reinicia un microfrontend abierto.
+- **Centro de Configuración** (`/settings`, ADR-008): composición, modo y 8 paletas, tipografía, densidad, radios, sombras, velocidad de animación, efectos, reducción de movimiento, contraste alto, escala de texto, foco reforzado, transiciones, diagramas, modo de inspección y modo lectura. Exportar e importar JSON con validación estricta, enlace compartible (`?cfg=`) con vista previa antes de guardar, restablecer.
+- Esquema de preferencias en `@portfolio/contracts` (`settings.ts`): validación, codificación base64url, script previo al pintado generado desde el esquema.
+- Navegación jerárquica: barra lateral por grupos (workspace), panel de contexto, índice desplegable, cápsula flotante (inmersiva), barra de contacto (corporativa).
+- **Cockpit de ingeniería** (`/cockpit`), 11 módulos: System Overview, Microfrontend Control Center, Event Stream, Contract Inspector, Theme Synchronization, Performance Monitor, Error Simulator, Component Inspector, Responsive Inspector, Architecture Explorer y Quality Center.
+- Protocolo (aditivo, ADR-009): `appearance` opcional en HOST_READY/THEME; mensajes PROBE, PROBE_RESULT y FRAME_REJECTED; `explainHostToFrameRejection`.
+- `useFrameBridge`: métricas medidas (handshake, RTT, enviados, recibidos, rechazados por host y frame, descartados), partición simulada, envío de mensajes crudos, sondas, descarga real del frame.
+- **React Engineering Lab** (`apps/React`): 7 secciones con Preview / Inspector / Implementación — componentes, estado (Context frente a store externo), rendimiento medido con Profiler y virtualización, resiliencia, formularios con esquema tipado, arquitectura generada desde `src/`.
+- **Angular Enterprise Lab** (`apps/Angular`): 10 secciones como rutas lazy — componentes, signals, inyección de dependencias, RxJS, formularios reactivos, routing y guards, dashboard; 108 pruebas, incluida una que falla si un extracto de código deja de existir en su archivo.
+- **Design System Explorer** (`/design-system`): tokens con valor calculado en vivo y su proyección a Tailwind y Bootstrap extraída de los puentes; galería de 11 componentes y patrones con props en vivo y notas de accesibilidad.
+- **IA en el flujo de trabajo** (`/ai-workflow`): reglas de uso y un caso documentado (propuesta, problemas encontrados, cambios, validación, decisión).
+- `pnpm quality` (`scripts/quality-report.mjs`): ejecuta pruebas y lint y escribe `docs/testing/quality-report.json`.
+- `/llms.txt` generado desde el modelo de contenido; nodo JSON-LD `WebSite`; rutas nuevas en el sitemap.
+- Documentación: AGENTS.md, docs/architecture/, docs/audit/, docs/decisions/, docs/testing/QUALITY_REPORT.md; ADR-007, ADR-008 y ADR-009.
+
+### Cambiado
+
+- Portada: textos genéricos sustituidos por enunciados concretos y respaldados («Problema, decisión y evidencia, proyecto por proyecto», «Cada tecnología, con la organización donde se usó»…); el enfoque de trabajo enlaza a evidencia (proyecto SURA, laboratorio React, dominio backend).
+- Navegación principal: React y Angular como accesos propios, Cockpit en la navegación primaria; Design System, IA, Configuración en la secundaria.
+- tokens.css responde a las preferencias del visitante (densidad, radios, sombras, tipografía, escala de texto, movimiento, contraste, foco).
+- Las transiciones de tema y los efectos decorativos respetan las preferencias de movimiento y efectos además de `prefers-reduced-motion`.
+- Pruebas E2E: recorren las secciones que declara cada frame en lugar de asumir «Casos técnicos»; nuevas rutas en el barrido de overflow y en axe; axe espera también a las animaciones finitas antes de medir contraste.
+- Turborepo: el build del host incluye en su hash el informe de calidad y los `package.json` del monorepo que lee en build.
+
+### Corregido
+
+- Angular: los hijos de `.d-grid` tomaban el ancho de un `<pre>` y desbordaban 205–623 px entre 320 y 768 px.
+- Portada a 320 px: un tooltip centrado ensanchaba el documento 25 px (`overflow-x: clip` en `<main>`).
+- E2E Svelte: la prueba buscaba la etiqueta «Buscar por código o cliente», que no existe (es «… o proyecto»).
+- Accesibilidad (axe): nombre accesible de los nodos del mapa Full Stack alineado con su texto visible (WCAG 2.5.3); `<dl>` del Contract Inspector con grupos válidos; regiones desplazables enfocables por teclado (Design System, Configuración, Cockpit, laboratorio React).

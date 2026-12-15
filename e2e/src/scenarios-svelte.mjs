@@ -28,7 +28,7 @@ ok((await bus()).includes("virtual-list-scroll"), "INTERACTION virtual-list-scro
 await f.getByLabel("Buscar por código o proyecto").fill("BLD-00042");
 await page.waitForTimeout(200);
 ok((await f.locator('[aria-label="Lista virtualizada de compilaciones"] li').count()) === 1, "filtro por código devuelve una fila");
-await f.getByLabel("Buscar por código o cliente").fill("");
+await f.getByLabel("Buscar por código o proyecto").fill("");
 await f.getByLabel("Estado").selectOption("fallida");
 await page.waitForTimeout(200);
 const statuses = await f.locator('[aria-label="Lista virtualizada de compilaciones"] li span.rounded-full').allInnerTexts();

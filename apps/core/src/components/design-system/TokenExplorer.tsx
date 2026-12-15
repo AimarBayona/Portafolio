@@ -61,7 +61,7 @@ export function TokenExplorer({ tokens }: { tokens: TokenFact[] | null }) {
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="radius, bs-primary, foreground…" className="min-h-10 rounded-md border border-border-strong bg-background px-2 text-sm text-foreground" />
         </label>
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div tabIndex={0} className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[46rem] text-left text-sm">
           <caption className="sr-only">Tokens, valor calculado y correspondencia con Tailwind y Bootstrap</caption>
           <thead className="bg-surface-2 text-xs text-muted-foreground">

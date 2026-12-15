@@ -39,6 +39,8 @@ pnpm e2e:vitals # contra `next start` del core: LCP, TBT, CLS con CPU 4×
 
 Por app: `pnpm --filter @portfolio/<core|react|vue|svelte|angular> dev`.
 
+`pnpm quality` ejecuta las pruebas unitarias y el lint y escribe `docs/testing/quality-report.json`, que el Quality Center del Cockpit publica en el siguiente build.
+
 ## Variables de entorno
 
 | Variable | Dónde | Por defecto | Uso |
@@ -59,7 +61,12 @@ No hay secretos: todas las variables son públicas por diseño. Ver [docs/DEPLOY
 - [docs/TESTING.md](docs/TESTING.md) — estrategia de pruebas, resultados y presupuestos de rendimiento.
 - [docs/SECURITY.md](docs/SECURITY.md) — CSP, aislamiento de iframes, validación de mensajes, privacidad.
 - [docs/DEPLOY.md](docs/DEPLOY.md) — despliegue, entornos y CI/CD.
-- ADRs: definidos en `packages/content/src/adr.ts` y publicados en `/architecture`.
+- [docs/architecture/SYSTEM_OVERVIEW.md](docs/architecture/SYSTEM_OVERVIEW.md) — workspaces, rutas, flujo de preferencias y observabilidad.
+- [docs/architecture/LAYOUT_STRATEGIES.md](docs/architecture/LAYOUT_STRATEGIES.md) — las seis composiciones y cómo conservan el estado.
+- [docs/testing/QUALITY_REPORT.md](docs/testing/QUALITY_REPORT.md) — resultados de la última verificación.
+- [docs/audit/](docs/audit/) — auditoría inicial y final de esta evolución.
+- [docs/decisions/README.md](docs/decisions/README.md) — índice de ADR (fuente: `packages/content/src/adr.ts`, publicados en `/architecture`).
+- [AGENTS.md](AGENTS.md) — guía operativa para agentes de código; [CHANGELOG.md](CHANGELOG.md).
 
 ## Reglas del repositorio
 

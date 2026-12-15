@@ -75,7 +75,7 @@ export default function ArchitectureSection() {
               {open.code === null ? (
                 <div role="status" aria-label="Cargando archivo" className="pf-skeleton h-64" />
               ) : (
-                <pre className="pf-code max-h-[36rem] overflow-auto text-xs">
+                <pre tabIndex={0} className="pf-code max-h-[36rem] overflow-auto text-xs">
                   <code>{open.code}</code>
                 </pre>
               )}
@@ -98,7 +98,7 @@ export default function ArchitectureSection() {
             </Card>
           ))}
         </div>
-        <pre className="pf-code text-xs">{`features/*  ──►  shared/*  ──►  react, APIs del navegador
+        <pre tabIndex={0} className="pf-code text-xs">{`features/*  ──►  shared/*  ──►  react, APIs del navegador
 features/*  ──►  host/context (useHost)  ──►  @portfolio/contracts
 App.tsx     ──►  features/*/…Section (React.lazy)`}</pre>
       </section>

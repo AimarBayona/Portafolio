@@ -72,3 +72,11 @@ Mientras un enlace sea `null`, la interfaz lo omite (no se muestran enlaces vac�
 1. Añade el dato en el archivo correspondiente con `sources` y `evidence`.
 2. Si es una métrica, inclúyela sólo si aparece en un documento fuente; si no, deja el campo vacío y registra la ausencia en `PENDING_FIELDS`.
 3. `pnpm --filter @portfolio/content test` y `pnpm build`.
+
+## Vistas derivadas
+
+El contenido se escribe una sola vez en `packages/content`; estas vistas sólo lo seleccionan y reordenan, nunca añaden texto profesional:
+
+- `apps/core/src/components/home/compositions/home-model.ts` — perfil, experiencia actual, línea de tiempo, proyectos profesionales y demostrativos y laboratorios para las portadas bento, minimal, corporativa e inmersiva (ADR-007).
+- `apps/core/src/app/llms.txt/route.ts` — índice en texto plano para agentes; los proyectos listados como profesionales son los de `kind: "professional"`.
+- `apps/core/src/lib/structured-data.ts` — JSON-LD `ProfilePage`, `Person` (sólo tecnologías con evidencia `professional` en `knowsAbout`) y `WebSite`.

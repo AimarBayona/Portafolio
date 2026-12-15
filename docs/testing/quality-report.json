@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-14T23:37:06.024Z",
-  "commit": "0623348",
+  "generatedAt": "2026-12-15T00:04:53.199Z",
+  "commit": "3363d2b",
   "node": "v24.15.0",
   "checks": [
     {
@@ -8,7 +8,7 @@
       "label": "Contratos (unit + contract)",
       "command": "pnpm --filter @portfolio/contracts test",
       "status": "passed",
-      "durationMs": 3329,
+      "durationMs": 5365,
       "summary": "28 passed (28)"
     },
     {
@@ -16,7 +16,7 @@
       "label": "Modelo de contenido",
       "command": "pnpm --filter @portfolio/content test",
       "status": "passed",
-      "durationMs": 1953,
+      "durationMs": 1524,
       "summary": "21 passed (21)"
     },
     {
@@ -24,7 +24,7 @@
       "label": "Contraste de paletas (WCAG AA)",
       "command": "pnpm --filter @portfolio/design-tokens test",
       "status": "passed",
-      "durationMs": 1417,
+      "durationMs": 1155,
       "summary": "20 pruebas superadas"
     },
     {
@@ -32,7 +32,7 @@
       "label": "Angular (vitest)",
       "command": "pnpm --filter @portfolio/angular test",
       "status": "passed",
-      "durationMs": 19555,
+      "durationMs": 27048,
       "summary": "108 passed (108)"
     },
     {
@@ -40,7 +40,7 @@
       "label": "Vue (vitest)",
       "command": "pnpm --filter @portfolio/vue test",
       "status": "passed",
-      "durationMs": 3408,
+      "durationMs": 4659,
       "summary": "5 passed (5)"
     },
     {
@@ -48,7 +48,7 @@
       "label": "Lint y tipos (los cinco frameworks y paquetes)",
       "command": "pnpm lint",
       "status": "passed",
-      "durationMs": 24445,
+      "durationMs": 31828,
       "summary": "7 successful, 7 total"
     }
   ]

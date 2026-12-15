@@ -101,7 +101,7 @@ export function Panel({ title, children, actions }: { title: string; children: R
 /** Vista JSON de sólo lectura con scroll propio. */
 export function JsonView({ value, label }: { value: unknown; label: string }) {
   return (
-    <pre aria-label={label} className="pf-code max-h-64 overflow-auto text-xs">
+    <pre tabIndex={0} aria-label={label} className="pf-code max-h-64 overflow-auto text-xs">
       <code>{JSON.stringify(value, null, 2)}</code>
     </pre>
   );

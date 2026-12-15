@@ -43,7 +43,7 @@ export function SystemOverview() {
           </button>
         ) : null}
       </div>
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div tabIndex={0} className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full min-w-[44rem] text-left text-sm">
           <caption className="sr-only">Estado de las aplicaciones del ecosistema</caption>
           <thead className="bg-surface-2 text-xs text-muted-foreground">
@@ -337,7 +337,7 @@ export function EventList({ entries, compact = false, frameOf }: { entries: LogE
               </summary>
               <div className="px-2 pb-2">
                 {e.origin ? <p className="truncate text-subtle-foreground">origin {e.origin}</p> : null}
-                {e.payload ? <pre className="mt-1 max-h-48 overflow-auto rounded-sm border border-border bg-background p-2 text-[0.625rem] leading-relaxed text-foreground">{e.payload}</pre> : <p className="text-subtle-foreground">Sin payload (evento local).</p>}
+                {e.payload ? <pre tabIndex={0} className="mt-1 max-h-48 overflow-auto rounded-sm border border-border bg-background p-2 text-[0.625rem] leading-relaxed text-foreground">{e.payload}</pre> : <p className="text-subtle-foreground">Sin payload (evento local).</p>}
               </div>
             </details>
           </li>
