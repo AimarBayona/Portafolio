@@ -469,22 +469,18 @@ html[data-ambient="gradient"] .ambient-layer {
     radial-gradient(40vmax 30vmax at 100% 0%, color-mix(in srgb, var(--color-primary-ink) 7%, transparent), transparent 70%);
 }
 
-/* Aurora: un degradado cónico desenfocado que gira muy despacio (sólo transform). */
+/* Aurora: tres focos radiales (ya difusos por sí mismos, sin filter) que giran muy despacio.
+   Sólo transform sobre una capa propia: el compositor la mueve sin repintar. */
 html[data-ambient="aurora"] .ambient-layer::before {
   content: "";
   position: absolute;
   inset: -35%;
-  background: conic-gradient(
-    from 0deg,
-    color-mix(in srgb, var(--color-primary) 20%, transparent),
-    transparent 22%,
-    color-mix(in srgb, var(--color-evidence-demo) 16%, transparent) 45%,
-    transparent 68%,
-    color-mix(in srgb, var(--color-primary-ink) 12%, transparent) 85%,
-    color-mix(in srgb, var(--color-primary) 20%, transparent)
-  );
-  filter: blur(90px);
+  background:
+    radial-gradient(38% 30% at 30% 30%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent 70%),
+    radial-gradient(34% 28% at 72% 40%, color-mix(in srgb, var(--color-evidence-demo) 15%, transparent), transparent 70%),
+    radial-gradient(36% 30% at 45% 75%, color-mix(in srgb, var(--color-primary-ink) 11%, transparent), transparent 70%);
   animation: ambient-spin 90s linear infinite;
+  will-change: transform;
 }
 @keyframes ambient-spin {
   to {
@@ -638,4 +634,39 @@ html[data-layout="custom"][data-nav="floating"] .customizer-launcher {
 }
 html[data-reading="on"] .customizer-launcher {
   display: none;
+}
+
+/* ==========================================================================
+   Fluidez
+   ========================================================================== */
+
+/* Con un fondo animado detrás, backdrop-filter recalcularía el desenfoque en cada fotograma:
+   la cabecera, la cápsula y la barra flotante pasan a fondo opaco. */
+html:is([data-ambient="bubbles"], [data-ambient="aurora"]) :is(.site-header[data-scrolled], .site-header-inner, .shell-floating) {
+  backdrop-filter: none;
+}
+html:is([data-ambient="bubbles"], [data-ambient="aurora"]) .site-header[data-scrolled] {
+  background: var(--color-background);
+}
+html:is([data-ambient="bubbles"], [data-ambient="aurora"]) :is(.site-header[data-scrolled] .site-header-inner, .shell-floating) {
+  background-color: var(--color-surface);
+}
+
+/* Documento incrustado (vistas previas de /settings y /responsive, ver data-embedded en
+   ThemeProvider): sólo el resultado final. Sin capas decorativas, sin personalizador y sin
+   animaciones, para que dos o tres copias del sitio no compitan con la página que las aloja. */
+html[data-embedded] :is(.ambient-layer, .customizer, .customizer-launcher, .reading-progress) {
+  display: none !important;
+}
+html[data-embedded] *,
+html[data-embedded] *::before,
+html[data-embedded] *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+}
+html[data-embedded] .reveal {
+  opacity: 1 !important;
+  transform: none !important;
 }

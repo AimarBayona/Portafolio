@@ -4,6 +4,13 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar] — 2026-12-15
 
+### Cambiado (quinta entrega · fluidez)
+
+- **Vista previa dual bajo demanda**: /settings ya no carga dos copias del sitio al abrirse. Se activan con «Cargar vista previa», la segunda espera a la primera y «Detener» las descarga. Con producción, /settings pasa de 128 a 43 peticiones, de ~6 900 a ~1 500 nodos DOM y de 13 a 7 MB de heap; en desarrollo dejaba de responder (hasta 60 s) porque cada iframe compilaba rutas en paralelo.
+- **Modo incrustado** (`data-embedded`, fijado por el script de tema cuando la página está dentro de un iframe): las vistas previas de /settings y /responsive no pintan fondo ambiental, personalizador, scramble, foco del puntero ni animaciones.
+- **Estado de carga por ruta** (`app/loading.tsx`): al pulsar un enlace aparece un esqueleto al instante en lugar de dejar la página congelada mientras llega la siguiente.
+- Efectos más baratos: el revelado progresivo ya no anima `filter: blur` (sólo opacity y transform) y la entrada de página dura `--motion-base`; la aurora usa focos radiales sin `filter: blur(90px)`; con burbujas o aurora, la cabecera y la barra flotante prescinden de `backdrop-filter`, que se recalculaba en cada fotograma.
+
 ### Añadido (cuarta entrega)
 
 - **Personalizador**: elegir Personalizado abre un panel flotante (Popover API, no modal) que sigue abierto al navegar. Agrupa estructura, estilo (modo, paleta, tipografía, radios, densidad, sombras), movimiento y efectos. **Aleatorio** compone una combinación coherente de diseño, tema, tipografía, movimiento y efectos sin tocar la accesibilidad; **Deshacer** vuelve a la anterior. Un lanzador flotante lo reabre.
