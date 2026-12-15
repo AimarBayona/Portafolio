@@ -38,6 +38,19 @@ type LayoutStrategy = {
 
 `width` (contained 76 rem · wide 96 rem) aplica a todas. Personalizado no tiene CSS propio: cada pieza reutiliza la regla de la estrategia que la define con selectores `:is()`.
 
+### Personalizador
+
+Elegir Personalizado abre `Customizer` (`components/settings/Customizer.tsx`): un panel flotante no modal (Popover API, `popover="manual"`) montado en el layout raíz, así que sigue abierto al navegar. Agrupa estructura (`nav`, `header`, `home`, `width`), estilo (modo, paleta, tipografía, radios, densidad, sombras), movimiento y efectos (`ambient`, `accent`, `effects`).
+
+- **Aleatorio** compone una combinación coherente (la portada de capítulos va siempre con la cápsula flotante) y nunca cambia contraste, tamaño de texto, movimiento reducido ni foco.
+- **Deshacer** vuelve a la combinación anterior.
+- Cada cambio se aplica dentro de una View Transition (`settings/view-transition.ts`); el panel tiene su propio `view-transition-name` para no quedar debajo de las tarjetas durante la animación.
+- Con el panel cerrado, un lanzador flotante lo reabre (sobre la cápsula flotante si la navegación es `floating`).
+
+### Fondo ambiental y detalles
+
+`data-ambient` (`gradient`, `bubbles`, `aurora`) pinta una capa fija detrás del contenido (`components/ui/ambient-layer.tsx`, sólo CSS). `data-accent` añade titulares en degradado entre dos colores de texto AA o un halo de la paleta en las tarjetas interactivas. Ninguno cambia la estructura ni la composición; ambos se apagan con `effects=none` o en modo lectura, y las burbujas y la aurora quedan quietas con movimiento reducido.
+
 ## Cómo se evita perder estado
 
 1. Todas las piezas del shell (`SiteHeader`, `SiteSidebar`, `ContextPanel`, `FloatingNav`) se renderizan siempre en la misma posición del árbol de `app/layout.tsx`. El CSS sobre `html[data-layout]` decide cuáles se ven.

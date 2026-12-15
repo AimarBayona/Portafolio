@@ -28,6 +28,8 @@ type SettingsContextValue = {
   /** Subconjunto que viaja a los microfrontends en THEME (`appearance`). */
   appearance: FrameAppearance;
   set: <K extends SettingKey>(key: K, value: PortfolioSettings[K]) => void;
+  /** Varios campos en una sola escritura (aleatorio, deshacer): un único render y un único evento. */
+  setMany: (patch: Partial<PortfolioSettings>) => void;
   reset: () => void;
   exportJson: (theme?: Record<string, unknown>) => string;
   importJson: (text: string) => ImportResult;
@@ -122,6 +124,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [shared],
   );
 
+  const setMany = useCallback(
+    (patch: Partial<PortfolioSettings>) => {
+      if (shared) {
+        setShared({ ...shared, ...patch });
+        return;
+      }
+      persist({ ...parse(readRaw()), ...patch });
+    },
+    [shared],
+  );
+
   const reset = useCallback(() => {
     setShared(null);
     persist({ ...DEFAULT_SETTINGS });
@@ -162,8 +175,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const appearance = useMemo(() => JSON.parse(appearanceKey) as FrameAppearance, [appearanceKey]);
 
   const value = useMemo<SettingsContextValue>(
-    () => ({ settings, hydrated, appearance, set, reset, exportJson, importJson, shareUrl, shared, keepShared, discardShared }),
-    [settings, hydrated, appearance, set, reset, exportJson, importJson, shareUrl, shared, keepShared, discardShared],
+    () => ({ settings, hydrated, appearance, set, setMany, reset, exportJson, importJson, shareUrl, shared, keepShared, discardShared }),
+    [settings, hydrated, appearance, set, setMany, reset, exportJson, importJson, shareUrl, shared, keepShared, discardShared],
   );
   return (
     <SettingsContext value={value}>

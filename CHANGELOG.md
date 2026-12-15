@@ -4,6 +4,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar] — 2026-12-15
 
+### Añadido (cuarta entrega)
+
+- **Personalizador**: elegir Personalizado abre un panel flotante (Popover API, no modal) que sigue abierto al navegar. Agrupa estructura, estilo (modo, paleta, tipografía, radios, densidad, sombras), movimiento y efectos. **Aleatorio** compone una combinación coherente de diseño, tema, tipografía, movimiento y efectos sin tocar la accesibilidad; **Deshacer** vuelve a la anterior. Un lanzador flotante lo reabre.
+- **Fondo ambiental** (`data-ambient`): degradado, burbujas o aurora detrás del contenido, sólo CSS, derivados de la paleta activa y quietos con movimiento reducido.
+- **Detalles** (`data-accent`): titulares en degradado (dos colores de texto AA) o halo de la paleta en tarjetas interactivas.
+- `setMany` en el proveedor de configuración y `withViewTransition`, que agrupa configuración y tema en una sola View Transition.
+
+### Corregido (cuarta entrega)
+
+- Las tarjetas con `view-transition-name` se pintaban encima del panel durante la animación.
+- Con titulares en degradado, el efecto scramble mostraba el carácter real y el glifo a la vez (`background-clip: text`).
+
 ### Añadido (tercera entrega)
 
 - **Nueve composiciones**: a las seis estrategias se suman **G · Terminal** (monoespaciada, sin radios, navegación como rutas), **H · Split Profile** (identidad fija a la izquierda, contenido a la derecha) y **★ Personalizado**, que combina navegación (`nav`), cabecera (`header`) y portada (`home`) de las demás sin CSS propio (ADR-011). Nuevo ajuste global `width` (76 / 96 rem).

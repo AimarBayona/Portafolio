@@ -140,7 +140,9 @@ function commitTheme(mode: ThemeMode, palette: ThemePalette, seed: PaletteSeed |
   if (same) return apply(); // sólo la semilla (o nada) cambió: idempotente e instantáneo
   // Preferencias del Configuration Center: sin transiciones o sin movimiento → cambio inmediato.
   const d = root.dataset;
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || d["transitions"] === "off" || d["motion"] === "off" || d["reduceMotion"] === "always";
+  // `data-vt-batch`: el cambio ya va dentro de una View Transition de la configuración (settings/view-transition.ts).
+  const reduce =
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches || d["transitions"] === "off" || d["motion"] === "off" || d["reduceMotion"] === "always" || "vtBatch" in d;
   if (reduce) return apply();
   const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
   if (typeof doc.startViewTransition === "function") {

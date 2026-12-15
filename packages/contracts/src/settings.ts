@@ -48,6 +48,10 @@ export const SETTINGS_SCHEMA = {
   shadow: { group: "appearance", values: ["flat", "soft", "deep"], default: "soft" },
   motion: { group: "appearance", values: ["off", "fast", "normal", "slow"], default: "normal" },
   effects: { group: "appearance", values: ["none", "subtle", "full"], default: "full" },
+  /** Fondo ambiental detrás de todo el contenido: nunca cambia la estructura ni el contraste del texto. */
+  ambient: { group: "appearance", values: ["none", "gradient", "bubbles", "aurora"], default: "none" },
+  /** Detalles: texto del titular en degradado o halo de color al pasar sobre tarjetas. */
+  accent: { group: "appearance", values: ["none", "gradient", "glow"], default: "none" },
   // Accesibilidad
   reduceMotion: { group: "accessibility", values: ["system", "always"], default: "system", attr: "reduce-motion" },
   contrast: { group: "accessibility", values: ["standard", "high"], default: "standard" },

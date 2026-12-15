@@ -170,10 +170,11 @@ export const adrs: Adr[] = [
       "Sin destello: la composición se aplica antes del primer pintado",
     ],
     decision: "Un layout `custom` más cuatro claves de esquema (`nav`, `header`, `home`, `width`). Cada pieza reutiliza las reglas de la estrategia que la define mediante selectores :is() sobre los atributos de <html>; `custom` no tiene CSS propio.",
-    implementation: "`settings.ts` añade las claves (el script previo al pintado se genera del esquema, así que no cambia). `shell.css` amplía los selectores de Workspace, Minimal, Bento, Corporate e Immersive; `HomeComposer` usa `settings.home` cuando el layout es `custom`. El selector ordena la estrategia activa en primer lugar con `order` (el orden del DOM no cambia) y View Transitions.",
+    implementation: "`settings.ts` añade las claves (el script previo al pintado se genera del esquema, así que no cambia). `shell.css` amplía los selectores de Workspace, Minimal, Bento, Corporate e Immersive; `HomeComposer` usa `settings.home` cuando el layout es `custom`. El selector ordena la estrategia activa en primer lugar con `order` (el orden del DOM no cambia) y View Transitions. Elegir Personalizado abre un panel flotante no modal (Popover API, montado en el layout raíz para que siga abierto al navegar) con estructura, estilo, movimiento y efectos, «Aleatorio» (combinación coherente que nunca toca accesibilidad) y «Deshacer».",
     advantages: [
       "Combinaciones nuevas sin código nuevo: 4 × 3 × 5 × 2 variantes con las mismas piezas",
       "Las estrategias cerradas siguen intactas y probadas",
+      "El visitante compone viendo el sitio real detrás del panel, no una maqueta",
     ],
     limitations: [
       "Algunas combinaciones son poco coherentes (cápsula flotante con cabecera institucional: la cabecera no se muestra)",

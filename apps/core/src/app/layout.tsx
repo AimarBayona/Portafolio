@@ -4,9 +4,11 @@ import { profile } from "@portfolio/content";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ContextPanel, FloatingNav, SiteSidebar } from "@/components/layout/ShellNavigation";
+import { Customizer } from "@/components/settings/Customizer";
 import { SettingsProvider } from "@/components/settings/SettingsProvider";
 import { settingsInitSnippet } from "@portfolio/contracts";
 import { ThemeProvider, themeInitScript } from "@/components/theme/ThemeProvider";
+import { AmbientLayer } from "@/components/ui/ambient-layer";
 import { PointerSpotlight } from "@/components/ui/pointer-spotlight";
 import { SITE_URL } from "@/config/site";
 import { personJsonLd } from "@/lib/structured-data";
@@ -72,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <ThemeProvider>
           <SettingsProvider>
+            <AmbientLayer />
             <PointerSpotlight />
             {/*
               Shell común a las nueve estrategias de composición (config/layouts.ts). Todas las
@@ -92,6 +95,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </div>
             </div>
             <FloatingNav />
+            <Customizer />
           </SettingsProvider>
         </ThemeProvider>
       </body>

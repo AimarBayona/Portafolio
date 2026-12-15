@@ -438,3 +438,204 @@ html:is([data-layout="immersive"], [data-layout="custom"]):has(.immersive-home) 
     transform: translateX(1.5rem);
   }
 }
+
+/* ==========================================================================
+   Fondo ambiental (data-ambient) y detalles (data-accent).
+   Capas decorativas detrás del contenido: la estructura, la composición y el
+   contraste del texto no cambian. Todo deriva de la paleta activa.
+   ========================================================================== */
+.ambient-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+html:is([data-ambient="gradient"], [data-ambient="bubbles"], [data-ambient="aurora"]):not([data-effects="none"], [data-reading="on"]) .ambient-layer {
+  display: block;
+}
+/* El hero pinta su propio fondo opaco: con capa ambiental, deja ver lo que hay detrás. */
+html:is([data-ambient="gradient"], [data-ambient="bubbles"], [data-ambient="aurora"]):not([data-effects="none"], [data-reading="on"]) .surface-ambient {
+  background-color: transparent;
+}
+
+/* Degradado: tres focos de luz fijos en las esquinas, sin animación. */
+html[data-ambient="gradient"] .ambient-layer {
+  background:
+    radial-gradient(60vmax 45vmax at 0% 0%, color-mix(in srgb, var(--color-primary) 15%, transparent), transparent 70%),
+    radial-gradient(55vmax 45vmax at 100% 100%, color-mix(in srgb, var(--color-evidence-demo) 13%, transparent), transparent 70%),
+    radial-gradient(40vmax 30vmax at 100% 0%, color-mix(in srgb, var(--color-primary-ink) 7%, transparent), transparent 70%);
+}
+
+/* Aurora: un degradado cónico desenfocado que gira muy despacio (sólo transform). */
+html[data-ambient="aurora"] .ambient-layer::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--color-primary) 20%, transparent),
+    transparent 22%,
+    color-mix(in srgb, var(--color-evidence-demo) 16%, transparent) 45%,
+    transparent 68%,
+    color-mix(in srgb, var(--color-primary-ink) 12%, transparent) 85%,
+    color-mix(in srgb, var(--color-primary) 20%, transparent)
+  );
+  filter: blur(90px);
+  animation: ambient-spin 90s linear infinite;
+}
+@keyframes ambient-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* Burbujas: ocho esferas translúcidas que suben con una deriva lateral suave. */
+.ambient-bubble {
+  position: absolute;
+  left: var(--x);
+  bottom: -12rem;
+  display: none;
+  width: var(--s);
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 22%, transparent);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    color-mix(in srgb, #fff 45%, transparent) 0 5%,
+    color-mix(in srgb, var(--color-primary) 18%, transparent) 28%,
+    color-mix(in srgb, var(--color-primary) 5%, transparent) 68%,
+    transparent 70%
+  );
+  opacity: 0.75;
+  animation: bubble-rise var(--d) linear var(--delay) infinite;
+  will-change: transform;
+}
+html[data-ambient="bubbles"] .ambient-bubble {
+  display: block;
+}
+@keyframes bubble-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+  }
+  50% {
+    transform: translate3d(2.5vw, -60vh, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(-1.5vw, calc(-100vh - 14rem), 0) scale(1.05);
+  }
+}
+/* Sin movimiento: las burbujas quedan repartidas y quietas; la aurora, fija. */
+html:is([data-motion="off"], [data-reduce-motion="always"]) .ambient-bubble {
+  bottom: var(--y);
+  animation: none;
+}
+html:is([data-motion="off"], [data-reduce-motion="always"]) .ambient-layer::before {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ambient-bubble {
+    bottom: var(--y);
+    animation: none;
+  }
+  .ambient-layer::before {
+    animation: none;
+  }
+}
+
+/* Detalles · degradado: el titular principal de cada página pasa a tinta en degradado entre
+   dos colores de texto AA (texto y tinta primaria), así el contraste se mantiene. */
+html[data-accent="gradient"] .shell-main h1 {
+  background: linear-gradient(105deg, var(--color-text) 25%, var(--color-primary-ink) 60%, var(--color-text) 95%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+/* background-clip: text recorta el degradado con todos los glifos, también el del carácter real
+   que el efecto scramble vuelve transparente: se oculta con visibility mientras se resuelve. */
+html[data-accent="gradient"] .shell-main h1 .sc[data-s] {
+  visibility: hidden;
+}
+html[data-accent="gradient"] .shell-main h1 .sc[data-s] > .sc-o {
+  visibility: visible;
+}
+html[data-accent="gradient"] ::selection {
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+/* Detalles · halo: tarjetas interactivas con un brillo de la paleta al pasar o enfocar. */
+html[data-accent="glow"] .shell-main :is(a, label, button):is(.rounded-lg, .rounded-md) {
+  transition:
+    box-shadow var(--motion-base) var(--motion-ease-out),
+    border-color var(--motion-base) var(--motion-ease-out);
+}
+html[data-accent="glow"] .shell-main :is(a, label, button):is(.rounded-lg, .rounded-md):is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-primary) 30%, transparent),
+    0 14px 36px -14px color-mix(in srgb, var(--color-primary) 60%, transparent);
+}
+
+/* ==========================================================================
+   Personalizador (Popover API, no modal) y su lanzador flotante.
+   ========================================================================== */
+.customizer {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  width: min(23rem, calc(100vw - 1.5rem));
+  max-height: min(38rem, calc(100dvh - 6rem));
+  margin: 0;
+  z-index: var(--z-toast);
+  /* Grupo propio en las View Transitions: sin él, las tarjetas con nombre se pintarían encima
+     del panel mientras dura la animación. */
+  view-transition-name: customizer;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-base) var(--motion-ease-out),
+    transform var(--motion-base) var(--motion-ease-out),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
+}
+.customizer:not(:popover-open) {
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+}
+@starting-style {
+  .customizer:popover-open {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (max-width: 639px) {
+  .customizer {
+    inset: auto 0.75rem 0.75rem;
+    width: auto;
+    max-height: 70dvh;
+  }
+}
+.customizer-mark,
+.customizer-roll {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+}
+.customizer-roll:hover .customizer-dice {
+  transform: rotate(90deg);
+}
+.customizer-dice {
+  transition: transform var(--motion-base) var(--motion-ease-out);
+}
+.customizer-launcher {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: var(--z-raised);
+  view-transition-name: customizer-launcher;
+}
+html[data-layout="custom"][data-nav="floating"] .customizer-launcher {
+  bottom: 5.25rem;
+}
+html[data-reading="on"] .customizer-launcher {
+  display: none;
+}

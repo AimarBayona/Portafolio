@@ -16,37 +16,13 @@ import {
   type ThemePreference,
 } from "@portfolio/contracts";
 import { useEffect, useId, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
 import { LAYOUT_STRATEGIES } from "@/config/layouts";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { DualPreview } from "./DualPreview";
+import { CUSTOMIZER_ID, openCustomizer } from "./Customizer";
+import { LABELS } from "./labels";
+import { withViewTransition } from "./view-transition";
 import { useSettings } from "./SettingsProvider";
-
-/** Etiquetas y descripción de cada valor admitido por el esquema (contracts/settings.ts). */
-const LABELS: { [K in Exclude<SettingKey, "layout">]: { title: string; help?: string; options: Record<PortfolioSettings[K], string> } } = {
-  width: { title: "Ancho del contenido", options: { contained: "Contenido (76 rem)", wide: "Amplio (96 rem)" } },
-  nav: { title: "Navegación", options: { top: "Barra superior", sidebar: "Barra lateral", index: "Índice desplegable", floating: "Cápsula flotante" } },
-  header: { title: "Cabecera", help: "Con navegación superior o índice.", options: { solid: "Sólida", capsule: "Cápsula", institutional: "Institucional" } },
-  home: { title: "Portada", options: { sections: "Secciones", bento: "Bento", minimal: "Mínima", corporate: "Corporativa", immersive: "Capítulos" } },
-  sidebar: { title: "Barra lateral", help: "Workspace o Personalizado con navegación lateral.", options: { fixed: "Expandida", collapsed: "Plegada (raíl)" } },
-  aux: { title: "Panel auxiliar", help: "Panel contextual a la derecha (Workspace, ≥ 1280 px).", options: { on: "Visible", off: "Oculto" } },
-  projects: { title: "Distribución de proyectos", options: { auto: "Según layout", list: "Lista", grid: "Rejilla" } },
-  experience: { title: "Presentación de la experiencia", options: { auto: "Según layout", timeline: "Línea de tiempo completa", compact: "Compacta" } },
-  font: { title: "Tipografía", options: { geist: "Geist", serif: "Serif del sistema", system: "Sans del sistema", mono: "Monoespaciada" } },
-  density: { title: "Densidad", options: { compact: "Compacta", comfortable: "Cómoda", spacious: "Amplia" } },
-  radius: { title: "Radio de componentes", options: { square: "Recto", soft: "Suave", round: "Redondeado" } },
-  shadow: { title: "Sombras", options: { flat: "Sin sombra", soft: "Suaves", deep: "Marcadas" } },
-  motion: { title: "Animaciones", options: { off: "Desactivadas", fast: "Rápidas", normal: "Normales", slow: "Lentas" } },
-  effects: { title: "Efectos visuales", help: "Retícula, luz ambiental, foco bajo el puntero, desencriptado de títulos.", options: { none: "Ninguno", subtle: "Sutiles", full: "Completos" } },
-  reduceMotion: { title: "Movimiento reducido", options: { system: "Según el sistema", always: "Siempre" } },
-  contrast: { title: "Contraste", options: { standard: "Estándar (AA)", high: "Alto" } },
-  textScale: { title: "Tamaño de texto", options: { "90": "90 %", "100": "100 %", "112": "112 %", "125": "125 %" } },
-  focus: { title: "Indicador de foco", options: { standard: "Estándar", enhanced: "Reforzado" } },
-  transitions: { title: "Transiciones de página y tema", options: { on: "Activadas", off: "Desactivadas" } },
-  diagrams: { title: "Diagramas", options: { animated: "Animados", static: "Estáticos" } },
-  inspect: { title: "Modo de inspección técnica", help: "Muestra el componente y el archivo de cada pieza marcada.", options: { off: "Desactivado", on: "Activado" } },
-  reading: { title: "Modo lectura", help: "Sin decoración, interlineado amplio y líneas de ≤ 70 caracteres.", options: { off: "Desactivado", on: "Activado" } },
-};
 
 function Group({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
   return (
@@ -128,12 +104,7 @@ const NEW_LAYOUTS = new Set<LayoutId>(["terminal", "split", "custom"]);
 function LayoutPicker() {
   const { settings, set } = useSettings();
   const name = useId();
-  const choose = (id: LayoutId) => {
-    const apply = () => flushSync(() => set("layout", id));
-    const calm = settings.transitions === "off" || settings.reduceMotion === "always" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (calm || typeof document.startViewTransition !== "function") return apply();
-    document.startViewTransition(apply);
-  };
+  const choose = (id: LayoutId) => withViewTransition(() => set("layout", id));
   return (
     <fieldset>
       <legend className="text-sm font-medium text-foreground">
@@ -146,6 +117,9 @@ function LayoutPicker() {
             <label
               key={l.id}
               title={l.summary}
+              // Personalizado abre su panel con un clic de puntero (detail > 0). Con flechas sólo se
+              // selecciona: abrirlo robaría el foco a mitad del grupo de radios.
+              onClick={l.id === "custom" ? (e) => e.detail > 0 && openCustomizer() : undefined}
               style={{ order: checked ? -1 : undefined, viewTransitionName: `layout-card-${l.id}` }}
               className={`flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-lg border p-2.5 transition-[border-color,background-color] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring sm:p-3 ${
                 checked ? "border-foreground bg-surface-2" : "border-border bg-surface hover:border-border-strong"
@@ -158,8 +132,6 @@ function LayoutPicker() {
                 <span className="truncate text-sm font-semibold text-foreground sm:text-base">{l.label}</span>
                 {checked ? (
                   <span className="ml-auto shrink-0 rounded-full bg-primary px-2 py-0.5 text-[0.625rem] font-medium text-primary-foreground">Activo</span>
-                ) : NEW_LAYOUTS.has(l.id) ? (
-                  <span className="ml-auto hidden shrink-0 rounded-full border border-primary/50 px-2 py-0.5 text-[0.625rem] font-medium text-foreground sm:inline">Nuevo</span>
                 ) : l.id === DEFAULT_SETTINGS.layout ? (
                   <span className="ml-auto hidden shrink-0 text-xs text-muted-foreground sm:inline">por defecto</span>
                 ) : null}
@@ -312,20 +284,23 @@ const SECTIONS = [
   { id: "experiencia", label: "Experiencia" },
 ];
 
-/** Piezas del layout Personalizado: sólo se muestran cuando está elegido. */
+/** Con Personalizado activo: acceso por teclado (y recordatorio) al panel flotante. */
 function CustomComposer() {
   const { settings } = useSettings();
   if (settings.layout !== "custom") return null;
   return (
-    <div className="pf-enter grid gap-6 rounded-lg border border-primary/40 bg-surface p-4 sm:grid-cols-2 sm:p-5">
-      <p className="text-sm text-muted-foreground sm:col-span-2">
-        <span className="font-medium text-foreground">Personalizado:</span> combina piezas de las otras estrategias. Cada cambio se aplica al instante y se ve en la vista previa.
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/40 bg-surface p-3 pl-4 text-sm">
+      <p className="min-w-0 flex-1 text-muted-foreground">
+        <span className="font-medium text-foreground">Personalizado activo.</span> Compón estructura, estilo, movimiento y efectos desde el panel flotante, o prueba una combinación aleatoria.
       </p>
-      <Choice k="nav" />
-      <Choice k="header" />
-      <div className="sm:col-span-2">
-        <Choice k="home" />
-      </div>
+      <button
+        type="button"
+        popoverTarget={CUSTOMIZER_ID}
+        popoverTargetAction="show"
+        className="inline-flex min-h-10 items-center rounded-full bg-surface-inverse px-4 text-sm font-medium text-inverse-foreground hover:opacity-90"
+      >
+        Abrir personalizador
+      </button>
     </div>
   );
 }
@@ -378,6 +353,8 @@ export function ConfigurationCenter() {
             <Choice k="shadow" />
             <Choice k="motion" />
             <Choice k="effects" />
+            <Choice k="ambient" />
+            <Choice k="accent" />
           </div>
         </Group>
         <Group id="accesibilidad" title="Accesibilidad" description="Complementan las preferencias del sistema operativo; nunca las anulan a la baja.">
