@@ -21,6 +21,10 @@ import {
   decodeSettings,
   settingsInitSnippet,
   SETTINGS_STORAGE_KEY,
+  INITIAL_RECORD,
+  decideRecordPush,
+  explainRecord,
+  diffSettings,
 } from "./index";
 
 const HOST = "http://localhost:3000";
@@ -360,5 +364,52 @@ describe("configuración del visitante", () => {
     expect(document.documentElement.getAttribute("data-density")).toBe(DEFAULT_SETTINGS.density);
     expect(document.documentElement.getAttribute("data-text-scale")).toBe("100");
     localStorage.removeItem(SETTINGS_STORAGE_KEY);
+  });
+});
+
+describe("preset por defecto", () => {
+  it("DEFAULT_SETTINGS es el único punto de partida: coerción vacía, diff vacío y restauración idempotente", () => {
+    expect(coerceSettings({})).toEqual(DEFAULT_SETTINGS);
+    expect(diffSettings(DEFAULT_SETTINGS)).toEqual({});
+    const changed = coerceSettings({ layout: "bento", density: "compact" });
+    expect(Object.keys(diffSettings(changed)).sort()).toEqual(["density", "layout"]);
+    expect(coerceSettings(diffSettings({ ...DEFAULT_SETTINGS }))).toEqual(DEFAULT_SETTINGS);
+    expect(Object.isFrozen(DEFAULT_SETTINGS)).toBe(true);
+  });
+});
+
+describe("registro compartido (RECORD_PUSH / RECORD_STATE)", () => {
+  const current = { record: { ...INITIAL_RECORD }, revision: 3 };
+
+  it("acepta un cambio sobre la revisión vigente, incrementa la revisión y fija el editor", () => {
+    const d = decideRecordPush(current, { record: { ...INITIAL_RECORD, title: "Nuevo título válido" }, baseRevision: 3, from: "react" });
+    expect(d.status).toBe("synced");
+    expect(d.revision).toBe(4);
+    expect(d.record.updatedBy).toBe("react");
+  });
+
+  it("rechaza registros inválidos sin tocar el vigente y explica el motivo", () => {
+    const d = decideRecordPush(current, { record: { ...INITIAL_RECORD, estimate: 0, extra: 1 }, baseRevision: 3, from: "angular" });
+    expect(d.status).toBe("rejected");
+    expect(d.revision).toBe(3);
+    expect(d.record).toEqual(current.record);
+    if (d.status === "rejected") expect(d.reasons.join(" ")).toMatch(/estimate.*|extra/);
+  });
+
+  it("detecta conflictos de concurrencia (bloqueo optimista)", () => {
+    const d = decideRecordPush(current, { record: { ...INITIAL_RECORD }, baseRevision: 2, from: "angular" });
+    expect(d.status).toBe("conflict");
+  });
+
+  it("aplica la regla cruzada entre campos", () => {
+    expect(explainRecord({ ...INITIAL_RECORD, status: "aprobada", priority: "alta", estimate: 250 })).toHaveLength(1);
+  });
+
+  it("valida el sobre de los mensajes nuevos en ambos sentidos", () => {
+    expect(isFrameToHostMessage(createMessage({ type: "RECORD_PUSH", frameId: "angular", record: { ...INITIAL_RECORD }, baseRevision: 0 }))).toBe(true);
+    expect(isFrameToHostMessage({ ...createMessage({ type: "RECORD_PUSH", frameId: "angular", record: {}, baseRevision: 0 }), baseRevision: -1 })).toBe(false);
+    expect(isHostToFrameMessage(createMessage({ type: "RECORD_STATE", frameId: "react", record: { ...INITIAL_RECORD }, revision: 1, status: "synced" }))).toBe(true);
+    // El host nunca difunde un registro que no cumple las reglas.
+    expect(isHostToFrameMessage({ ...createMessage({ type: "RECORD_STATE", frameId: "react", record: { ...INITIAL_RECORD }, revision: 1, status: "synced" }), record: { id: "x" } })).toBe(false);
   });
 });

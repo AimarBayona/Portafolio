@@ -10,6 +10,7 @@ import {
   type FrameToHostPayload,
   type ProbeKind,
 } from "./messages";
+import type { RecordSyncStatus, SharedRecord } from "./records";
 import { applySettingsToElement, type FrameAppearance } from "./settings";
 import type { PaletteSeed } from "./palette";
 import { applyPortfolioTheme, getSystemTheme, type ThemeMode, type ThemePalette } from "./theme";
@@ -28,6 +29,8 @@ export type ConnectToHostOptions = {
   /** Tema aplicado. `palette` llega sólo si el host la envía (hosts v2 previos no lo hacen). */
   onTheme?: (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed, appearance?: FrameAppearance) => void;
   onConnectionChange?: (connected: boolean) => void;
+  /** Estado del registro compartido que difunde el host (records.ts). */
+  onRecord?: (state: RecordState) => void;
   /** Ventana a observar (inyectable para tests). */
   win?: Window;
   /** Intervalo de reintento de FRAME_READY hasta recibir HOST_READY. */
@@ -44,8 +47,15 @@ export type HostConnection = {
   reportRoute(section: string): void;
   reportInteraction(action: string, detail?: string): void;
   reportError(error: unknown, fatal?: boolean): void;
+  /**
+   * Propone un cambio del registro compartido editado sobre `baseRevision`. Devuelve `false`
+   * si no hay conexión con el host (el frame debe conservar el cambio como pendiente).
+   */
+  pushRecord(record: Record<string, unknown>, baseRevision: number): boolean;
   disconnect(): void;
 };
+
+export type RecordState = { record: SharedRecord; revision: number; status: RecordSyncStatus; reasons: string[] };
 
 export function errorToMessage(error: unknown): string {
   if (error instanceof Error) return truncate(error.message);
@@ -204,6 +214,10 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
           if (data.frameId !== frameId) return;
           runProbe(data.probe, data.nonce);
           break;
+        case "RECORD_STATE":
+          if (data.frameId !== frameId) return;
+          options.onRecord?.({ record: data.record, revision: data.revision, status: data.status, reasons: data.reasons ?? [] });
+          break;
       }
     };
     win.addEventListener("message", onMessage);
@@ -259,6 +273,11 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
     },
     reportError(error, fatal = false) {
       post({ type: "FRAME_ERROR", frameId, message: errorToMessage(error), fatal });
+    },
+    pushRecord(record, baseRevision) {
+      if (!connected) return false;
+      post({ type: "RECORD_PUSH", frameId, record, baseRevision });
+      return true;
     },
     disconnect() {
       if (disposed) return;

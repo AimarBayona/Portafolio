@@ -1,6 +1,9 @@
 "use client";
 
 import {
+  DEFAULT_PALETTE,
+  DEFAULT_SETTINGS,
+  diffSettings,
   PALETTE_META,
   PRESET_PALETTES,
   SETTINGS_SCHEMA,
@@ -14,28 +17,29 @@ import {
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { LAYOUT_STRATEGIES } from "@/config/layouts";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { DualPreview } from "./DualPreview";
 import { useSettings } from "./SettingsProvider";
 
-/** Etiquetas y descripción de cada valor admitido por el esquema (contracts/settings.ts). */
+/** Etiquetas y descripciÃ³n de cada valor admitido por el esquema (contracts/settings.ts). */
 const LABELS: { [K in Exclude<SettingKey, "layout">]: { title: string; help?: string; options: Record<PortfolioSettings[K], string> } } = {
-  sidebar: { title: "Barra lateral", help: "Sólo en Sidebar Workspace.", options: { fixed: "Expandida", collapsed: "Plegada (raíl)" } },
-  aux: { title: "Panel auxiliar", help: "Panel contextual a la derecha (Workspace, ≥ 1280 px).", options: { on: "Visible", off: "Oculto" } },
-  projects: { title: "Distribución de proyectos", options: { auto: "Según layout", list: "Lista", grid: "Rejilla" } },
-  experience: { title: "Presentación de la experiencia", options: { auto: "Según layout", timeline: "Línea de tiempo completa", compact: "Compacta" } },
-  font: { title: "Tipografía", options: { geist: "Geist (por defecto)", serif: "Serif del sistema", system: "Sans del sistema", mono: "Monoespaciada" } },
-  density: { title: "Densidad", options: { compact: "Compacta", comfortable: "Cómoda", spacious: "Amplia" } },
+  sidebar: { title: "Barra lateral", help: "SÃ³lo en Sidebar Workspace.", options: { fixed: "Expandida", collapsed: "Plegada (raÃ­l)" } },
+  aux: { title: "Panel auxiliar", help: "Panel contextual a la derecha (Workspace, â‰¥ 1280 px).", options: { on: "Visible", off: "Oculto" } },
+  projects: { title: "DistribuciÃ³n de proyectos", options: { auto: "SegÃºn layout", list: "Lista", grid: "Rejilla" } },
+  experience: { title: "PresentaciÃ³n de la experiencia", options: { auto: "SegÃºn layout", timeline: "LÃ­nea de tiempo completa", compact: "Compacta" } },
+  font: { title: "TipografÃ­a", options: { geist: "Geist", serif: "Serif del sistema", system: "Sans del sistema", mono: "Monoespaciada" } },
+  density: { title: "Densidad", options: { compact: "Compacta", comfortable: "CÃ³moda", spacious: "Amplia" } },
   radius: { title: "Radio de componentes", options: { square: "Recto", soft: "Suave", round: "Redondeado" } },
   shadow: { title: "Sombras", options: { flat: "Sin sombra", soft: "Suaves", deep: "Marcadas" } },
-  motion: { title: "Animaciones", options: { off: "Desactivadas", fast: "Rápidas", normal: "Normales", slow: "Lentas" } },
-  effects: { title: "Efectos visuales", help: "Retícula, luz ambiental, foco bajo el puntero, desencriptado de títulos.", options: { none: "Ninguno", subtle: "Sutiles", full: "Completos" } },
-  reduceMotion: { title: "Movimiento reducido", options: { system: "Según el sistema", always: "Siempre" } },
-  contrast: { title: "Contraste", options: { standard: "Estándar (AA)", high: "Alto" } },
-  textScale: { title: "Tamaño de texto", options: { "90": "90 %", "100": "100 %", "112": "112 %", "125": "125 %" } },
-  focus: { title: "Indicador de foco", options: { standard: "Estándar", enhanced: "Reforzado" } },
-  transitions: { title: "Transiciones de página y tema", options: { on: "Activadas", off: "Desactivadas" } },
-  diagrams: { title: "Diagramas", options: { animated: "Animados", static: "Estáticos" } },
-  inspect: { title: "Modo de inspección técnica", help: "Muestra el componente y el archivo de cada pieza marcada.", options: { off: "Desactivado", on: "Activado" } },
-  reading: { title: "Modo lectura", help: "Sin decoración, interlineado amplio y líneas de ≤ 70 caracteres.", options: { off: "Desactivado", on: "Activado" } },
+  motion: { title: "Animaciones", options: { off: "Desactivadas", fast: "RÃ¡pidas", normal: "Normales", slow: "Lentas" } },
+  effects: { title: "Efectos visuales", help: "RetÃ­cula, luz ambiental, foco bajo el puntero, desencriptado de tÃ­tulos.", options: { none: "Ninguno", subtle: "Sutiles", full: "Completos" } },
+  reduceMotion: { title: "Movimiento reducido", options: { system: "SegÃºn el sistema", always: "Siempre" } },
+  contrast: { title: "Contraste", options: { standard: "EstÃ¡ndar (AA)", high: "Alto" } },
+  textScale: { title: "TamaÃ±o de texto", options: { "90": "90 %", "100": "100 %", "112": "112 %", "125": "125 %" } },
+  focus: { title: "Indicador de foco", options: { standard: "EstÃ¡ndar", enhanced: "Reforzado" } },
+  transitions: { title: "Transiciones de pÃ¡gina y tema", options: { on: "Activadas", off: "Desactivadas" } },
+  diagrams: { title: "Diagramas", options: { animated: "Animados", static: "EstÃ¡ticos" } },
+  inspect: { title: "Modo de inspecciÃ³n tÃ©cnica", help: "Muestra el componente y el archivo de cada pieza marcada.", options: { off: "Desactivado", on: "Activado" } },
+  reading: { title: "Modo lectura", help: "Sin decoraciÃ³n, interlineado amplio y lÃ­neas de â‰¤ 70 caracteres.", options: { off: "Desactivado", on: "Activado" } },
 };
 
 function Group({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
@@ -52,7 +56,7 @@ function Group({ id, title, description, children }: { id: string; title: string
   );
 }
 
-/** Grupo de radios nativos (flechas para moverse, un único tabulador por grupo). */
+/** Grupo de radios nativos (flechas para moverse, un Ãºnico tabulador por grupo). */
 function Choice<K extends Exclude<SettingKey, "layout">>({ k }: { k: K }) {
   const { settings, set } = useSettings();
   const name = useId();
@@ -68,15 +72,23 @@ function Choice<K extends Exclude<SettingKey, "layout">>({ k }: { k: K }) {
       <div className="mt-2 flex flex-wrap gap-1.5">
         {values.map((v) => {
           const checked = settings[k] === v;
+          const isDefault = DEFAULT_SETTINGS[k] === v;
           return (
             <label
               key={v}
-              className={`inline-flex min-h-10 items-center rounded-full border px-4 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${
+              title={isDefault ? "Valor por defecto" : undefined}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${
                 checked ? "border-foreground bg-surface-inverse text-inverse-foreground" : "border-border text-foreground hover:border-border-strong hover:bg-surface-2"
               }`}
             >
               <input type="radio" className="sr-only" name={name} value={v} checked={checked} onChange={() => set(k, v)} />
               {(meta.options as Record<string, string>)[v]}
+              {isDefault ? (
+                <>
+                  <span aria-hidden="true" className={`size-1.5 rounded-full ${checked ? "bg-inverse-foreground" : "bg-primary"}`} />
+                  <span className="sr-only"> (por defecto)</span>
+                </>
+              ) : null}
             </label>
           );
         })}
@@ -85,7 +97,7 @@ function Choice<K extends Exclude<SettingKey, "layout">>({ k }: { k: K }) {
   );
 }
 
-/** Miniatura del layout: rejilla 4×3 con las áreas que declara la estrategia. */
+/** Miniatura del layout: rejilla 4Ã—3 con las Ã¡reas que declara la estrategia. */
 function Thumbnail({ areas }: { areas: readonly string[] }) {
   const names = [...new Set(areas.join(" ").split(/\s+/).filter((a) => a !== "."))];
   return (
@@ -103,7 +115,7 @@ function LayoutPicker() {
   return (
     <fieldset>
       <legend className="text-sm font-medium text-foreground">
-        Estrategia de composición <span className="ml-2 font-mono text-[0.6875rem] font-normal text-subtle-foreground">data-layout</span>
+        Estrategia de composiciÃ³n <span className="ml-2 font-mono text-[0.6875rem] font-normal text-subtle-foreground">data-layout</span>
       </legend>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {LAYOUT_STRATEGIES.map((l) => {
@@ -111,32 +123,19 @@ function LayoutPicker() {
           return (
             <label
               key={l.id}
-              className={`flex cursor-pointer flex-col gap-3 rounded-lg border p-3 transition-[border-color,background-color] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${
+              title={l.summary}
+              className={`flex cursor-pointer flex-col gap-2.5 rounded-lg border p-3 transition-[border-color,background-color] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring ${
                 checked ? "border-foreground bg-surface-2" : "border-border bg-surface hover:border-border-strong"
               }`}
             >
               <input type="radio" className="sr-only" name={name} value={l.id} checked={checked} onChange={() => set("layout", l.id)} />
               <Thumbnail areas={l.thumbnail} />
-              <span>
-                <span className="flex items-center gap-2">
-                  <span className="font-mono text-xs text-subtle-foreground">{l.index}</span>
-                  <span className="font-semibold text-foreground">{l.label}</span>
-                  {checked ? <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-[0.625rem] font-medium text-primary-foreground">Activo</span> : null}
-                </span>
-                <span className="mt-1 block text-sm text-muted-foreground">{l.summary}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="font-mono text-xs text-subtle-foreground">{l.index}</span>
+                <span className="truncate font-semibold text-foreground">{l.label}</span>
+                {l.id === DEFAULT_SETTINGS.layout ? <span className="text-xs text-muted-foreground">Â· por defecto</span> : null}
+                {checked ? <span className="ml-auto shrink-0 rounded-full bg-primary px-2 py-0.5 text-[0.625rem] font-medium text-primary-foreground">Activo</span> : null}
               </span>
-              <dl className="grid gap-1 border-t border-border pt-2 text-xs">
-                {[
-                  ["Navegación", l.navigation],
-                  ["Columnas", l.columns],
-                  ["Proyectos", l.projects],
-                ].map(([k, v]) => (
-                  <div key={k} className="grid grid-cols-[5.5rem_1fr] gap-2">
-                    <dt className="text-subtle-foreground">{k}</dt>
-                    <dd className="font-mono text-muted-foreground">{v}</dd>
-                  </div>
-                ))}
-              </dl>
             </label>
           );
         })}
@@ -159,7 +158,7 @@ function ThemeChoices() {
     <>
       <fieldset>
         <legend className="text-sm font-medium text-foreground">
-          Modo <span className="ml-2 font-mono text-[0.6875rem] font-normal text-subtle-foreground">data-theme · contrato THEME</span>
+          Modo <span className="ml-2 font-mono text-[0.6875rem] font-normal text-subtle-foreground">data-theme Â· contrato THEME</span>
         </legend>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {MODES.map((m) => (
@@ -203,7 +202,7 @@ function LiveAttributes() {
     const root = document.documentElement;
     const read = () =>
       setAttrs(
-        ["theme", "palette", ...SETTING_KEYS.map(settingAttr)].map((a) => [`data-${a}`, root.getAttribute(`data-${a}`) ?? "—"] as [string, string]),
+        ["theme", "palette", ...SETTING_KEYS.map(settingAttr)].map((a) => [`data-${a}`, root.getAttribute(`data-${a}`) ?? "â€”"] as [string, string]),
       );
     read();
     const mo = new MutationObserver(read);
@@ -227,8 +226,9 @@ function LiveAttributes() {
 }
 
 function Persistence() {
-  const { exportJson, importJson, shareUrl, reset } = useSettings();
-  const { preference, palette, customSeed } = useTheme();
+  const { settings, exportJson, importJson, shareUrl, reset } = useSettings();
+  const { preference, palette, customSeed, setPreference, setPalette } = useTheme();
+  const changed = Object.keys(diffSettings(settings)).length + (preference !== "system" ? 1 : 0) + (palette !== DEFAULT_PALETTE ? 1 : 0);
   const [text, setText] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; lines: string[] } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -240,7 +240,7 @@ function Persistence() {
     const a = Object.assign(document.createElement("a"), { href: url, download: "portfolio-settings.json" });
     a.click();
     URL.revokeObjectURL(url);
-    setFeedback({ ok: true, lines: ["Configuración exportada como portfolio-settings.json."] });
+    setFeedback({ ok: true, lines: ["ConfiguraciÃ³n exportada como portfolio-settings.json."] });
   };
   const copy = async (value: string, what: string) => {
     try {
@@ -248,12 +248,12 @@ function Persistence() {
       setFeedback({ ok: true, lines: [`${what} copiado al portapapeles.`] });
     } catch {
       setText(value);
-      setFeedback({ ok: false, lines: ["El portapapeles no está disponible: el contenido queda en el área de texto."] });
+      setFeedback({ ok: false, lines: ["El portapapeles no estÃ¡ disponible: el contenido queda en el Ã¡rea de texto."] });
     }
   };
   const runImport = (value: string) => {
     const r = importJson(value);
-    setFeedback(r.ok ? { ok: true, lines: ["Configuración importada y guardada.", ...r.warnings] } : { ok: false, lines: r.errors });
+    setFeedback(r.ok ? { ok: true, lines: ["ConfiguraciÃ³n importada y guardada.", ...r.warnings] } : { ok: false, lines: r.errors });
   };
 
   return (
@@ -270,17 +270,23 @@ function Persistence() {
         </button>
         <button
           type="button"
+          disabled={changed === 0}
           onClick={() => {
             reset();
-            setFeedback({ ok: true, lines: ["Valores iniciales restaurados (el modo y la paleta no cambian)."] });
+            setPreference("system");
+            setPalette(DEFAULT_PALETTE);
+            setFeedback({ ok: true, lines: [`Preset por defecto restaurado: ${changed} ${changed === 1 ? "ajuste" : "ajustes"} vuelven a su valor inicial, incluidos modo (segÃºn el sistema) y paleta.`] });
           }}
-          className="min-h-10 rounded-full border border-danger/50 px-4 text-sm text-danger hover:bg-danger-surface"
+          className="min-h-10 rounded-full border border-danger/50 px-4 text-sm text-danger hover:bg-danger-surface disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Restaurar valores iniciales
+          Restaurar preset por defecto
         </button>
+        <span className="self-center text-xs text-muted-foreground" aria-live="polite">
+          {changed === 0 ? "Usas el preset por defecto." : `${changed} ${changed === 1 ? "ajuste distinto" : "ajustes distintos"} del preset por defecto.`}
+        </span>
       </div>
       <label className="grid gap-2 text-sm">
-        <span className="font-medium text-foreground">Importar configuración (JSON)</span>
+        <span className="font-medium text-foreground">Importar configuraciÃ³n (JSON)</span>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -295,7 +301,7 @@ function Persistence() {
           Validar e importar
         </button>
         <button type="button" onClick={() => fileRef.current?.click()} className="min-h-10 rounded-full border border-border-strong px-4 text-sm hover:bg-surface-2">
-          Desde archivo…
+          Desde archivoâ€¦
         </button>
         <input
           ref={fileRef}
@@ -307,7 +313,7 @@ function Persistence() {
           onChange={async (e) => {
             const f = e.target.files?.[0];
             if (!f) return;
-            if (f.size > 20_000) return setFeedback({ ok: false, lines: ["El archivo supera 20 kB: no es una configuración válida."] });
+            if (f.size > 20_000) return setFeedback({ ok: false, lines: ["El archivo supera 20 kB: no es una configuraciÃ³n vÃ¡lida."] });
             const value = await f.text();
             setText(value);
             runImport(value);
@@ -325,15 +331,16 @@ function Persistence() {
         ) : null}
       </div>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        Sólo se guardan preferencias visuales en localStorage (<code className="font-mono">portfolio-settings</code>, únicamente los campos que difieren del valor
-        por defecto). La importación valida versión, campos y valores contra el esquema; cualquier campo desconocido invalida el documento.
+        SÃ³lo se guardan preferencias visuales en localStorage (<code className="font-mono">portfolio-settings</code>, Ãºnicamente los campos que difieren del valor
+        por defecto). La importaciÃ³n valida versiÃ³n, campos y valores contra el esquema; cualquier campo desconocido invalida el documento.
       </p>
     </div>
   );
 }
 
 const SECTIONS = [
-  { id: "composicion", label: "Composición" },
+  { id: "vista-previa", label: "Vista previa" },
+  { id: "composicion", label: "ComposiciÃ³n" },
   { id: "apariencia", label: "Apariencia" },
   { id: "accesibilidad", label: "Accesibilidad" },
   { id: "experiencia", label: "Experiencia" },
@@ -343,8 +350,11 @@ const SECTIONS = [
 export function ConfigurationCenter() {
   return (
     <div className="grid gap-8 lg:grid-cols-12">
+      <div id="vista-previa" className="min-w-0 scroll-mt-24 lg:col-span-12">
+        <DualPreview />
+      </div>
       <div className="min-w-0 lg:col-span-8 xl:col-span-9">
-        <nav aria-label="Grupos de configuración" className="sticky top-16 z-[var(--z-raised)] -mx-1 mb-2 overflow-x-auto bg-background/95 px-1 py-2 backdrop-blur">
+        <nav aria-label="Grupos de configuraciÃ³n" className="sticky top-16 z-[var(--z-raised)] -mx-1 mb-2 overflow-x-auto bg-background/95 px-1 py-2 backdrop-blur">
           <ul className="flex gap-1">
             {SECTIONS.map((s) => (
               <li key={s.id}>
@@ -355,7 +365,7 @@ export function ConfigurationCenter() {
             ))}
           </ul>
         </nav>
-        <Group id="composicion" title="Composición" description="Seis estrategias que reorganizan navegación, columnas, hero y proyectos sobre el mismo contenido. El cambio es inmediato y no recarga la página.">
+        <Group id="composicion" title="ComposiciÃ³n" description="Seis estrategias sobre el mismo contenido. El punto marca el valor por defecto de cada opciÃ³n (preset: Editorial, cÃ³modo, Geist).">
           <LayoutPicker />
           <div className="grid gap-6 sm:grid-cols-2">
             <Choice k="sidebar" />
@@ -364,7 +374,7 @@ export function ConfigurationCenter() {
             <Choice k="experience" />
           </div>
         </Group>
-        <Group id="apariencia" title="Apariencia" description="Modo y paleta siguen el contrato THEME existente. Densidad, radios, sombras, tipografía y movimiento escalan los tokens compartidos y viajan a los cuatro microfrontends.">
+        <Group id="apariencia" title="Apariencia" description="Modo y paleta siguen el contrato THEME existente. Densidad, radios, sombras, tipografÃ­a y movimiento escalan los tokens compartidos y viajan a los cuatro microfrontends.">
           <ThemeChoices />
           <div className="grid gap-6 sm:grid-cols-2">
             <Choice k="font" />
@@ -375,7 +385,7 @@ export function ConfigurationCenter() {
             <Choice k="effects" />
           </div>
         </Group>
-        <Group id="accesibilidad" title="Accesibilidad" description="Complementan las preferencias del sistema operativo; nunca las anulan a la baja (con reduce-motion del sistema no hay animación aunque aquí figure «Según el sistema»).">
+        <Group id="accesibilidad" title="Accesibilidad" description="Complementan las preferencias del sistema operativo; nunca las anulan a la baja (con reduce-motion del sistema no hay animaciÃ³n aunque aquÃ­ figure Â«SegÃºn el sistemaÂ»).">
           <div className="grid gap-6 sm:grid-cols-2">
             <Choice k="reduceMotion" />
             <Choice k="contrast" />
@@ -383,11 +393,11 @@ export function ConfigurationCenter() {
             <Choice k="focus" />
           </div>
           <p className="text-sm text-muted-foreground">
-            Navegación por teclado: <kbd className="rounded-sm border border-border px-1 font-mono text-xs">Tab</kbd> recorre controles, las flechas cambian la opción dentro de cada grupo y el
-            enlace «Saltar al contenido» aparece con el primer tabulador.
+            NavegaciÃ³n por teclado: <kbd className="rounded-sm border border-border px-1 font-mono text-xs">Tab</kbd> recorre controles, las flechas cambian la opciÃ³n dentro de cada grupo y el
+            enlace Â«Saltar al contenidoÂ» aparece con el primer tabulador.
           </p>
         </Group>
-        <Group id="experiencia" title="Experiencia" description="Cómo se presenta el contenido técnico.">
+        <Group id="experiencia" title="Experiencia" description="CÃ³mo se presenta el contenido tÃ©cnico.">
           <div className="grid gap-6 sm:grid-cols-2">
             <Choice k="transitions" />
             <Choice k="diagrams" />
@@ -395,7 +405,7 @@ export function ConfigurationCenter() {
             <Choice k="reading" />
           </div>
         </Group>
-        <Group id="persistencia" title="Persistencia" description="Guardar, exportar, importar con validación, compartir por enlace y restaurar.">
+        <Group id="persistencia" title="Persistencia" description="Guardar, exportar, importar con validaciÃ³n, compartir por enlace y restaurar.">
           <Persistence />
         </Group>
       </div>

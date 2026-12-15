@@ -16,6 +16,19 @@ const RULES = [
   ["Evidencia", "Una afirmación técnica de la propuesta sólo se acepta si se puede comprobar en el código, en una prueba o en la documentación oficial."],
 ] as const;
 
+/**
+ * Inventario de asistentes: sólo los que constan en el código revisado de la consola profesional
+ * (Cockpit) o en este repositorio. Cada uno con dónde se usa y para qué proceso.
+ */
+const TOOLS = [
+  { name: "Claude Code", where: "Este repositorio", process: "Asistente de código en terminal: explora el monorepo, propone cambios y ejecuta las comprobaciones (tsc, lint, pruebas, build). Sigue AGENTS.md." },
+  { name: "ChatGPT", where: "Consola profesional", process: "Destino de las plantillas del Prompt Studio: plan técnico, alcance, riesgos, casos de prueba y documentación a partir del contexto de la tarea." },
+  { name: "Claude", where: "Consola profesional", process: "Mismas plantillas, copiando el prompt; se elige el modelo por tarea y una persona revisa siempre el resultado." },
+  { name: "Gemini", where: "Consola profesional", process: "Alternativa para las mismas plantillas, copiando el prompt." },
+  { name: "Cursor", where: "Consola profesional", process: "Otro destino de las mismas plantillas, copiando el prompt compuesto con los datos de la tarea al editor." },
+  { name: "API de OpenAI (opcional)", where: "Consola profesional · servidor", process: "Ejecución desde el BFF cuando hay clave configurada; la clave nunca llega al navegador." },
+] as const;
+
 type Step = { label: string; body: string };
 
 const CASE: Step[] = [
@@ -71,6 +84,34 @@ export default function AiWorkflowPage() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section aria-labelledby="tools-t" className="mt-16">
+        <h2 id="tools-t" className="text-2xl font-semibold text-foreground">Inventario de asistentes</h2>
+        <p className="mt-2 max-w-3xl text-muted-foreground">
+          Sólo lo que consta en el código revisado de la consola profesional y en este repositorio. El flujo completo, con estados y controles, está en el{" "}
+          <Link href="/cockpit#ia" className="text-foreground underline decoration-border-strong underline-offset-4">Cockpit</Link>.
+        </p>
+        <div tabIndex={0} role="region" aria-label="Inventario de asistentes de IA" className="mt-6 overflow-x-auto rounded-lg border border-border">
+          <table className="w-full min-w-[40rem] text-left text-sm">
+            <thead className="bg-surface-2 text-foreground">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-semibold">Asistente</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Dónde</th>
+                <th scope="col" className="px-4 py-3 font-semibold">Para qué proceso</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TOOLS.map((t) => (
+                <tr key={t.name} className="border-t border-border align-top">
+                  <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium text-foreground">{t.name}</th>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">{t.where}</td>
+                  <td className="px-4 py-3 text-muted-foreground">{t.process}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section aria-labelledby="case-t" className="mt-16">

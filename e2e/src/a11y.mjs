@@ -41,9 +41,9 @@ async function audit(page, label) {
 
 const HOST_PATHS = [
   "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem",
-  "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
+  "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data", "/engineering/oracle", "/engineering/mongodb",
   "/architecture", "/lab", "/responsive", "/cv", "/lab/react",
-  "/cockpit", "/lab/monitor", "/design-system", "/ai-workflow", "/settings",
+  "/cockpit", "/lab/monitor", "/lab/integration", "/design-system", "/ai-workflow", "/settings",
 ];
 // Las 8 predefinidas. La personalizada se verifica con el test de propiedades de contracts (300 semillas).
 const PALETTES = (process.env.PALETTES ?? "ivory,forest,eclipse,nordic,terracotta,lime,sakura,ocean").split(",");

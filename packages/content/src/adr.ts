@@ -131,4 +131,32 @@ export const adrs: Adr[] = [
     limitations: ["El RTT medido incluye la planificación del hilo principal de ambos documentos", "Un frame con una versión anterior del cliente no responde a PROBE"],
     alternatives: [{ option: "Instrumentar sólo el host", reason: "No permite saber si el frame descartó un mensaje ni qué tema aplicó realmente." }],
   },
+  {
+    id: "ADR-010",
+    title: "Datos de negocio entre microfrontends: el host como fuente de verdad con revisiones",
+    status: "Aceptada",
+    context: "Angular y React deben editar el mismo registro en ambas direcciones. Viven en orígenes distintos, se recargan de forma independiente y cualquiera de los dos puede perder la conexión.",
+    constraints: [
+      "Extensión aditiva del protocolo v2",
+      "Los frames no deben conocerse entre sí",
+      "Un dato inválido no puede llegar al otro frame",
+      "Un cambio concurrente no puede pisar otro en silencio",
+    ],
+    decision: "Los frames proponen (RECORD_PUSH con la revisión sobre la que editaron) y el host decide: valida las reglas del registro, aplica bloqueo optimista por revisión, persiste y difunde (RECORD_STATE synced, rejected o conflict).",
+    implementation: "`records.ts` define el registro, `explainRecord` y la decisión pura `decideRecordPush`, con pruebas. `connectToHost` expone `pushRecord` y `onRecord`. `RecordExchange` (host) persiste en sessionStorage y encola lo que debe a un frame con el enlace cortado. Angular usa Reactive Forms y signals; React, un formulario controlado.",
+    advantages: [
+      "Una sola autoridad: las reglas no divergen entre frameworks",
+      "Los conflictos se detectan y se muestran; nunca se pierde un cambio",
+      "Cada frame funciona aislado: el fallo de uno no bloquea al otro",
+    ],
+    limitations: [
+      "El host mantiene el estado en el navegador; en producción sería un backend con la misma regla de revisión",
+      "Sin fusión automática de cambios: el usuario decide al recibir un conflicto",
+    ],
+    alternatives: [
+      { option: "Comunicación directa entre frames", reason: "Orígenes distintos: exigiría que cada frame conociera y validara al otro, y duplicaría las reglas." },
+      { option: "BroadcastChannel", reason: "Sólo funciona dentro del mismo origen." },
+      { option: "Último en escribir gana", reason: "Pierde cambios concurrentes sin avisar." },
+    ],
+  },
 ];

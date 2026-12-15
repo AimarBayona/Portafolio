@@ -4,7 +4,7 @@ Pirámide pragmática: la lógica sin UI se prueba en unidad; la integración en
 
 | Nivel | Qué | Dónde | Comando |
 |-------|-----|-------|---------|
-| Contrato | Esquemas de mensajes (incl. `palette`), origin/source, reintentos del handshake, sin rutas duplicadas, `disconnect`, standalone, aplicación de paleta en el frame | `packages/contracts/src/contracts.test.ts` (28; incluye PROBE/FRAME_REJECTED/appearance y el esquema de preferencias: validación, importación, enlace compartido, script inicial) | `pnpm test` |
+| Contrato | Esquemas de mensajes (incl. `palette`), origin/source, reintentos del handshake, sin rutas duplicadas, `disconnect`, standalone, aplicación de paleta en el frame | `packages/contracts/src/contracts.test.ts` (34; incluye PROBE/FRAME_REJECTED/appearance, RECORD_PUSH/RECORD_STATE con reglas, conflictos y preset por defecto y el esquema de preferencias: validación, importación, enlace compartido, script inicial) | `pnpm test` |
 | Integridad de contenido | Fuentes, evidencia, pendientes, sin métricas inventadas, ADR referenciados existentes, fragmentos `portfolio` presentes literalmente en su archivo, proyectos profesionales sin código, prácticas y recorridos coherentes con la evidencia | `packages/content/src/content.test.ts` (21) | `pnpm test` |
 | Contraste de tokens | WCAG AA de cada par texto/fondo en 3 paletas × 2 modos, paridad claro/oscuro, canales `-rgb`, muestras de `PALETTE_META` | `packages/design-tokens/test/contrast.test.mjs` (20) | `pnpm test` |
 | Unidad | Composables Vue (`useSchemaForm`, `useLocalStorage`) | `apps/vue/src/composables/composables.test.ts` (5) | `pnpm test` |

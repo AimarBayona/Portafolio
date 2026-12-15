@@ -151,7 +151,7 @@ export function SiteHeader() {
                   <Link
                     href={item.href}
                     aria-current={active ? (isAnchor ? "location" : "page") : undefined}
-                    className={`nav-link group/nav relative inline-flex min-h-10 items-center rounded-full px-3 text-sm transition-colors duration-200 ${
+                    className={`nav-link group/nav relative inline-flex min-h-10 items-center rounded-full px-2.5 text-sm xl:px-3 transition-colors duration-200 ${
                       active ? "text-foreground" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -171,6 +171,19 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/responsive"
+            aria-label="Responsive Lab: el sitio en cada dispositivo"
+            title="Responsive Lab"
+            aria-current={pathname === "/responsive" ? "page" : undefined}
+            className="hidden size-11 place-items-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:text-foreground sm:grid"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2.5" y="5" width="13" height="9" rx="1.2" />
+              <path d="M6 18h6M9 14v4" />
+              <rect x="17" y="9" width="4.5" height="10" rx="1" />
+            </svg>
+          </Link>
           <Link
             href="/settings"
             aria-label="Configuración de la experiencia"

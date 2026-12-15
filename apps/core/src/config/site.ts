@@ -42,17 +42,17 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/#experiencia", label: "Experiencia", hint: "Trayectoria documentada en el CV" },
   { href: "/lab/react", label: "React", hint: "Componentes, estado, rendimiento, resiliencia y formularios" },
   { href: "/lab/angular", label: "Angular", hint: "Signals, DI, RxJS, formularios reactivos y rutas" },
-  { href: "/lab", label: "Laboratorio", hint: "Los cuatro microfrontends y su protocolo", also: ["/lab/vue", "/lab/svelte", "/lab/monitor"] },
+  { href: "/lab", label: "Laboratorio", hint: "Los cuatro microfrontends y su protocolo", also: ["/lab/vue", "/lab/svelte", "/lab/monitor", "/lab/integration"] },
   { href: "/engineering", label: "Ingeniería", hint: "Frontend, servicios, datos y ADRs", also: ["/architecture"] },
   { href: "/cockpit", label: "Cockpit", hint: "Caso real: consola, BFF, microservicio, Oracle, MongoDB e IA" },
 ];
 
 /** Destinos de segundo nivel: menú móvil, barra lateral y pie (en escritorio, CV es el CTA de cabecera). */
 export const NAV_SECONDARY: readonly NavItem[] = [
+  { href: "/responsive", label: "Responsive Lab", hint: "El sitio real en smartphone, tablet, laptop, desktop y TV" },
   { href: "/design-system", label: "Design System", hint: "Tokens y componentes inspeccionables" },
   { href: "/ai-workflow", label: "IA en el flujo de trabajo", hint: "Dónde interviene la asistencia y dónde decide el ingeniero" },
   { href: "/architecture", label: "Arquitectura y ADRs", hint: "Decisiones documentadas con alternativas" },
-  { href: "/responsive", label: "Responsive", hint: "Viewports reales con iframes" },
   { href: "/settings", label: "Configuración", hint: "Layout, apariencia, accesibilidad y experiencia" },
   { href: "/#contacto", label: "Contacto", hint: "Correo, teléfono y CV" },
   { href: "/cv", label: "CV", hint: "Versión web e impresión" },

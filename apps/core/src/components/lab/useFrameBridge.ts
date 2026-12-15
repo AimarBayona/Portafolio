@@ -101,13 +101,15 @@ type Options = {
   handshakeTimeoutMs?: number;
   /** Refleja la sección activa en el hash de la URL (sólo la página del laboratorio). */
   syncHash?: boolean;
+  /** Propuesta de cambio del registro compartido (página de intercambio Angular ↔ React). */
+  onRecordPush?: (push: { frameId: PortfolioFrameId; record: Record<string, unknown>; baseRevision: number }) => void;
 };
 
 /**
  * Puente host ↔ frame. Encapsula el ciclo de vida de un microfrontend:
  * ver `FrameStatus`. Cada iframe tiene su propio puente: un fallo no afecta a los demás.
  */
-export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef, initialSection, appearance, handshakeTimeoutMs = FRAME_HANDSHAKE_TIMEOUT_MS, syncHash = true }: Options) {
+export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef, initialSection, appearance, handshakeTimeoutMs = FRAME_HANDSHAKE_TIMEOUT_MS, syncHash = true, onRecordPush }: Options) {
   const origin = toOrigin(src) ?? src;
   const [status, setStatus] = useState<FrameStatus>("connecting");
   const [attempt, setAttempt] = useState(0);
@@ -131,6 +133,10 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
   const attemptStartedAt = useRef(0);
   const partitionRef = useRef(false);
   const appearanceRef = useRef(appearance);
+  const recordPushRef = useRef(onRecordPush);
+  useEffect(() => {
+    recordPushRef.current = onRecordPush;
+  }, [onRecordPush]);
 
   const bump = useCallback((patch: (m: BridgeMetrics) => Partial<BridgeMetrics>) => setMetrics((m) => ({ ...m, ...patch(m) })), []);
 
@@ -153,7 +159,7 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
       const ok = postToFrame(iframeRef.current?.contentWindow, payload, origin);
       if (ok) bump((m) => ({ sent: m.sent + 1 }));
       if (ok)
-        addLog("out", payload.type, "theme" in payload ? [payload.theme, payload.palette].filter(Boolean).join(" · ") : "section" in payload ? payload.section : undefined, {
+        addLog("out", payload.type, "theme" in payload ? [payload.theme, payload.palette].filter(Boolean).join(" · ") : "section" in payload ? payload.section : payload.type === "RECORD_STATE" ? `${payload.status} · revisión ${payload.revision}` : undefined, {
           status: "ok",
           payload: json(createMessage(payload)),
           origin,
@@ -286,6 +292,10 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
         case "FRAME_REJECTED":
           bump((m) => ({ rejectedByFrame: m.rejectedByFrame + 1 }));
           logIn(event, "FRAME_REJECTED", `${msg.received}: ${msg.reason}`);
+          break;
+        case "RECORD_PUSH":
+          logIn(event, "RECORD_PUSH", `sobre la revisión ${msg.baseRevision}`);
+          recordPushRef.current?.({ frameId, record: msg.record, baseRevision: msg.baseRevision });
           break;
       }
     };

@@ -2,7 +2,7 @@ import { DestroyRef, Injectable, PLATFORM_ID, inject, signal } from '@angular/co
 import { isPlatformBrowser } from '@angular/common';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
-import { HOST_DEV_ORIGIN, connectToHost, type HostConnection, type ThemeMode } from '@portfolio/contracts';
+import { HOST_DEV_ORIGIN, connectToHost, type HostConnection, type RecordState, type ThemeMode } from '@portfolio/contracts';
 
 /** Inyectado en build mediante `define` (angular.json, o `scripts/build.mjs` desde PORTFOLIO_HOST_ORIGIN). Admite varios orígenes separados por comas. */
 declare const PORTFOLIO_HOST_ORIGIN: string | undefined;
@@ -19,6 +19,7 @@ export const FRAME_SECTIONS = [
   { id: 'dashboard', label: 'Dashboard' },
   { id: 'cases', label: 'Casos técnicos' },
   { id: 'architecture', label: 'Arquitectura' },
+  { id: 'exchange', label: 'Intercambio con React' },
 ] as const;
 
 export type FrameSectionId = (typeof FRAME_SECTIONS)[number]['id'];
@@ -39,6 +40,8 @@ export class HostBridge {
   readonly embedded = signal(false);
   readonly connected = signal(false);
   readonly theme = signal<ThemeMode>('light');
+  /** Último estado del registro compartido difundido por el host (RECORD_STATE). */
+  readonly record = signal<RecordState | null>(null);
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.connection?.disconnect());
@@ -61,6 +64,7 @@ export class HostBridge {
         document.documentElement.setAttribute('data-bs-theme', theme);
       },
       onConnectionChange: (value) => this.connected.set(value),
+      onRecord: (state) => this.record.set(state),
     });
     this.embedded.set(this.connection.embedded);
 
@@ -72,6 +76,11 @@ export class HostBridge {
 
   reportInteraction(action: string, detail?: string): void {
     this.connection?.reportInteraction(action, detail);
+  }
+
+  /** Propone un cambio del registro al host. alse si no hay conexión. */
+  pushRecord(record: Record<string, unknown>, baseRevision: number): boolean {
+    return this.connection?.pushRecord(record, baseRevision) ?? false;
   }
 
   reportError(error: unknown, fatal = false): void {

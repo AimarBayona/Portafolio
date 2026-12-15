@@ -36,11 +36,27 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 /**
+ * Previsualización de Configuración: `?preview-theme=light|dark` fija el modo dentro de ese
+ * documento (las dos laptops del comparador). No se guarda nada: layout, paleta y ajustes
+ * siguen llegando del almacenamiento compartido, así que ambas vistas reflejan cada cambio.
+ */
+export const PREVIEW_THEME_PARAM = "preview-theme";
+
+function previewMode(): ThemeMode | null {
+  try {
+    const q = new URLSearchParams(window.location.search).get(PREVIEW_THEME_PARAM);
+    return q === "light" || q === "dark" ? q : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Script bloqueante que fija modo y paleta antes del primer pintado (sin destello).
  * Para la paleta personalizada aplica los tokens ya derivados que se guardaron al elegirla
  * (`{ seed, light, dark }`): el script no necesita el generador. Debe ser autosuficiente.
  */
-export const themeInitScript = `(function(){try{var r=document.documentElement;var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var c=localStorage.getItem(${JSON.stringify(PALETTE_STORAGE_KEY)});var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var t=(p==='light'||p==='dark')?p:(d?'dark':'light');r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t;var ok=${JSON.stringify([...PRESET_PALETTES, "custom"])};r.dataset.palette=ok.indexOf(c)>-1?c:${JSON.stringify(DEFAULT_PALETTE)};if(c==='custom'){var x=JSON.parse(localStorage.getItem(${JSON.stringify(CUSTOM_PALETTE_STORAGE_KEY)})||'null');var m=x&&x[t];if(m){for(var k in m){if(k.indexOf('--')===0)r.style.setProperty(k,String(m[k]));}r.dataset.customPalette='init';}else{r.dataset.palette=${JSON.stringify(DEFAULT_PALETTE)};}}r.dataset.js='';}catch(e){}})();`;
+export const themeInitScript = `(function(){try{var r=document.documentElement;var p=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)});var c=localStorage.getItem(${JSON.stringify(PALETTE_STORAGE_KEY)});var d=window.matchMedia('(prefers-color-scheme: dark)').matches;var q=new URLSearchParams(location.search).get(${JSON.stringify(PREVIEW_THEME_PARAM)});if(q==='light'||q==='dark')p=q;var t=(p==='light'||p==='dark')?p:(d?'dark':'light');r.dataset.theme=t;r.classList.toggle('dark',t==='dark');r.style.colorScheme=t;var ok=${JSON.stringify([...PRESET_PALETTES, "custom"])};r.dataset.palette=ok.indexOf(c)>-1?c:${JSON.stringify(DEFAULT_PALETTE)};if(c==='custom'){var x=JSON.parse(localStorage.getItem(${JSON.stringify(CUSTOM_PALETTE_STORAGE_KEY)})||'null');var m=x&&x[t];if(m){for(var k in m){if(k.indexOf('--')===0)r.style.setProperty(k,String(m[k]));}r.dataset.customPalette='init';}else{r.dataset.palette=${JSON.stringify(DEFAULT_PALETTE)};}}r.dataset.js='';}catch(e){}})();`;
 
 /* Store externo: preferencias persistidas + preferencia del sistema. */
 const listeners = new Set<() => void>();
@@ -55,6 +71,8 @@ function read(key: string): string | null {
 }
 
 function readPreference(): ThemePreference {
+  const forced = previewMode();
+  if (forced) return forced;
   const stored = read(THEME_STORAGE_KEY);
   return isThemePreference(stored) ? stored : "system";
 }
@@ -156,6 +174,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [snapshot]);
 
   const setPreference = useCallback((next: ThemePreference) => {
+    if (previewMode()) return; // una previsualización nunca cambia la preferencia guardada
     write(THEME_STORAGE_KEY, next === "system" ? null : next);
     emit();
   }, []);

@@ -444,6 +444,77 @@ enum Status {
   },
 ];
 
+/** MongoDB: modelado, índices y agregación. Ilustrativo: no es el esquema de ningún cliente. */
+export const mongoSnippets: CodeSnippet[] = [
+  {
+    id: "mongo-model",
+    title: "Modelado: embeber lo que se lee junto, referenciar lo que crece sin límite",
+    language: "js",
+    origin: "illustrative",
+    code: `// Petición registrada por una herramienta interna: se lee siempre completa → se embebe.
+{
+  _id: ObjectId("…"),
+  environment: "QA",                 // LOCAL | DEV | QA
+  method: "POST",
+  path: "/v1/recurso",
+  request:  { headers: { "content-type": "application/json" }, body: { /* … */ } },
+  response: { status: 409, durationMs: 182, body: { code: "ERR-04" } },
+  createdAt: ISODate("2026-01-15T10:20:00Z")
+}
+
+// Comentarios de una tarea: crecen sin límite → colección propia con referencia.
+{ _id: ObjectId("…"), taskId: 4211, author: "…", body: "…", createdAt: ISODate("…") }`,
+    note: "Un documento acotado (< 16 MB y de tamaño predecible) se embebe; una lista que crece sin techo va a su colección e índice por la referencia.",
+  },
+  {
+    id: "mongo-indexes",
+    title: "Índices: cada consulta frecuente con su índice, y caducidad automática",
+    language: "js",
+    origin: "illustrative",
+    code: `// Historial por entorno, del más reciente al más antiguo (regla ESR: igualdad, orden, rango).
+db.requests.createIndex({ environment: 1, createdAt: -1 });
+
+// Búsqueda por ruta dentro de un entorno.
+db.requests.createIndex({ environment: 1, path: 1, createdAt: -1 });
+
+// Borradores temporales: MongoDB los elimina 30 días después de crearse.
+db.drafts.createIndex({ createdAt: 1 }, { expireAfterSeconds: 60 * 60 * 24 * 30 });
+
+// Comprobación: el plan debe usar IXSCAN, no COLLSCAN.
+db.requests.find({ environment: "QA" }).sort({ createdAt: -1 }).limit(50).explain("executionStats");`,
+    note: "Los índices siguen a las consultas, no al revés; explain() confirma que el plan los usa antes de darlo por bueno.",
+  },
+  {
+    id: "mongo-aggregation",
+    title: "Agregación: errores por entorno y ruta en los últimos 7 días",
+    language: "js",
+    origin: "illustrative",
+    code: `db.requests.aggregate([
+  { $match: { createdAt: { $gte: new Date(Date.now() - 7 * 864e5) }, "response.status": { $gte: 400 } } },
+  { $group: {
+      _id: { environment: "$environment", path: "$path" },
+      errors: { $sum: 1 },
+      p50: { $percentile: { input: "$response.durationMs", p: [0.5], method: "approximate" } },
+      lastSeen: { $max: "$createdAt" }
+  } },
+  { $sort: { errors: -1 } },
+  { $limit: 20 },
+  { $project: { _id: 0, environment: "$_id.environment", path: "$_id.path", errors: 1, p50: { $first: "$p50" }, lastSeen: 1 } }
+]);`,
+    note: "$match primero (usa el índice y reduce el volumen), $group después; $limit antes de $project para no proyectar lo que se descarta.",
+  },
+];
+
+/** Decisiones de modelado documental: qué se elige y por qué. */
+export const mongoDesignRules: { rule: string; why: string }[] = [
+  { rule: "Modelar por patrón de acceso", why: "La pregunta no es «qué entidades hay», sino «qué se lee junto y con qué frecuencia»." },
+  { rule: "Embeber agregados acotados", why: "Una lectura trae todo lo necesario y la escritura del documento es atómica." },
+  { rule: "Referenciar listas sin techo", why: "Evita documentos que crecen hasta el límite de 16 MB y reescrituras completas." },
+  { rule: "Índices compuestos con la regla ESR", why: "Igualdad, después orden y después rango: el índice sirve al filtro y al sort a la vez." },
+  { rule: "Validación con $jsonSchema o en el ODM", why: "Flexible no es sin contrato: Mongoose o el validador de la colección rechazan documentos mal formados." },
+  { rule: "TTL para datos temporales", why: "Borradores, cachés y sesiones caducan solos, sin procesos de limpieza." },
+];
+
 export const dataTradeOffs: TradeOff[] = [
   {
     question: "¿Lógica en PL/SQL o en el servicio?",

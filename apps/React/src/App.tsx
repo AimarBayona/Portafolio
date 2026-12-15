@@ -15,6 +15,7 @@ const VIEWS: Record<SectionId, LazyExoticComponent<ComponentType>> = {
   resilience: lazy(() => import("./features/resilience/ResilienceSection")),
   forms: lazy(() => import("./features/forms/FormsSection")),
   architecture: lazy(() => import("./features/architecture/ArchitectureSection")),
+  exchange: lazy(() => import("./features/exchange/ExchangeSection")),
 };
 
 function SectionSkeleton() {

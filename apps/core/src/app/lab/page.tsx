@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LabPreview } from "@/components/home/LabPreview";
 import { SequenceDiagram } from "@/components/diagrams/Diagrams";
 import { Scramble } from "@/components/ui/scramble-text";
@@ -23,6 +24,26 @@ export default function LabIndexPage() {
       <div className="mt-10">
         <LabPreview standalone />
       </div>
+      <ul className="mt-8 grid gap-4 md:grid-cols-2">
+        <li>
+          <Link href="/lab/integration" className="group grid h-full gap-2 rounded-lg border border-border bg-surface p-5 transition-colors hover:border-border-strong">
+            <span className="eyebrow">Integración de datos</span>
+            <span className="flex items-center justify-between gap-3 text-lg font-semibold text-foreground">
+              Angular ↔ React <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </span>
+            <span className="text-sm text-muted-foreground">Las dos apps editan el mismo registro a través del host: validación, revisiones, conflictos y enlace cortado.</span>
+          </Link>
+        </li>
+        <li>
+          <Link href="/lab/monitor" className="group grid h-full gap-2 rounded-lg border border-border bg-surface p-5 transition-colors hover:border-border-strong">
+            <span className="eyebrow">Observabilidad</span>
+            <span className="flex items-center justify-between gap-3 text-lg font-semibold text-foreground">
+              Monitor del ecosistema <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </span>
+            <span className="text-sm text-muted-foreground">Handshake, mensajes, contratos y métricas de los cuatro microfrontends, medidos en este navegador.</span>
+          </Link>
+        </li>
+      </ul>
       <section aria-labelledby="protocolo" className="mt-16 grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <h2 id="protocolo" className="text-2xl font-semibold text-foreground"><Scramble trigger="view">Protocolo de integración</Scramble></h2>

@@ -4,7 +4,18 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar] — 2026-12-15
 
+### Añadido (segunda entrega)
+
+- **Angular ↔ React** (`/lab/integration`): las dos aplicaciones editan el mismo registro a través del host. Mensajes aditivos `RECORD_PUSH` y `RECORD_STATE` (`packages/contracts/src/records.ts`), validación de reglas en el host, bloqueo optimista por revisión, conflictos visibles, enlace cortado con entrega pendiente y persistencia en sessionStorage. Sección «Intercambio» en ambos frames (Reactive Forms + signals en Angular; formulario controlado en React). ADR-010.
+- **Configuración**: vista previa en vivo con dos laptops (modo claro y oscuro a la vez) que reflejan cada ajuste sin recargar; parámetro `?preview-theme=` que fija el modo sólo en ese documento.
+- **Preset por defecto** explícito: cada opción marca su valor por defecto, contador de ajustes distintos y «Restaurar preset por defecto» que también devuelve modo (sistema) y paleta; pruebas de `DEFAULT_SETTINGS`.
+- **Oracle** (`/engineering/oracle`) y **MongoDB** (`/engineering/mongodb`) en páginas propias; `/engineering/data` pasa a índice. MongoDB añade reglas de modelado, índices, TTL y agregación (fragmentos ilustrativos) y enlaza el caso real del Cockpit.
+- Inventario de asistentes de IA en `/ai-workflow`, limitado a lo que consta en el código revisado y en este repositorio.
+- Acceso directo a **Responsive Lab** en la cabecera.
+
 ### Cambiado
+
+- Las tarjetas de layout de Configuración muestran sólo miniatura y cabecera (la descripción pasa a `title`).
 
 - **Cockpit** (`/cockpit`) pasa a documentar un caso real en lugar de ser un panel de simulación: la consola de ingeniería del propietario (React, BFF Express, MongoDB, microservicio Spring Boot con arquitectura limpia sobre funciones PL/SQL de Oracle, Azure DevOps en sólo lectura y flujo de IA con especificación, rama aislada, build, pruebas, Postman, quality gate y revisión humana). Incluye diagrama de capas explorable, recorrido de una petición, máquina de estados del flujo de IA, evaluador del quality gate, controles y limitaciones. Sin nombres del cliente, de sistemas, de funciones PL/SQL, rutas, datos ni código privado.
 - El monitor del ecosistema del portafolio (los 11 módulos anteriores) se conserva en `/lab/monitor`.

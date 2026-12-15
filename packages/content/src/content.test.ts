@@ -10,6 +10,7 @@ import {
   capabilities,
   dataTechnologies,
   documentSnippets,
+  mongoSnippets,
   experiences,
   frontendPractices,
   JOURNEYS,
@@ -28,7 +29,7 @@ import {
 } from "./index";
 
 const ROOT = new URL("../../../", import.meta.url);
-const allSnippets: CodeSnippet[] = [...projects.flatMap((p) => p.snippets), ...backendSnippets, ...plsqlSnippets, ...documentSnippets];
+const allSnippets: CodeSnippet[] = [...projects.flatMap((p) => p.snippets), ...backendSnippets, ...plsqlSnippets, ...documentSnippets, ...mongoSnippets];
 
 /** Compara ignorando indentación y finales de línea: un extracto puede estar dedentado. */
 const normalize = (code: string) =>
@@ -95,7 +96,7 @@ describe("fragmentos de código", () => {
   });
 
   it("los ejemplos de dominio son ilustrativos y no citan archivos", () => {
-    for (const s of [...backendSnippets, ...plsqlSnippets, ...documentSnippets]) {
+    for (const s of [...backendSnippets, ...plsqlSnippets, ...documentSnippets, ...mongoSnippets]) {
       expect(s.origin, s.id).toBe("illustrative");
       expect(s.file, s.id).toBeUndefined();
     }

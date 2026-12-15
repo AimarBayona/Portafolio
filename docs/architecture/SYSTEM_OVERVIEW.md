@@ -26,10 +26,12 @@ Las aplicaciones nunca dependen entre sí; el Cockpit lo muestra a partir de los
 | `/engineering`, `/engineering/*`, `/architecture` | Dominios, diagramas, ADR | content |
 | `/lab`, `/lab/[framework]` | Microfrontend incrustado con bus de mensajes | iframe + protocolo |
 | `/cockpit` | Caso real documentado: consola, BFF, microservicio, Oracle, MongoDB e IA | `packages/content/src/cockpit-case.ts` |
+| `/lab/integration` | Angular ↔ React editan el mismo registro a través del host (ADR-010) | iframes + RECORD_PUSH / RECORD_STATE + sessionStorage |
+| `/engineering/oracle`, `/engineering/mongodb` | Guías por motor; `/engineering/data` queda como índice | content |
 | `/lab/monitor` | 11 módulos de observabilidad del ecosistema | navegador (en vivo) + build (package.json, informe de calidad) |
 | `/design-system` | Tokens con valor calculado y su proyección a Tailwind/Bootstrap; galería de componentes | tokens.css + puentes, leídos en build |
 | `/ai-workflow` | Reglas de uso de IA y un caso documentado | estático |
-| `/settings` | Centro de Configuración | localStorage |
+| `/settings` | Centro de Configuración con vista previa clara/oscura simultánea (iframes con `?preview-theme=`) | localStorage |
 | `/responsive` | Vista multi-viewport | iframes del propio sitio |
 | `/cv` | CV web y PDF | content |
 | `/llms.txt`, `/sitemap.xml`, `/robots.txt` | Índices para agentes y buscadores | content |

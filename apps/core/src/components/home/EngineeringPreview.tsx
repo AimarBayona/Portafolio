@@ -4,7 +4,7 @@ import { Arrow, Reveal, Section } from "@/components/ui";
 const DOMAINS = [
   { href: "/engineering/frontend", index: "01", name: "Frontend", line: "Tokens, componentes, contratos y aplicaciones: el frontend como sistema.", tech: "React · Next.js · TypeScript · Angular" },
   { href: "/engineering/backend", index: "02", name: "Backend", line: "El recorrido de una petición, explorable capa a capa.", tech: "Spring Boot · Node.js · REST · Service Bus" },
-  { href: "/engineering/data", index: "03", name: "Datos", line: "PL/SQL en profundidad, modelo de datos y criterios de diseño.", tech: "Oracle · PL/SQL · MongoDB · Prisma" },
+  { href: "/engineering/data", index: "03", name: "Datos", line: "Oracle y PL/SQL en profundidad, MongoDB y criterios de diseño.", tech: "Oracle · PL/SQL · MongoDB · Prisma" },
 ];
 
 /** Puerta a los tres dominios de ingeniería: el detalle vive en /engineering/*. */

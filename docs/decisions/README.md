@@ -13,5 +13,6 @@ Fuente única: `packages/content/src/adr.ts` (tipada; se publica en `/architectu
 | ADR-007 | Seis composiciones del sitio sobre un único modelo de contenido | Aceptada |
 | ADR-008 | Preferencias del visitante como esquema plano proyectado a atributos | Aceptada |
 | ADR-009 | Diagnóstico del protocolo: PROBE, PROBE_RESULT y FRAME_REJECTED | Aceptada |
+| ADR-010 | Datos de negocio entre microfrontends: el host como fuente de verdad con revisiones | Aceptada |
 
 Para añadir una decisión: nuevo objeto en `adr.ts` con el siguiente id, actualizar este índice y, si un proyecto la cita, referenciarla en `decisions` (la prueba de contenido comprueba que el ADR citado existe).

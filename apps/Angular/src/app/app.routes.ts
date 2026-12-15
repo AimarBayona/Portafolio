@@ -17,5 +17,6 @@ export const routes: Routes = [
   { path: 'dashboard', loadComponent: () => import('./features/dashboard/dashboard.page').then((m) => m.DashboardPage), title: 'Dashboard' },
   { path: 'cases', loadChildren: () => import('./features/releases/releases.routes').then((m) => m.RELEASES_ROUTES) },
   { path: 'architecture', loadComponent: () => import('./features/architecture/architecture.page').then((m) => m.ArchitecturePage), title: 'Arquitectura' },
+  { path: 'exchange', loadComponent: () => import('./features/exchange/exchange.page').then((m) => m.ExchangePage), title: 'Intercambio con React' },
   { path: '**', redirectTo: 'overview' },
 ];

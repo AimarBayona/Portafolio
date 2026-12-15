@@ -28,6 +28,8 @@ Todo mensaje viaja en un sobre común; cualquier otro dato que llegue por `messa
 | host → frame | `PROBE` | `probe` (lista cerrada `PROBE_KINDS`), `nonce` | Sólo desde el Cockpit, a petición del visitante |
 | frame → host | `PROBE_RESULT` | `probe`, `nonce`, `ok`, `detail` (≤ 300) | Respuesta a `PROBE`; `state` devuelve el tema y la apariencia aplicados de verdad |
 | frame → host | `FRAME_REJECTED` | `received` (≤ 40), `reason` (≤ 200) | El frame descartó un mensaje del canal `portfolio` por versión, tipo o esquema |
+| frame → host | `RECORD_PUSH` | `record` (objeto ≤ 2 kB), `baseRevision` | Propuesta de cambio del registro compartido; las reglas las aplica el host (`explainRecord`) — ADR-010 |
+| host → frame | `RECORD_STATE` | `record` (válido), `revision`, `status` (`synced` · `rejected` · `conflict`), `reasons?` | Confirmación, rechazo con motivos, conflicto de revisión o difusión del cambio de otro frame |
 
 `palette` es opcional y se valida con `isThemePalette`: un frame anterior la ignora y aplica sólo el modo; sin `palette`, el frame conserva la suya. `custom` también es opcional y se valida con `isPaletteSeed`; con `palette: "custom"` el frame deriva sus tokens con `derivePalette` (no recibe CSS, sólo tres colores validados), y al salir de `custom` elimina las propiedades inline. `FRAME_PING`/`FRAME_PONG`/`FRAME_DISCONNECT` son extensiones aditivas de v2: un frame anterior ignora `FRAME_PING` y el host sólo vigila el latido tras recibir el primer `FRAME_PONG`.
 

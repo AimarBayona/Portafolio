@@ -1,5 +1,6 @@
 import { isPortfolioFrameId, type PortfolioFrameId } from "./frames";
 import { isPaletteSeed, type PaletteSeed } from "./palette";
+import { isRecordEnvelope, isRecordSyncStatus, isSharedRecord, type RecordSyncStatus, type SharedRecord } from "./records";
 import { isFrameAppearance, type FrameAppearance } from "./settings";
 import { isThemeMode, isThemePalette, type ThemeMode, type ThemePalette } from "./theme";
 
@@ -14,6 +15,8 @@ import { isThemeMode, isThemePalette, type ThemeMode, type ThemePalette } from "
  * Extensiones aditivas de diagnóstico (Control Center): `appearance` (densidad, radios,
  * movimiento, contraste… ver settings.ts), PROBE → PROBE_RESULT y FRAME_REJECTED (el frame
  * informa de un mensaje del host que no superó su validación). Un frame previo ignora PROBE.
+ * Extensión aditiva de datos (records.ts): RECORD_PUSH (frame → host) y RECORD_STATE
+ * (host → frame) para compartir un registro de negocio con control de revisión.
  */
 export const PORTFOLIO_MESSAGE_VERSION = 2 as const;
 
@@ -47,6 +50,8 @@ export type HostToFrameMessage = Envelope &
     | { type: "FRAME_PING"; frameId: PortfolioFrameId; nonce: number }
     /** Diagnóstico: el frame contesta PROBE_RESULT con el mismo `nonce`. */
     | { type: "PROBE"; frameId: PortfolioFrameId; probe: ProbeKind; nonce: number }
+    /** Estado vigente del registro compartido; `reasons` explica un rechazo o conflicto. */
+    | { type: "RECORD_STATE"; frameId: PortfolioFrameId; record: SharedRecord; revision: number; status: RecordSyncStatus; reasons?: string[] }
   );
 
 /** Frame → Host */
@@ -63,6 +68,8 @@ export type FrameToHostMessage = Envelope &
     | { type: "PROBE_RESULT"; frameId: PortfolioFrameId; probe: ProbeKind; nonce: number; ok: boolean; detail: string }
     /** Un mensaje del host con el canal del portafolio no superó la validación del frame. */
     | { type: "FRAME_REJECTED"; frameId: PortfolioFrameId; received: string; reason: string }
+    /** Propuesta de cambio del registro sobre `baseRevision`. El contenido lo valida el host. */
+    | { type: "RECORD_PUSH"; frameId: PortfolioFrameId; record: Record<string, unknown>; baseRevision: number }
   );
 
 export type PortfolioMessage = HostToFrameMessage | FrameToHostMessage;
@@ -145,12 +152,20 @@ export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage 
       return isPortfolioFrameId(data["frameId"]) && isNonce(data["nonce"]);
     case "PROBE":
       return isPortfolioFrameId(data["frameId"]) && isProbeKind(data["probe"]) && isNonce(data["nonce"]);
+    case "RECORD_STATE":
+      return (
+        isPortfolioFrameId(data["frameId"]) &&
+        isSharedRecord(data["record"]) &&
+        isNonce(data["revision"]) &&
+        isRecordSyncStatus(data["status"]) &&
+        (data["reasons"] === undefined || (Array.isArray(data["reasons"]) && data["reasons"].length <= 10 && data["reasons"].every((r) => isShortText(r, 200))))
+      );
     default:
       return false;
   }
 }
 
-const HOST_TYPES = ["HOST_READY", "THEME", "NAVIGATE", "FRAME_PING", "PROBE"];
+const HOST_TYPES = ["HOST_READY", "THEME", "NAVIGATE", "FRAME_PING", "PROBE", "RECORD_STATE"];
 
 /**
  * Motivo legible por el que un dato no es un HostToFrameMessage válido, o `null` si lo es
@@ -193,6 +208,8 @@ export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage 
       return isProbeKind(data["probe"]) && isNonce(data["nonce"]) && typeof data["ok"] === "boolean" && isShortText(data["detail"], 300);
     case "FRAME_REJECTED":
       return isShortText(data["received"], 40) && isShortText(data["reason"], 200);
+    case "RECORD_PUSH":
+      return isRecordEnvelope(data["record"]) && isNonce(data["baseRevision"]);
     default:
       return false;
   }
