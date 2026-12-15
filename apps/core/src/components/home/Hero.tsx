@@ -9,7 +9,7 @@ const SHORTCUTS = [
   { href: "/projects", index: "01", label: "Proyectos", hint: "Responsabilidades, arquitectura y stack por proyecto" },
   { href: "/lab/react", index: "02", label: "Laboratorio React", hint: "Props, estado, renders y errores que se pueden provocar" },
   { href: "/lab/angular", index: "03", label: "Laboratorio Angular", hint: "Signals, DI, RxJS y formularios reactivos" },
-  { href: "/cockpit", index: "04", label: "Cockpit", hint: "Microfrontends, eventos y contratos en vivo" },
+  { href: "/cockpit", index: "04", label: "Cockpit", hint: "Caso real: frontend, BFF, microservicio, Oracle, MongoDB e IA" },
 ] as const;
 
 /** Especialización: qué domina y en qué capa, con el respaldo del CV. */

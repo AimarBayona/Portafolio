@@ -2,6 +2,18 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones son del ecosistema completo; el protocolo postMessage tiene su propia versión (`PORTFOLIO_MESSAGE_VERSION`, sigue en 2).
 
+## [Sin publicar] — 2026-12-15
+
+### Cambiado
+
+- **Cockpit** (`/cockpit`) pasa a documentar un caso real en lugar de ser un panel de simulación: la consola de ingeniería del propietario (React, BFF Express, MongoDB, microservicio Spring Boot con arquitectura limpia sobre funciones PL/SQL de Oracle, Azure DevOps en sólo lectura y flujo de IA con especificación, rama aislada, build, pruebas, Postman, quality gate y revisión humana). Incluye diagrama de capas explorable, recorrido de una petición, máquina de estados del flujo de IA, evaluador del quality gate, controles y limitaciones. Sin nombres del cliente, de sistemas, de funciones PL/SQL, rutas, datos ni código privado.
+- El monitor del ecosistema del portafolio (los 11 módulos anteriores) se conserva en `/lab/monitor`.
+- `/ai-workflow` enlaza al caso profesional del Cockpit.
+
+### Añadido
+
+- `packages/content/src/cockpit-case.ts`: datos del caso y reimplementación de las reglas del quality gate (`evaluateGate`), con pruebas, incluida una que falla si aparece un nombre privado del proyecto o del cliente.
+
 ## [Sin publicar] — 2026-12-14
 
 ### Añadido

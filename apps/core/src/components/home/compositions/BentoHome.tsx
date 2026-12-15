@@ -163,7 +163,7 @@ export default function BentoHome() {
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <ButtonLink href="/cockpit">Abrir Cockpit</ButtonLink>
+              <ButtonLink href="/lab/monitor">Abrir el monitor</ButtonLink>
               <ButtonLink href="/lab" variant="outline">
                 Vue y Svelte
               </ButtonLink>

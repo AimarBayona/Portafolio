@@ -7,7 +7,7 @@ const HOME_PATHS = [
   "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem", "/projects/progresar",
   "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
   "/architecture", "/lab", "/responsive", "/cv",
-  "/cockpit", "/design-system", "/ai-workflow", "/settings",
+  "/cockpit", "/lab/monitor", "/design-system", "/ai-workflow", "/settings",
 ];
 const frames = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome", headless: true });

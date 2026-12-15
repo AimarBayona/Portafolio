@@ -151,10 +151,10 @@ export default function ImmersiveHome() {
         <h2 className="max-w-4xl text-display font-semibold text-foreground">Cinco aplicaciones, un contrato.</h2>
         <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
           Next.js orquesta React, Angular, Vue y Svelte en iframes aislados. Handshake, latido, validación de origin y esquema, y tema propagado en cada
-          mensaje THEME. Todo se puede observar en el Cockpit.
+          mensaje THEME. Todo se puede observar en el monitor del ecosistema.
         </p>
         <div className="mt-8 flex flex-wrap gap-2">
-          <ButtonLink href="/cockpit">Abrir Cockpit</ButtonLink>
+          <ButtonLink href="/lab/monitor">Abrir el monitor</ButtonLink>
           <ButtonLink href="/architecture" variant="outline">
             ADRs
           </ButtonLink>

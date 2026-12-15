@@ -54,8 +54,9 @@ export default function AiWorkflowPage() {
         title="El asistente propone; la revisión y las pruebas deciden."
         intro={
           <p>
-            Este portafolio se desarrolla con ayuda de un asistente de código basado en LLM. Esta página describe cómo se usa en este repositorio. No describe
-            el uso de estas herramientas en proyectos profesionales anteriores.
+            Este portafolio se desarrolla con ayuda de un asistente de código basado en LLM. Esta página describe cómo se usa en este repositorio. El uso en el
+            trabajo profesional, con su herramienta y sus controles, está documentado en el{" "}
+            <Link href="/cockpit" className="text-foreground underline decoration-border-strong underline-offset-4">Cockpit</Link>.
           </p>
         }
       />

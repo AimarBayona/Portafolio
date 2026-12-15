@@ -25,7 +25,8 @@ Las aplicaciones nunca dependen entre sí; el Cockpit lo muestra a partir de los
 | `/projects`, `/projects/[id]` | Fichas de proyecto | content |
 | `/engineering`, `/engineering/*`, `/architecture` | Dominios, diagramas, ADR | content |
 | `/lab`, `/lab/[framework]` | Microfrontend incrustado con bus de mensajes | iframe + protocolo |
-| `/cockpit` | 11 módulos de observabilidad | navegador (en vivo) + build (package.json, informe de calidad) |
+| `/cockpit` | Caso real documentado: consola, BFF, microservicio, Oracle, MongoDB e IA | `packages/content/src/cockpit-case.ts` |
+| `/lab/monitor` | 11 módulos de observabilidad del ecosistema | navegador (en vivo) + build (package.json, informe de calidad) |
 | `/design-system` | Tokens con valor calculado y su proyección a Tailwind/Bootstrap; galería de componentes | tokens.css + puentes, leídos en build |
 | `/ai-workflow` | Reglas de uso de IA y un caso documentado | estático |
 | `/settings` | Centro de Configuración | localStorage |

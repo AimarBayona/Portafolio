@@ -42,9 +42,9 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/#experiencia", label: "Experiencia", hint: "Trayectoria documentada en el CV" },
   { href: "/lab/react", label: "React", hint: "Componentes, estado, rendimiento, resiliencia y formularios" },
   { href: "/lab/angular", label: "Angular", hint: "Signals, DI, RxJS, formularios reactivos y rutas" },
-  { href: "/lab", label: "Laboratorio", hint: "Los cuatro microfrontends y su protocolo", also: ["/lab/vue", "/lab/svelte"] },
+  { href: "/lab", label: "Laboratorio", hint: "Los cuatro microfrontends y su protocolo", also: ["/lab/vue", "/lab/svelte", "/lab/monitor"] },
   { href: "/engineering", label: "Ingeniería", hint: "Frontend, servicios, datos y ADRs", also: ["/architecture"] },
-  { href: "/cockpit", label: "Cockpit", hint: "Estado real de los microfrontends, eventos y contratos" },
+  { href: "/cockpit", label: "Cockpit", hint: "Caso real: consola, BFF, microservicio, Oracle, MongoDB e IA" },
 ];
 
 /** Destinos de segundo nivel: menú móvil, barra lateral y pie (en escritorio, CV es el CTA de cabecera). */

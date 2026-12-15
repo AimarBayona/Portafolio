@@ -2,6 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   adrs,
+  CASE_EDGES,
+  CASE_LAYERS,
+  evaluateGate,
+  REQUEST_TRACE,
   backendSnippets,
   capabilities,
   dataTechnologies,
@@ -191,5 +195,30 @@ describe("ciclo de vida de una tarea", () => {
         const ok = stack.has(t.name) || (t.quote !== undefined && cvText.includes(t.quote));
         expect(ok, `${s.id}: ${t.name}`).toBe(true);
       }
+  });
+});
+
+describe("caso del Cockpit", () => {
+  it("no expone nombres privados del proyecto ni del cliente", async () => {
+    const src = readFileSync(new URL("./cockpit-case.ts", import.meta.url), "utf8").toLowerCase();
+    for (const term of ["sura", "alea", "bonalta", "pkg_", "adm-comercial", "personaunica", "persona unica", "bonusconfig", "segurossura", "localhost", "http://", "https://"])
+      expect(src.includes(term), term).toBe(false);
+  });
+
+  it("el quality gate reimplementado respeta las reglas críticas", () => {
+    const ok = { build: true, tests: true, acceptanceCriteria: true, positiveScenarios: true, negativeScenarios: true, postmanExecuted: true } as const;
+    expect(evaluateGate(ok).passed).toBe(true);
+    expect(evaluateGate({ ...ok, build: false }).readyForReview).toBe(false);
+    expect(evaluateGate({ ...ok, acceptanceCriteria: false }).failedCritical).toContain("criterios de aceptación");
+    const notRun = evaluateGate({ ...ok, build: null, postmanExecuted: null });
+    expect(notRun.passed).toBe(true);
+    expect(notRun.notRun).toEqual(["build", "colección Postman"]);
+    expect(evaluateGate({ ...ok, tests: false })).toMatchObject({ passed: false, readyForReview: true });
+  });
+
+  it("cada arista y paso del recorrido usa capas existentes", () => {
+    const ids = new Set(CASE_LAYERS.map((l) => l.id));
+    for (const e of CASE_EDGES) expect(ids.has(e.from) && ids.has(e.to), `${e.from}>${e.to}`).toBe(true);
+    for (const s of REQUEST_TRACE) expect(ids.has(s.layer), s.layer).toBe(true);
   });
 });

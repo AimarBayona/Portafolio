@@ -43,7 +43,7 @@ const HOST_PATHS = [
   "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem",
   "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data",
   "/architecture", "/lab", "/responsive", "/cv", "/lab/react",
-  "/cockpit", "/design-system", "/ai-workflow", "/settings",
+  "/cockpit", "/lab/monitor", "/design-system", "/ai-workflow", "/settings",
 ];
 // Las 8 predefinidas. La personalizada se verifica con el test de propiedades de contracts (300 semillas).
 const PALETTES = (process.env.PALETTES ?? "ivory,forest,eclipse,nordic,terracotta,lime,sakura,ocean").split(",");

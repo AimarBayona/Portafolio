@@ -99,10 +99,11 @@ export function SiteSidebar() {
 const CONTEXT: { match: (p: string) => boolean; title: string; body: string; links: NavItem[] }[] = [
   { match: (p) => p === "/", title: "Portada", body: "Resumen: identidad, trayectoria, proyectos y acceso a los laboratorios. La profundidad está en las rutas propias.", links: [byHref("/projects"), byHref("/lab/react")] },
   { match: (p) => p.startsWith("/projects"), title: "Proyectos", body: "Cada ficha separa lo documentado en el CV de lo que no consta. El ecosistema de este portafolio figura como proyecto demostrativo.", links: [byHref("/architecture"), byHref("/#experiencia")] },
-  { match: (p) => p.startsWith("/lab/react"), title: "React", body: "Microfrontend React 19 cargado en un iframe. Cada demostración tiene vista previa, inspector e implementación real.", links: [byHref("/cockpit"), byHref("/lab/angular")] },
-  { match: (p) => p.startsWith("/lab/angular"), title: "Angular", body: "Microfrontend Angular 22 (zoneless, standalone) con Bootstrap sobre los mismos tokens.", links: [byHref("/cockpit"), byHref("/lab/react")] },
-  { match: (p) => p.startsWith("/lab"), title: "Laboratorio", body: "Cuatro aplicaciones independientes, con su propio build, integradas por un contrato postMessage tipado.", links: [byHref("/cockpit"), byHref("/architecture")] },
-  { match: (p) => p.startsWith("/cockpit"), title: "Cockpit", body: "Observabilidad del ecosistema en este navegador: estados, eventos y validación de contratos reales.", links: [byHref("/lab"), byHref("/design-system")] },
+  { match: (p) => p.startsWith("/lab/react"), title: "React", body: "Microfrontend React 19 cargado en un iframe. Cada demostración tiene vista previa, inspector e implementación real.", links: [byHref("/lab"), byHref("/lab/angular")] },
+  { match: (p) => p.startsWith("/lab/angular"), title: "Angular", body: "Microfrontend Angular 22 (zoneless, standalone) con Bootstrap sobre los mismos tokens.", links: [byHref("/lab"), byHref("/lab/react")] },
+  { match: (p) => p.startsWith("/lab/monitor"), title: "Monitor", body: "Handshake, mensajes, contratos y métricas del host y los cuatro microfrontends, medidos en este navegador.", links: [byHref("/lab"), byHref("/architecture")] },
+  { match: (p) => p.startsWith("/lab"), title: "Laboratorio", body: "Cuatro aplicaciones independientes, con su propio build, integradas por un contrato postMessage tipado.", links: [byHref("/architecture"), byHref("/cockpit")] },
+  { match: (p) => p.startsWith("/cockpit"), title: "Cockpit", body: "Caso real documentado: cómo se integran consola, BFF, microservicio, Oracle, MongoDB e IA en el trabajo diario.", links: [byHref("/ai-workflow"), byHref("/engineering")] },
   { match: (p) => p.startsWith("/settings"), title: "Configuración", body: "Las preferencias son atributos data-* en <html>; el subconjunto visual viaja a los microfrontends en THEME.", links: [byHref("/design-system"), byHref("/cockpit")] },
   { match: () => true, title: "Ingeniería", body: "Decisiones, diagramas y criterios con su nivel de evidencia.", links: [byHref("/architecture"), byHref("/projects")] },
 ];
