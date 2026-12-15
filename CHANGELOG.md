@@ -15,6 +15,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 - Las tarjetas con `view-transition-name` se pintaban encima del panel durante la animación.
 - Con titulares en degradado, el efecto scramble mostraba el carácter real y el glifo a la vez (`background-clip: text`).
+- El personalizador quedaba en blanco al desactivar las animaciones: el foco de una opción desplazaba el propio panel (`overflow: hidden` sigue siendo un contenedor de scroll y las radios se posicionaban respecto a él). Ahora usa `overflow: clip` y cada radio queda dentro de su etiqueta. Se añade un pie fijo con «Listo» y Esc cierra el panel desde cualquier punto.
 
 ### Añadido (tercera entrega)
 

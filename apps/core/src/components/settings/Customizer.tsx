@@ -78,7 +78,7 @@ function Chips<K extends Exclude<SettingKey, "layout">>({ k, structural = false 
           return (
             <label
               key={v}
-              className={`inline-flex min-h-8 cursor-pointer items-center rounded-full border px-2.5 text-xs transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring ${
+              className={`relative inline-flex min-h-8 cursor-pointer items-center rounded-full border px-2.5 text-xs transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring ${
                 checked ? "border-foreground bg-surface-inverse text-inverse-foreground" : "border-border text-foreground hover:bg-surface-2"
               }`}
             >
@@ -109,7 +109,7 @@ function ThemeChips() {
           {modes.map(([value, label]) => (
             <label
               key={value}
-              className={`inline-flex min-h-8 cursor-pointer items-center rounded-full border px-2.5 text-xs has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring ${
+              className={`relative inline-flex min-h-8 cursor-pointer items-center rounded-full border px-2.5 text-xs has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring ${
                 preference === value ? "border-foreground bg-surface-inverse text-inverse-foreground" : "border-border text-foreground hover:bg-surface-2"
               }`}
             >
@@ -128,7 +128,7 @@ function ThemeChips() {
               <label
                 key={p}
                 data-tip={PALETTE_META[p].name}
-                className={`grid size-8 cursor-pointer place-items-center rounded-full border-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring ${
+                className={`relative grid size-8 cursor-pointer place-items-center rounded-full border-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-1 has-[:focus-visible]:outline-ring ${
                   palette === p ? "border-foreground" : "border-transparent hover:border-border-strong"
                 }`}
               >
@@ -175,6 +175,17 @@ export function Customizer() {
     return () => el.removeEventListener("toggle", onToggle);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) panel.current?.hidePopover();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const close = () => panel.current?.hidePopover();
+
   const randomize = () => {
     setPrevious({ settings, preference, palette });
     const patch = rollSettings(settings);
@@ -209,8 +220,7 @@ export function Customizer() {
         popover="manual"
         role="dialog"
         aria-labelledby={titleId}
-        onKeyDown={(e) => e.key === "Escape" && panel.current?.hidePopover()}
-        className="customizer no-print overflow-hidden rounded-lg border border-border-strong bg-surface p-0 text-foreground shadow-lg"
+        className="customizer no-print overflow-clip rounded-lg border border-border-strong bg-surface p-0 text-foreground shadow-lg"
         data-component="Customizer · components/settings/Customizer.tsx"
       >
         <div className="flex max-h-[inherit] flex-col">
@@ -225,7 +235,7 @@ export function Customizer() {
             </h2>
             <button
               type="button"
-              onClick={() => panel.current?.hidePopover()}
+              onClick={close}
               aria-label="Cerrar personalizador"
               data-tip="Cerrar (Esc)"
               data-tip-align="end"
@@ -294,6 +304,15 @@ export function Customizer() {
               «Aleatorio» nunca cambia las opciones de accesibilidad. Todo se guarda en este navegador y se restaura desde Configuración.
             </p>
           </div>
+          {/* Pie fijo (fuera del área desplazable): cerrar siempre está a la vista. */}
+          <footer className="flex items-center justify-between gap-3 border-t border-border bg-surface px-4 py-2.5">
+            <span className="text-xs text-muted-foreground">
+              <kbd className="rounded-sm border border-border px-1 font-mono text-[0.625rem]">Esc</kbd> también cierra
+            </span>
+            <button type="button" onClick={close} className="inline-flex min-h-9 items-center rounded-full bg-surface-inverse px-4 text-sm font-medium text-inverse-foreground hover:opacity-90">
+              Listo
+            </button>
+          </footer>
         </div>
       </div>
       {settings.layout === "custom" && !open ? (
