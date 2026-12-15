@@ -8,8 +8,8 @@ export type Decision = {
 };
 
 /**
- * Plantilla común de cada demo: Preview (ejecutable), Inspector (estado observable),
- * Implementación (código real importado con `?raw`) y una nota de decisión técnica.
+ * Plantilla común de cada demo: Demo (ejecutable), Estado (observable en vivo), la decisión
+ * técnica en una línea y, plegados, el contexto y el código real importado con `?raw`.
  */
 export function DemoFrame({
   id,
@@ -39,44 +39,41 @@ export function DemoFrame({
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0 rounded-lg border border-border bg-surface p-4 sm:p-5" style={{ borderTop: "2px solid var(--color-brand)" }}>
-          <p className="pf-eyebrow mb-3">Preview</p>
+          <p className="pf-eyebrow mb-3">Demo</p>
           {preview}
         </div>
         <div className="min-w-0 rounded-lg border border-border bg-surface-2 p-3 sm:p-4">
-          <p className="pf-eyebrow mb-3">Inspector</p>
+          <p className="pf-eyebrow mb-3">Estado en vivo</p>
           <div className="grid gap-3">{inspector}</div>
         </div>
       </div>
 
-      <dl className="grid gap-3 rounded-lg border border-border p-4 text-sm sm:grid-cols-3">
-        <div>
-          <dt className="pf-eyebrow">Problema</dt>
-          <dd className="mt-1 text-foreground">{decision.problem}</dd>
-        </div>
-        <div>
-          <dt className="pf-eyebrow">Decisión técnica</dt>
-          <dd className="mt-1 text-foreground">{decision.decision}</dd>
-        </div>
-        <div>
-          <dt className="pf-eyebrow">Trade-offs</dt>
-          <dd className="mt-1 text-foreground">
+      <p className="max-w-4xl border-l-2 border-[var(--color-brand)] pl-3 text-sm text-foreground">
+        <span className="font-semibold">Decisión · </span>
+        {decision.decision}
+      </p>
+
+      <div className="grid gap-2 sm:grid-cols-2">
+        <details className="rounded-lg border border-border bg-surface p-3 sm:p-4">
+          <summary className="cursor-pointer text-sm font-medium text-foreground">Contexto y trade-offs</summary>
+          <div className="mt-3 grid gap-2 text-sm text-muted-foreground">
+            <p className="text-foreground">{decision.problem}</p>
             <ul className="grid gap-1">
               {decision.tradeoffs.map((t) => (
                 <li key={t}>− {t}</li>
               ))}
             </ul>
-          </dd>
-        </div>
-      </dl>
-
-      <details className="rounded-lg border border-border bg-surface p-3 sm:p-4">
-        <summary className="cursor-pointer text-sm font-medium text-foreground">
-          Implementación <span className="font-normal text-muted-foreground">· {sources.length} archivo{sources.length === 1 ? "" : "s"} del código fuente real</span>
-        </summary>
-        <div className="mt-3">
-          <CodeViewer files={sources} label={`Implementación: ${title}`} />
-        </div>
-      </details>
+          </div>
+        </details>
+        <details className="rounded-lg border border-border bg-surface p-3 sm:p-4 sm:[&[open]]:col-span-2">
+          <summary className="cursor-pointer text-sm font-medium text-foreground">
+            Código fuente <span className="font-normal text-muted-foreground">· {sources.length} archivo{sources.length === 1 ? "" : "s"}</span>
+          </summary>
+          <div className="mt-3">
+            <CodeViewer files={sources} label={`Código fuente: ${title}`} />
+          </div>
+        </details>
+      </div>
     </section>
   );
 }

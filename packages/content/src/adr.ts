@@ -159,4 +159,29 @@ export const adrs: Adr[] = [
       { option: "Último en escribir gana", reason: "Pierde cambios concurrentes sin avisar." },
     ],
   },
+  {
+    id: "ADR-011",
+    title: "Composición personalizada por piezas, sin reglas propias",
+    status: "Aceptada",
+    context: "Las seis composiciones iniciales cubrían perfiles de lectura distintos, pero el visitante no podía combinar, por ejemplo, la navegación lateral de Workspace con la portada Bento. Se añadieron además Terminal y Split Profile.",
+    constraints: [
+      "No duplicar marcado ni CSS por cada combinación",
+      "El cambio no puede remontar <main> ni perder el estado de un laboratorio",
+      "Sin destello: la composición se aplica antes del primer pintado",
+    ],
+    decision: "Un layout `custom` más cuatro claves de esquema (`nav`, `header`, `home`, `width`). Cada pieza reutiliza las reglas de la estrategia que la define mediante selectores :is() sobre los atributos de <html>; `custom` no tiene CSS propio.",
+    implementation: "`settings.ts` añade las claves (el script previo al pintado se genera del esquema, así que no cambia). `shell.css` amplía los selectores de Workspace, Minimal, Bento, Corporate e Immersive; `HomeComposer` usa `settings.home` cuando el layout es `custom`. El selector ordena la estrategia activa en primer lugar con `order` (el orden del DOM no cambia) y View Transitions.",
+    advantages: [
+      "Combinaciones nuevas sin código nuevo: 4 × 3 × 5 × 2 variantes con las mismas piezas",
+      "Las estrategias cerradas siguen intactas y probadas",
+    ],
+    limitations: [
+      "Algunas combinaciones son poco coherentes (cápsula flotante con cabecera institucional: la cabecera no se muestra)",
+      "Las claves de Personalizado no tienen efecto en las demás estrategias, salvo `width`",
+    ],
+    alternatives: [
+      { option: "Un layout por combinación", reason: "Explosión combinatoria de CSS y pruebas." },
+      { option: "Editor libre de rejilla (arrastrar bloques)", reason: "Mucho más código para un beneficio marginal en un portafolio." },
+    ],
+  },
 ];

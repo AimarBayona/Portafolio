@@ -92,7 +92,7 @@ export default function BentoHome() {
             {[email, phone].map((c) =>
               c ? (
                 <li key={c.kind}>
-                  <a href={c.href!} className="break-all text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground">
+                  <a href={c.href!} className="inline-flex min-h-6 items-center break-all text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground">
                     {c.label}
                   </a>
                 </li>

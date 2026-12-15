@@ -74,7 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SettingsProvider>
             <PointerSpotlight />
             {/*
-              Shell común a las seis estrategias de composición (config/layouts.ts). Todas las
+              Shell común a las nueve estrategias de composición (config/layouts.ts). Todas las
               piezas se renderizan siempre en la misma posición y el CSS decide cuáles se ven
               según html[data-layout]: cambiar de layout nunca remonta <main> ni su contenido.
             */}

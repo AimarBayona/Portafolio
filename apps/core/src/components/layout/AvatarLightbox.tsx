@@ -23,6 +23,7 @@ export function AvatarLightbox({ name }: Readonly<{ name: string }>) {
         onClick={() => dialogRef.current?.showModal()}
         aria-haspopup="dialog"
         aria-label={`Ampliar foto de ${name}`}
+        data-tip="Ampliar foto"
         className="group shrink-0 cursor-zoom-in rounded-full"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- avatar de 40px y ampliación con el JPEG original, sin recompresión */}
@@ -58,6 +59,7 @@ export function AvatarLightbox({ name }: Readonly<{ name: string }>) {
             type="button"
             onClick={close}
             aria-label="Cerrar"
+            data-tip="Cerrar"
             className="absolute right-2 top-2 grid size-11 place-items-center rounded-full bg-black/60 text-white transition-colors hover:bg-black/80"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">

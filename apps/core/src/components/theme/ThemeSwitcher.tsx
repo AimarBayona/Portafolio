@@ -81,7 +81,7 @@ export function ThemeSwitcher() {
         popoverTarget={panelId}
         data-theme-origin=""
         aria-label={`Tema: ${name}, modo ${modeLabel}. Cambiar tema`}
-        title="Cambiar tema"
+        data-tip={`Tema · ${name}`}
         className="group/theme grid size-11 cursor-pointer place-items-center rounded-full border border-border bg-surface transition-[border-color,transform] duration-200 hover:border-border-strong active:scale-95"
       >
         <span aria-hidden="true" className="relative size-5 overflow-hidden rounded-full ring-1 ring-border-strong transition-transform duration-500 ease-emphasized group-hover/theme:rotate-180">
@@ -104,6 +104,7 @@ export function ThemeSwitcher() {
             popoverTargetAction="hide"
             className="grid size-9 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground"
             aria-label="Cerrar selector de tema"
+            data-tip="Cerrar"
           >
             <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round">
               <path d="M3 3l10 10M13 3 3 13" />

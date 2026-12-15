@@ -137,7 +137,7 @@ export function SkillsFrame() {
             <Reveal className="spotlight rounded-lg bg-surface-inverse p-6 text-inverse-foreground sm:p-8 lg:col-span-5">
               <div className="flex items-start justify-between gap-4">
                 <p className="font-mono text-xs uppercase tracking-[var(--tracking-label)] text-accent-inverse">01 · Fortaleza principal</p>
-                <Link href={FEATURED.href} aria-label="Ingeniería Frontend en detalle" className="group/fl grid size-9 shrink-0 place-items-center rounded-full border border-[color-mix(in_srgb,var(--color-text-inverse)_30%,transparent)] transition-[transform,background-color,color] duration-300 ease-emphasized hover:-rotate-45 hover:bg-[var(--color-text-inverse)] hover:text-[var(--color-surface-inverse)]">
+                <Link href={FEATURED.href} aria-label="Ingeniería Frontend en detalle" data-tip="Ver en detalle" className="group/fl grid size-9 shrink-0 place-items-center rounded-full border border-[color-mix(in_srgb,var(--color-text-inverse)_30%,transparent)] transition-[transform,background-color,color] duration-300 ease-emphasized hover:-rotate-45 hover:bg-[var(--color-text-inverse)] hover:text-[var(--color-surface-inverse)]">
                   <Arrow className="size-3.5" />
                 </Link>
               </div>

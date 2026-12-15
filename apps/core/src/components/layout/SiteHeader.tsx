@@ -174,7 +174,7 @@ export function SiteHeader() {
           <Link
             href="/responsive"
             aria-label="Responsive Lab: el sitio en cada dispositivo"
-            title="Responsive Lab"
+            data-tip="Responsive Lab"
             aria-current={pathname === "/responsive" ? "page" : undefined}
             className="hidden size-11 place-items-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground aria-[current=page]:border-foreground aria-[current=page]:text-foreground sm:grid"
           >
@@ -187,7 +187,8 @@ export function SiteHeader() {
           <Link
             href="/settings"
             aria-label="Configuración de la experiencia"
-            title="Configuración"
+            data-tip="Configuración · 9 diseños"
+            data-tip-align="end"
             aria-current={pathname === "/settings" ? "page" : undefined}
             className="grid size-11 place-items-center rounded-full border border-border bg-surface text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
           >
@@ -211,6 +212,8 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls={menuId}
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
+            data-tip={open ? "Cerrar menú" : "Menú"}
+            data-tip-align="end"
             onClick={() => setOpen((v) => !v)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">

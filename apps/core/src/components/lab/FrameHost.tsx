@@ -128,7 +128,7 @@ export function FrameHost({ frameId, src }: Props) {
         </div>
       </div>
 
-      <aside className="min-w-0 lg:col-span-3" aria-labelledby="bus-title">
+      <aside className="hidden min-w-0 md:block lg:col-span-3" aria-labelledby="bus-title">
         <details open className="group rounded-lg border border-border bg-surface lg:sticky lg:top-20">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-2 border-b border-border px-4 py-3 [&::-webkit-details-marker]:hidden">
             <span id="bus-title" className="eyebrow">Inspector postMessage</span>

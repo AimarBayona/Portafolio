@@ -12,7 +12,7 @@ export type LabExplanation = {
 };
 
 /**
- * Estructura común de cada experiencia: Preview · Inspector · Explicación · Código.
+ * Estructura común de cada experiencia: Demo · Estado en vivo · Decisión (contexto plegado) · Código.
  * Proyección multi-slot: [preview] e [inspector]; el resto llega por inputs.
  */
 @Component({
@@ -32,40 +32,36 @@ export type LabExplanation = {
       <div class="row g-3">
         <section [class]="stacked() ? 'col-12' : 'col-lg-7'" aria-labelledby="lab-preview">
           <div class="card h-100 lab-accent"><div class="card-body p-3 p-sm-4">
-            <h2 id="lab-preview" class="pf-eyebrow mb-3">Preview</h2>
+            <h2 id="lab-preview" class="pf-eyebrow mb-3">Demo</h2>
             <ng-content select="[preview]" />
           </div></div>
         </section>
         <section [class]="stacked() ? 'col-12' : 'col-lg-5'" aria-labelledby="lab-inspector">
           <div class="card h-100"><div class="card-body p-3 p-sm-4">
-            <h2 id="lab-inspector" class="pf-eyebrow mb-3">Inspector</h2>
+            <h2 id="lab-inspector" class="pf-eyebrow mb-3">Estado en vivo</h2>
             <ng-content select="[inspector]" />
           </div></div>
         </section>
       </div>
-      <section aria-labelledby="lab-explain">
-        <h2 id="lab-explain" class="pf-eyebrow mb-3">Explicación</h2>
-        <div class="row g-4">
-          <dl class="col-lg-6 d-grid gap-3 mb-0">
-            <div><dt class="fw-semibold small">Problema</dt><dd class="mb-0 mt-1">{{ explanation().problem }}</dd></div>
-            <div><dt class="fw-semibold small">Decisión</dt><dd class="mb-0 mt-1">{{ explanation().decision }}</dd></div>
-          </dl>
-          <dl class="col-lg-6 d-grid gap-3 mb-0">
-            <div>
-              <dt class="fw-semibold small">Ventajas</dt>
-              <dd class="mb-0 mt-1"><ul class="list-unstyled mb-0">@for (c of explanation().advantages; track c) {<li>+ {{ c }}</li>}</ul></dd>
+      <p class="small mb-0 ps-3 border-start border-2 border-primary"><strong>Decisión · </strong>{{ explanation().decision }}</p>
+      <div class="row g-2">
+        <div class="col-12">
+          <details class="card"><summary class="card-body py-2 px-3 small fw-semibold">Contexto y trade-offs</summary>
+            <div class="card-body pt-0 small text-body-secondary">
+              <p class="text-body mb-2">{{ explanation().problem }}</p>
+              <ul class="list-unstyled mb-0">
+                @for (c of explanation().advantages; track c) {<li>+ {{ c }}</li>}
+                @for (c of explanation().limitations; track c) {<li>− {{ c }}</li>}
+              </ul>
             </div>
-            <div>
-              <dt class="fw-semibold small">Costes y límites</dt>
-              <dd class="mb-0 mt-1"><ul class="list-unstyled mb-0">@for (c of explanation().limitations; track c) {<li>− {{ c }}</li>}</ul></dd>
-            </div>
-          </dl>
+          </details>
         </div>
-      </section>
-      <section aria-labelledby="lab-code">
-        <h2 id="lab-code" class="pf-eyebrow mb-3">Código</h2>
-        <app-code-viewer [excerpts]="excerpts()" />
-      </section>
+        <div class="col-12">
+          <details class="card"><summary class="card-body py-2 px-3 small fw-semibold">Código fuente</summary>
+            <div class="card-body pt-0"><app-code-viewer [excerpts]="excerpts()" /></div>
+          </details>
+        </div>
+      </div>
     </div>
   `,
 })

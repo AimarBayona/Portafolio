@@ -34,7 +34,8 @@ const COMPOSITIONS = {
  */
 export function HomeComposer({ children }: { children: ReactNode }) {
   const { settings } = useSettings();
-  const composition = LAYOUT_BY_ID[settings.layout].composition;
+  const strategy = LAYOUT_BY_ID[settings.layout].composition;
+  const composition = strategy === "custom" ? settings.home : strategy;
   if (composition === "sections") return <>{children}</>;
   const Composition = COMPOSITIONS[composition];
   return <Composition />;

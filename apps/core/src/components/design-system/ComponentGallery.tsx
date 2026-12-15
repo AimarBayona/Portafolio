@@ -235,7 +235,7 @@ function ToastSpec() {
             {toasts.map((t) => (
               <div key={t.id} className={`pf-enter flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm text-foreground ${t.tone === "success" ? "border-success/40 bg-success-surface" : "border-danger/40 bg-danger-surface"}`}>
                 {t.text}
-                <button type="button" aria-label="Descartar" onClick={() => setToasts((all) => all.filter((x) => x.id !== t.id))} className="grid size-7 place-items-center rounded-full hover:bg-surface">×</button>
+                <button type="button" aria-label="Descartar" data-tip="Descartar" onClick={() => setToasts((all) => all.filter((x) => x.id !== t.id))} className="grid size-7 place-items-center rounded-full hover:bg-surface">×</button>
               </div>
             ))}
           </div>

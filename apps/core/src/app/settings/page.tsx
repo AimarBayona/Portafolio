@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 
 export const metadata: Metadata = {
   title: "Configuración",
-  description: "Configuration Center: seis estrategias de composición, apariencia, accesibilidad y experiencia, con exportación, importación validada y enlace compartible.",
+  description: "Configuration Center: nueve estrategias de composición (una personalizable), apariencia, accesibilidad y experiencia, con vista previa en modo claro y oscuro.",
   alternates: { canonical: "/settings" },
 };
 

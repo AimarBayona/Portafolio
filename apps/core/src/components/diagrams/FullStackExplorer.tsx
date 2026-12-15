@@ -212,11 +212,11 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
           ))}
         </div>
         <div role="group" aria-label="Zoom del mapa" className="flex items-center gap-1 pr-1">
-          <button type="button" aria-label="Reducir" disabled={zoom === ZOOMS[0]} onClick={() => setZoom(ZOOMS[Math.max(0, ZOOMS.indexOf(zoom) - 1)]!)} className="grid size-9 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
+          <button type="button" aria-label="Reducir" data-tip="Reducir zoom" disabled={zoom === ZOOMS[0]} onClick={() => setZoom(ZOOMS[Math.max(0, ZOOMS.indexOf(zoom) - 1)]!)} className="grid size-9 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
             −
           </button>
           <span className="w-12 text-center font-mono text-xs text-muted-foreground" aria-live="polite">{Math.round(zoom * 100)}%</span>
-          <button type="button" aria-label="Ampliar" disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + 1)]!)} className="grid size-9 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
+          <button type="button" aria-label="Ampliar" data-tip="Ampliar zoom" disabled={zoom === ZOOMS[ZOOMS.length - 1]} onClick={() => setZoom(ZOOMS[Math.min(ZOOMS.length - 1, ZOOMS.indexOf(zoom) + 1)]!)} className="grid size-9 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
             +
           </button>
         </div>
@@ -586,7 +586,7 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
             <div className="border-t border-border p-4">
               <p className="text-sm text-muted-foreground">{journey.summary}</p>
               <div className="mt-3 flex items-center gap-2">
-                <button type="button" aria-label="Paso anterior" disabled={step === 0} onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} className="grid size-10 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
+                <button type="button" aria-label="Paso anterior" data-tip="Paso anterior" disabled={step === 0} onClick={() => { setPlaying(false); setStep((s) => Math.max(0, s - 1)); }} className="grid size-10 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
                   ‹
                 </button>
                 <button
@@ -603,14 +603,14 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
                   </svg>
                   {playing ? "Pausar" : step >= last ? "Repetir" : "Reproducir"}
                 </button>
-                <button type="button" aria-label="Paso siguiente" disabled={step >= last} onClick={() => { setPlaying(false); setStep((s) => Math.min(last, s + 1)); }} className="grid size-10 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
+                <button type="button" aria-label="Paso siguiente" data-tip="Paso siguiente" disabled={step >= last} onClick={() => { setPlaying(false); setStep((s) => Math.min(last, s + 1)); }} className="grid size-10 place-items-center rounded-full border border-border text-foreground hover:bg-surface-2 disabled:opacity-40">
                   ›
                 </button>
               </div>
               <ol className="mt-3 flex gap-1" aria-label="Progreso del recorrido">
                 {journey.steps.map((s, i) => (
                   <li key={s.title} className="flex-1">
-                    <button type="button" aria-label={`Paso ${i + 1}: ${s.title}`} aria-current={i === step ? "step" : undefined} onClick={() => { setPlaying(false); setStep(i); }} className="block h-2 w-full rounded-full py-0">
+                    <button type="button" aria-label={`Paso ${i + 1}: ${s.title}`} data-tip={s.title} aria-current={i === step ? "step" : undefined} onClick={() => { setPlaying(false); setStep(i); }} className="block h-2 w-full rounded-full py-0">
                       <span className={`block h-1.5 rounded-full transition-colors duration-300 ${i <= step ? "bg-primary-ink" : "bg-border-strong"}`} />
                     </button>
                   </li>

@@ -4,6 +4,24 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar] — 2026-12-15
 
+### Añadido (tercera entrega)
+
+- **Nueve composiciones**: a las seis estrategias se suman **G · Terminal** (monoespaciada, sin radios, navegación como rutas), **H · Split Profile** (identidad fija a la izquierda, contenido a la derecha) y **★ Personalizado**, que combina navegación (`nav`), cabecera (`header`) y portada (`home`) de las demás sin CSS propio (ADR-011). Nuevo ajuste global `width` (76 / 96 rem).
+- El layout elegido pasa al primer lugar del selector (reordenación visual con `order`, animada con View Transitions; el orden del DOM y del teclado no cambia).
+- **Tooltips** CSS (`data-tip`) en los controles de sólo icono: cabecera, barra lateral, navegación flotante, selector de tema, zoom y pasos de diagramas, lightbox. Aparecen con hover (puntero fino) o foco de teclado y entran con `@starting-style`.
+
+### Cambiado (tercera entrega)
+
+- Configuración: se elimina la sección de persistencia (exportar, importar, enlace); «Restaurar» y el contador de cambios pasan a la barra de secciones. El estado aplicado en `<html>` es un panel plegable de atributos (sólo desde tablet), que resalta lo que difiere del preset.
+- Móvil: la vista previa dual, el panel de atributos, las etiquetas `data-*` y el inspector postMessage de los laboratorios se ocultan bajo 768 px.
+- Laboratorios React y Angular con tono de portafolio: Demo · Estado en vivo · una línea de decisión; contexto, trade-offs y código quedan plegados.
+
+### Corregido (tercera entrega)
+
+- Acentos corruptos (doble codificación) en la página de Configuración.
+- Objetivo táctil del enlace de contacto en la portada Bento (WCAG 2.5.8).
+- Prueba de Angular que contaba diez secciones del frame (son once desde «Intercambio»).
+
 ### Añadido (segunda entrega)
 
 - **Angular ↔ React** (`/lab/integration`): las dos aplicaciones editan el mismo registro a través del host. Mensajes aditivos `RECORD_PUSH` y `RECORD_STATE` (`packages/contracts/src/records.ts`), validación de reglas en el host, bloqueo optimista por revisión, conflictos visibles, enlace cortado con entrega pendiente y persistencia en sessionStorage. Sección «Intercambio» en ambos frames (Reactive Forms + signals en Angular; formulario controlado en React). ADR-010.

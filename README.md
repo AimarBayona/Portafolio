@@ -62,7 +62,7 @@ No hay secretos: todas las variables son públicas por diseño. Ver [docs/DEPLOY
 - [docs/SECURITY.md](docs/SECURITY.md) — CSP, aislamiento de iframes, validación de mensajes, privacidad.
 - [docs/DEPLOY.md](docs/DEPLOY.md) — despliegue, entornos y CI/CD.
 - [docs/architecture/SYSTEM_OVERVIEW.md](docs/architecture/SYSTEM_OVERVIEW.md) — workspaces, rutas, flujo de preferencias y observabilidad.
-- [docs/architecture/LAYOUT_STRATEGIES.md](docs/architecture/LAYOUT_STRATEGIES.md) — las seis composiciones y cómo conservan el estado.
+- [docs/architecture/LAYOUT_STRATEGIES.md](docs/architecture/LAYOUT_STRATEGIES.md) — las nueve composiciones y cómo conservan el estado.
 - [docs/testing/QUALITY_REPORT.md](docs/testing/QUALITY_REPORT.md) — resultados de la última verificación.
 - [docs/audit/](docs/audit/) — auditoría inicial y final de esta evolución.
 - [docs/decisions/README.md](docs/decisions/README.md) — índice de ADR (fuente: `packages/content/src/adr.ts`, publicados en `/architecture`).

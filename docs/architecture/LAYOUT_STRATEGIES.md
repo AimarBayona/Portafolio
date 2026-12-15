@@ -32,6 +32,11 @@ type LayoutStrategy = {
 | minimal | Índice superpuesto | `MinimalHome`: una columna | Lectura sin distracciones |
 | corporate | Barra de datos de contacto + navegación en mayúsculas | `CorporateHome`: ficha, índice numerado y tablas | Revisión formal (selección de personal) |
 | immersive | Cápsula flotante, sin cabecera | `ImmersiveHome`: siete capítulos a pantalla completa con scroll-snap | Presentación |
+| terminal | Cabecera con rutas (`./`, `>`), monoespaciada y sin radios | Secciones del servidor | Lectores técnicos |
+| split | Columna fija de perfil (nombre, rol, contacto, rutas) a la izquierda (≥ lg) | Secciones del servidor | Perfil siempre visible |
+| custom | `nav`: top, sidebar, index, floating · `header`: solid, capsule, institutional | `home`: sections, bento, minimal, corporate, immersive | El visitante compone la suya (ADR-011) |
+
+`width` (contained 76 rem · wide 96 rem) aplica a todas. Personalizado no tiene CSS propio: cada pieza reutiliza la regla de la estrategia que la define con selectores `:is()`.
 
 ## Cómo se evita perder estado
 

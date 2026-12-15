@@ -87,6 +87,55 @@
     padding-inline: var(--container-pad);
   }
 
+  /*
+   * Tooltips de controles con sólo icono: `data-tip` (texto), `data-tip-pos="top"` y
+   * `data-tip-align="end"` (pegado al borde derecho). Sólo CSS: el pseudo-elemento no existe
+   * hasta el hover o el foco de teclado (no ensancha la página), entra con @starting-style y
+   * no se muestra en pantallas táctiles, donde no hay hover. El nombre accesible sigue en
+   * aria-label: el tooltip es una ayuda visual, no la etiqueta.
+   */
+  [data-tip] {
+    position: relative;
+  }
+  [data-tip]:focus-visible::after {
+    content: attr(data-tip);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-tip]:hover::after {
+      content: attr(data-tip);
+    }
+  }
+  [data-tip]:is(:hover, :focus-visible)::after {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    left: 50%;
+    z-index: var(--z-toast);
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-inverse);
+    color: var(--color-text-inverse);
+    font: 500 0.75rem/1.3 var(--font-sans);
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateX(-50%);
+    opacity: 1;
+    transition: opacity 120ms ease-out 250ms;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  [data-tip][data-tip-pos="top"]:is(:hover, :focus-visible)::after {
+    top: auto;
+    bottom: calc(100% + 0.4rem);
+  }
+  [data-tip][data-tip-align="end"]:is(:hover, :focus-visible)::after {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
   /* Selector de tema: capa superior (Popover API), anclado bajo la cabecera. */
   .theme-popover {
     position: fixed;

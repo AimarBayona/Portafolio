@@ -26,7 +26,7 @@ const PAGES: [string, Type<unknown>, Provider[]][] = [
 
 describe('páginas del laboratorio (smoke)', () => {
   for (const [name, page, providers] of PAGES) {
-    it(`${name} renderiza Preview, Inspector, Explicación y Código sin errores`, async () => {
+    it(`${name} renderiza Demo, Estado, Decisión y Código sin errores`, async () => {
       const errors: unknown[] = [];
       TestBed.configureTestingModule({
         imports: [page],
@@ -36,7 +36,7 @@ describe('páginas del laboratorio (smoke)', () => {
       await fixture.whenStable();
       const root = fixture.nativeElement as HTMLElement;
       const text = root.textContent ?? '';
-      for (const label of ['Preview', 'Inspector', 'Explicación', 'Código']) expect(text).toContain(label);
+      for (const label of ['Demo', 'Estado en vivo', 'Decisión', 'Código fuente']) expect(text).toContain(label);
       expect(root.querySelector('pre.lab-code')?.textContent?.length).toBeGreaterThan(0);
       expect(errors).toEqual([]);
       fixture.destroy();

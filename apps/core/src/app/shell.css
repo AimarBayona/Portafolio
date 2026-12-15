@@ -71,18 +71,29 @@
   .nav-desktop {
     display: block;
   }
-  html:not([data-layout="minimal"]) .nav-toggle,
-  html:not([data-layout="minimal"]) .nav-panel {
+  html:not([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .nav-toggle,
+  html:not([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .nav-panel {
     display: none;
   }
 }
 
+/* Ancho del contenido (todas las estrategias). */
+html[data-width="wide"] {
+  --container-max: 96rem;
+}
+
+/*
+ * ★ Personalizado: no tiene reglas propias. Cada pieza elegida reutiliza las de la estrategia
+ * que la define, con :is(): nav=sidebar → Workspace, nav=index → Minimal, nav=floating →
+ * Immersive, header=capsule → Bento, header=institutional → Corporate.
+ */
+
 /* ---------- B · Sidebar Workspace ---------- */
 @media (min-width: 1024px) {
-  html[data-layout="workspace"] .site-header {
+  html:is([data-layout="workspace"], [data-layout="custom"][data-nav="sidebar"]) .site-header {
     display: none;
   }
-  html[data-layout="workspace"] .shell-sidebar {
+  html:is([data-layout="workspace"], [data-layout="custom"][data-nav="sidebar"]) .shell-sidebar {
     position: sticky;
     top: 0;
     display: flex;
@@ -94,23 +105,23 @@
     background: var(--color-surface);
     transition: width var(--motion-base) var(--motion-ease);
   }
-  html[data-layout="workspace"][data-sidebar="collapsed"] .shell-sidebar {
+  html:is([data-layout="workspace"], [data-layout="custom"][data-nav="sidebar"])[data-sidebar="collapsed"] .shell-sidebar {
     width: 4.25rem;
   }
-  html[data-layout="workspace"][data-sidebar="collapsed"] .sidebar-label {
+  html:is([data-layout="workspace"], [data-layout="custom"][data-nav="sidebar"])[data-sidebar="collapsed"] .sidebar-label {
     display: none;
   }
   /* Con barra lateral, el contenido aprovecha el ancho sin la caja centrada de 76 rem. */
-  html[data-layout="workspace"] .shell-main .container-pf {
+  html:is([data-layout="workspace"], [data-layout="custom"][data-nav="sidebar"]):not([data-width="wide"]) .shell-main .container-pf {
     max-width: 68rem;
     margin-inline: 0;
   }
-  html[data-layout="workspace"] {
+  html:is([data-layout="workspace"], [data-layout="custom"][data-nav="sidebar"]) {
     scroll-padding-top: 1.5rem;
   }
 }
 @media (min-width: 1280px) {
-  html[data-layout="workspace"][data-aux="on"]:not([data-reading="on"]) .shell-aux {
+  html:is([data-layout="workspace"], [data-layout="custom"][data-nav="sidebar"])[data-aux="on"]:not([data-reading="on"]) .shell-aux {
     position: sticky;
     top: 0;
     display: block;
@@ -136,15 +147,15 @@ html[data-layout="workspace"] .hero-shortcuts {
 }
 
 /* ---------- C · Modern Bento: cabecera en cápsula ---------- */
-html[data-layout="bento"] .site-header,
-html[data-layout="bento"] .site-header[data-scrolled] {
+html:is([data-layout="bento"], [data-layout="custom"][data-header="capsule"]) .site-header,
+html:is([data-layout="bento"], [data-layout="custom"][data-header="capsule"]) .site-header[data-scrolled] {
   background: transparent;
   border-color: transparent;
   box-shadow: none;
   backdrop-filter: none;
   padding-top: 0.75rem;
 }
-html[data-layout="bento"] .site-header-inner {
+html:is([data-layout="bento"], [data-layout="custom"][data-header="capsule"]) .site-header-inner {
   height: 3.5rem;
   max-width: min(var(--container-max), calc(100% - 1.5rem));
   padding-inline: 0.5rem 0.375rem;
@@ -154,61 +165,61 @@ html[data-layout="bento"] .site-header-inner {
   box-shadow: var(--shadow-md);
   backdrop-filter: blur(12px);
 }
-html[data-layout="bento"] .nav-panel {
+html:is([data-layout="bento"], [data-layout="custom"][data-header="capsule"]) .nav-panel {
   margin: 0.5rem 0.75rem 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
 }
 
 /* ---------- D · Clean Minimal: índice discreto en todos los tamaños ---------- */
-html[data-layout="minimal"] .site-header,
-html[data-layout="minimal"] .site-header[data-scrolled] {
+html:is([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .site-header,
+html:is([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .site-header[data-scrolled] {
   border-color: transparent;
   box-shadow: none;
 }
-html[data-layout="minimal"] .nav-desktop,
-html[data-layout="minimal"] .header-cta {
+html:is([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .nav-desktop,
+html:is([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .header-cta {
   display: none;
 }
-html[data-layout="minimal"] .nav-toggle {
+html:is([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .nav-toggle {
   display: inline-flex;
   align-items: center;
   width: auto;
   padding-inline: 0.875rem;
 }
-html[data-layout="minimal"] .nav-toggle-label {
+html:is([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .nav-toggle-label {
   display: inline;
 }
-html[data-layout="minimal"] .nav-panel nav {
+html:is([data-layout="minimal"], [data-layout="custom"][data-nav="index"]) .nav-panel nav {
   max-width: 48rem;
 }
 
 /* ---------- E · Classic Corporate: barra institucional y navegación formal ---------- */
-html[data-layout="corporate"] .header-utility {
+html:is([data-layout="corporate"], [data-layout="custom"][data-header="institutional"]) .header-utility {
   display: block;
 }
-html[data-layout="corporate"] .site-header,
-html[data-layout="corporate"] .site-header[data-scrolled] {
+html:is([data-layout="corporate"], [data-layout="custom"][data-header="institutional"]) .site-header,
+html:is([data-layout="corporate"], [data-layout="custom"][data-header="institutional"]) .site-header[data-scrolled] {
   border-color: var(--color-border-strong);
   background: var(--color-surface);
   backdrop-filter: none;
 }
-html[data-layout="corporate"] .nav-link {
+html:is([data-layout="corporate"], [data-layout="custom"][data-header="institutional"]) .nav-link {
   border-radius: 0;
   font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
-html[data-layout="corporate"] .nav-link[aria-current] {
+html:is([data-layout="corporate"], [data-layout="custom"][data-header="institutional"]) .nav-link[aria-current] {
   box-shadow: inset 0 -2px 0 var(--color-primary-ink);
 }
 
 /* ---------- F · Immersive: navegación flotante, sin cabecera ---------- */
-html[data-layout="immersive"] .site-header {
+html:is([data-layout="immersive"], [data-layout="custom"][data-nav="floating"]) .site-header {
   display: none;
 }
-html[data-layout="immersive"] .shell-floating {
+html:is([data-layout="immersive"], [data-layout="custom"][data-nav="floating"]) .shell-floating {
   position: fixed;
   bottom: max(0.75rem, env(safe-area-inset-bottom));
   left: 50%;
@@ -225,18 +236,83 @@ html[data-layout="immersive"] .shell-floating {
   box-shadow: var(--shadow-lg);
   backdrop-filter: blur(14px);
 }
-html[data-layout="immersive"] .shell-column > footer {
+html:is([data-layout="immersive"], [data-layout="custom"][data-nav="floating"]) .shell-column > footer {
   padding-bottom: 5rem;
 }
-html[data-layout="immersive"] {
+html:is([data-layout="immersive"], [data-layout="custom"][data-nav="floating"]) {
   scroll-padding-top: 0;
+}
+
+/* ---------- G · Terminal: consola para lectores técnicos ---------- */
+html[data-layout="terminal"] {
+  --font-sans: var(--font-mono);
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-full: 0;
+}
+html[data-layout="terminal"] .site-header,
+html[data-layout="terminal"] .site-header[data-scrolled] {
+  border-bottom: 1px dashed var(--color-border-strong);
+  background: var(--color-background);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+html[data-layout="terminal"] .nav-link::before {
+  content: "./";
+  color: var(--color-text-subtle);
+}
+html[data-layout="terminal"] .nav-link[aria-current]::before {
+  content: "> ";
+  color: var(--color-primary-ink);
+}
+html[data-layout="terminal"] .hero-title::before {
+  content: "$ ";
+  color: var(--color-primary-ink);
+}
+html[data-layout="terminal"] .shell-main :is(.rounded-lg, .rounded-md, .rounded-xl) {
+  border-style: dashed;
+}
+
+/* ---------- H · Split Profile: identidad fija a la izquierda ---------- */
+.sidebar-profile {
+  display: none;
+}
+@media (min-width: 1024px) {
+  html[data-layout="split"] .site-header,
+  html[data-layout="split"] .hero-aside,
+  html[data-layout="split"] .sidebar-toggle {
+    display: none;
+  }
+  html[data-layout="split"] .shell-sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: clamp(20rem, 30vw, 27rem);
+    height: 100dvh;
+    padding: 2rem 1.25rem 0;
+    background: var(--color-background);
+    border-right: 1px solid var(--color-border);
+  }
+  html[data-layout="split"] .sidebar-profile {
+    display: grid;
+  }
+  html[data-layout="split"] .sidebar-brand {
+    display: none;
+  }
+  html[data-layout="split"]:not([data-width="wide"]) .shell-main .container-pf {
+    max-width: 62rem;
+  }
 }
 
 /* ---------- Portada: las composiciones propias sustituyen a las secciones ----------
  * El HTML del servidor siempre trae las secciones (lo que leen buscadores y visitantes sin
  * JS). Si el layout guardado usa otra composición, se ocultan antes del primer pintado y
  * HomeComposer monta la composición elegida al hidratar: sin destello de la anterior. */
-html:is([data-layout="bento"], [data-layout="minimal"], [data-layout="corporate"], [data-layout="immersive"]) .home-sections {
+html:is([data-layout="bento"], [data-layout="minimal"], [data-layout="corporate"], [data-layout="immersive"], [data-layout="custom"]:not([data-home="sections"])) .home-sections {
   display: none;
 }
 
@@ -324,7 +400,7 @@ html[data-inspect="on"] [data-component]::after {
 }
 
 /* ---------- Immersive: capítulos ---------- */
-html[data-layout="immersive"]:has(.immersive-home) {
+html:is([data-layout="immersive"], [data-layout="custom"]):has(.immersive-home) {
   scroll-snap-type: y proximity;
 }
 .immersive-chapter {

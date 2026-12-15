@@ -17,7 +17,12 @@ export const SETTINGS_STORAGE_KEY = "portfolio-settings";
 /** Parámetro de URL para compartir una configuración (`?cfg=`). */
 export const SETTINGS_URL_PARAM = "cfg";
 
-export const LAYOUT_IDS = ["editorial", "workspace", "bento", "minimal", "corporate", "immersive"] as const;
+/**
+ * Seis estrategias cerradas, dos añadidas (terminal, split) y `custom`: el visitante compone
+ * la suya con `nav`, `header`, `home` y `width` (sólo tienen efecto con layout = custom,
+ * salvo `width`, que aplica a todas).
+ */
+export const LAYOUT_IDS = ["editorial", "workspace", "bento", "minimal", "corporate", "immersive", "terminal", "split", "custom"] as const;
 export type LayoutId = (typeof LAYOUT_IDS)[number];
 
 /**
@@ -31,6 +36,11 @@ export const SETTINGS_SCHEMA = {
   aux: { group: "composition", values: ["on", "off"], default: "on" },
   projects: { group: "composition", values: ["auto", "list", "grid"], default: "auto" },
   experience: { group: "composition", values: ["auto", "timeline", "compact"], default: "auto" },
+  width: { group: "composition", values: ["contained", "wide"], default: "contained" },
+  // Composición personalizada (layout = custom)
+  nav: { group: "composition", values: ["top", "sidebar", "index", "floating"], default: "top" },
+  header: { group: "composition", values: ["solid", "capsule", "institutional"], default: "solid" },
+  home: { group: "composition", values: ["sections", "bento", "minimal", "corporate", "immersive"], default: "sections" },
   // Apariencia (además de modo y paleta, que viven en el contrato THEME)
   font: { group: "appearance", values: ["geist", "serif", "system", "mono"], default: "geist" },
   density: { group: "appearance", values: ["compact", "comfortable", "spacious"], default: "comfortable" },

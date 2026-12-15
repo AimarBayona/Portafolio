@@ -20,13 +20,14 @@ export type LayoutStrategy = {
   label: string;
   /** Una línea: qué cambia estructuralmente. */
   summary: string;
-  navigation: "horizontal" | "sidebar" | "capsule" | "index-overlay" | "dual-bar" | "floating-chapters";
+  navigation: "horizontal" | "sidebar" | "capsule" | "index-overlay" | "dual-bar" | "floating-chapters" | "paths" | "profile-column" | "custom";
   columns: string;
   hero: string;
   secondary: string;
-  projects: "featured-list" | "list" | "grid" | "index" | "table" | "chapters";
+  projects: "featured-list" | "list" | "grid" | "index" | "table" | "chapters" | "custom";
   density: "comfortable" | "compact" | "spacious";
-  composition: "sections" | "bento" | "minimal" | "corporate" | "immersive";
+  /** `custom`: la portada la elige el visitante (`settings.home`). */
+  composition: "sections" | "bento" | "minimal" | "corporate" | "immersive" | "custom";
   /** Esquema para la miniatura del selector: áreas de una rejilla 4×3. */
   thumbnail: readonly string[];
 };
@@ -115,6 +116,48 @@ export const LAYOUT_STRATEGIES: readonly LayoutStrategy[] = [
     density: "spacious",
     composition: "immersive",
     thumbnail: ["h h h h", "h h h h", ". n n ."],
+  },
+  {
+    id: "terminal",
+    index: "G",
+    label: "Terminal",
+    summary: "Estética de consola para lectores técnicos: monoespaciada, bordes rectos y navegación como rutas.",
+    navigation: "paths",
+    columns: "Las de cada página, con reglas discontinuas",
+    hero: "Nombre como línea de comando",
+    secondary: "Igual que Editorial",
+    projects: "list",
+    density: "compact",
+    composition: "sections",
+    thumbnail: ["p p p p", "t t t .", "u u . ."],
+  },
+  {
+    id: "split",
+    index: "H",
+    label: "Split Profile",
+    summary: "Identidad fija a la izquierda (nombre, rol, contacto y rutas) y contenido desplazable a la derecha.",
+    navigation: "profile-column",
+    columns: "Perfil fijo · contenido (≥ 1024 px)",
+    hero: "El perfil ya está siempre a la vista",
+    secondary: "Contacto y CV en la columna de perfil",
+    projects: "list",
+    density: "comfortable",
+    composition: "sections",
+    thumbnail: ["id main main main", "id main main main", "id main main main"],
+  },
+  {
+    id: "custom",
+    index: "★",
+    label: "Personalizado",
+    summary: "Compón el tuyo: navegación, cabecera, portada y ancho, combinando piezas de las demás estrategias.",
+    navigation: "custom",
+    columns: "Según la navegación elegida",
+    hero: "Según la portada elegida",
+    secondary: "Según la navegación elegida",
+    projects: "custom",
+    density: "comfortable",
+    composition: "custom",
+    thumbnail: ["a b b b", "a c c d", "a c c d"],
   },
 ] as const;
 

@@ -40,7 +40,26 @@ export function SiteSidebar() {
   const collapsed = settings.sidebar === "collapsed";
   return (
     <aside className="shell-sidebar no-print" aria-label="Navegación lateral" data-component="SiteSidebar · components/layout/ShellNavigation.tsx">
-      <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-3">
+      {/* Split Profile: la identidad ocupa la cabecera de la columna (oculta en las demás estrategias). */}
+      <div className="sidebar-profile gap-3 px-2 pb-6">
+        <Link href="/" className="rounded-sm text-3xl font-semibold leading-tight tracking-tight text-foreground">
+          {profile.name}
+        </Link>
+        <p className="text-base font-medium text-foreground">{profile.headline}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{profile.positioning}</p>
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {profile.contact
+            .filter((c) => c.public && c.href && (c.kind === "email" || c.kind === "linkedin" || c.kind === "github"))
+            .map((c) => (
+              <li key={c.kind}>
+                <a href={c.href!} className="link-draw text-foreground">
+                  {c.kind === "email" ? "Correo" : c.label}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </div>
+      <div className="sidebar-brand flex items-center justify-between gap-2 border-b border-border px-3 py-3">
         <Link href="/" className="sidebar-label min-w-0 truncate rounded-sm text-sm font-semibold text-foreground">
           Aimar Bayona
         </Link>
@@ -49,7 +68,8 @@ export function SiteSidebar() {
           onClick={() => set("sidebar", collapsed ? "fixed" : "collapsed")}
           aria-expanded={!collapsed}
           aria-label={collapsed ? "Expandir barra lateral" : "Plegar barra lateral"}
-          className="grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+          data-tip={collapsed ? "Expandir" : "Plegar"}
+          className="sidebar-toggle grid size-9 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-surface-2 hover:text-foreground"
         >
           <svg viewBox="0 0 16 16" aria-hidden="true" className={`size-4 transition-transform ${collapsed ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
             <path d="M10 3 5 8l5 5" />
@@ -168,7 +188,7 @@ export function FloatingNav() {
   const { isActive } = useNavState();
   return (
     <nav aria-label="Principal (flotante)" className="shell-floating no-print" data-component="FloatingNav · components/layout/ShellNavigation.tsx">
-      <Link href="/" className="hidden rounded-full px-3 text-sm font-semibold text-foreground sm:inline-flex sm:min-h-10 sm:items-center">
+      <Link href="/" data-tip="Inicio" data-tip-pos="top" className="hidden rounded-full px-3 text-sm font-semibold text-foreground sm:inline-flex sm:min-h-10 sm:items-center">
         AB
       </Link>
       <ul className="flex min-w-0 items-center gap-0.5 overflow-x-auto">
@@ -189,7 +209,7 @@ export function FloatingNav() {
           );
         })}
       </ul>
-      <Link href="/settings" aria-label="Configuración" className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground">
+      <Link href="/settings" aria-label="Configuración" data-tip="Configuración" data-tip-pos="top" data-tip-align="end" className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground">
         <svg viewBox="0 0 24 24" aria-hidden="true" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round">
           <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
           <circle cx="16" cy="7" r="2" />
