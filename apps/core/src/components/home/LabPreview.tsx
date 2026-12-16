@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { labEntries, EVIDENCE_LABEL } from "@portfolio/content";
+import { labEntries } from "@portfolio/content";
 import { FRAME_META } from "@portfolio/contracts";
 import { Reveal, Section } from "@/components/ui";
+import { labRelation } from "@/lib/lab-relation";
 
 const BRAND: Record<string, string> = {
   react: "var(--brand-react)",
@@ -16,7 +17,7 @@ export function LabPreview({ standalone = false }: { standalone?: boolean }) {
     <ul className="grid gap-3 sm:grid-cols-2">
       {labEntries.map((lab, i) => {
         const meta = FRAME_META[lab.frameId];
-        const relation = lab.careerRelation.evidence === "not-documented" ? "Sólo demostración" : EVIDENCE_LABEL[lab.careerRelation.evidence];
+        const relation = labRelation(lab);
         return (
           <Reveal as="li" key={lab.frameId} delay={(i % 2) * 60}>
             <Link
@@ -29,10 +30,11 @@ export function LabPreview({ standalone = false }: { standalone?: boolean }) {
                 <span className="font-mono text-xs text-muted-foreground">
                   {meta.label} {meta.version}
                 </span>
-                <span className="font-mono text-[0.6875rem] text-subtle-foreground">{relation}</span>
+                <span className="rounded-sm border border-border px-1.5 py-0.5 font-mono text-[0.625rem] uppercase tracking-wider text-muted-foreground">{relation.badge}</span>
               </span>
               <span className="mt-3 text-xl font-semibold text-foreground">{lab.title}</span>
               <span className="mt-1 text-sm text-muted-foreground">{lab.focus}</span>
+              <span className="mt-2 text-xs text-subtle-foreground">{relation.tech}</span>
               <span className="mt-4 flex flex-wrap gap-1.5">
                 {lab.demonstrates.slice(0, 4).map((d) => (
                   <span key={d} className="rounded-sm bg-surface-2 px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground">
@@ -54,8 +56,8 @@ export function LabPreview({ standalone = false }: { standalone?: boolean }) {
   return (
     <Section
       id="laboratorio"
-      index="04"
-      eyebrow="Laboratorio de ingeniería"
+      index="06"
+      eyebrow="Demostraciones técnicas"
       title="Cuatro microfrontends, una experiencia."
       intro={
         <p>

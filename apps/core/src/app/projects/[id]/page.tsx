@@ -201,6 +201,19 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
             <Prose>
               <p>{project.architecture}</p>
             </Prose>
+            {project.flow?.length ? (
+              <div className="mt-6">
+                <p className="eyebrow">Flujo de información (conceptual)</p>
+                <ol className="mt-3 grid gap-2">
+                  {project.flow.map((step, i) => (
+                    <li key={step} className="grid grid-cols-[2rem_1fr] items-baseline gap-2 rounded-md border border-border bg-surface px-4 py-3 text-sm text-foreground">
+                      <span className="font-mono text-xs text-subtle-foreground">{String(i + 1).padStart(2, "0")}</span>
+                      {step}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ) : null}
             <div className="mt-6">
               <ArchitectureVisual project={project} />
             </div>

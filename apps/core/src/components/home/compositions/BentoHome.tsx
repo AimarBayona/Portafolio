@@ -31,7 +31,7 @@ function LabTile({ id, className }: { id: "react" | "angular"; className: string
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: `var(--brand-${id})` }} />
       <div className="flex items-center justify-between gap-2">
         <Eyebrow>
-          {l.meta.label} {l.meta.version} · {id === "react" ? "Especialidad" : "Segunda especialidad"}
+          {l.meta.label} {l.meta.version} · {id === "react" ? "Especialidad" : "Experiencia complementaria"}
         </Eyebrow>
         <span className="font-mono text-[0.6875rem] text-subtle-foreground">{l.relation}</span>
       </div>

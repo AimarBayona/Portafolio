@@ -63,7 +63,7 @@ Mientras un enlace sea `null`, la interfaz lo omite (no se muestran enlaces vac�
 ## Privacidad
 
 - El teléfono se publica por decisión del propietario (`public: true`, enlace `tel:`), en contacto, pie, `/cv` y JSON-LD (`telephone`).
-- El PDF original (`CV_Aimar_Bayona.pdf`, copiado en `apps/core/public/documents/`) se ofrece como descarga **tal cual**, por decisión del propietario: incluye las referencias de terceros con sus datos de contacto. La versión web `/cv` no reproduce esas referencias. Si el CV cambia, hay que actualizar el modelo de contenido **y** sustituir esa copia.
+- El PDF descargable (`apps/core/public/documents/CV_Aimar_Bayona.pdf`) es el CV original con la sección de referencias redactada: los nombres, teléfonos y correos de terceros se eliminan del contenido del PDF (no se tapan) y se sustituyen por «Referencias laborales disponibles a solicitud». La versión web `/cv` tampoco los reproduce. Si el CV cambia, hay que actualizar el modelo de contenido **y** volver a publicar una copia sin datos de terceros.
 - Las referencias personales del CV y sus datos de contacto **no se incluyen** en el modelo.
 - Se publica el correo profesional y la ciudad (Cúcuta, Colombia).
 

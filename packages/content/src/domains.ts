@@ -562,7 +562,7 @@ export const frontendPractices: FrontendPractice[] = [
   {
     id: "design-systems",
     name: "Design Systems · Design Tokens",
-    problem: "Cinco frameworks y ocho paletas (más una personalizada) que deben verse como un solo producto.",
+    problem: "Cinco aplicaciones (host y cuatro microfrontends) y ocho paletas (más una personalizada) que deben verse como un solo producto.",
     approach: "Tokens semánticos CSS como única fuente, proyectados a Tailwind y Bootstrap; el tema se cambia con atributos en <html> y un test mide el contraste AA.",
     professional: "SDKs y librerías internas para mantener la consistencia técnica y visual entre aplicaciones.",
     demos: [

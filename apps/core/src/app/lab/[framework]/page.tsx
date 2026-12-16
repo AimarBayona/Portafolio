@@ -3,10 +3,11 @@ import { Scramble } from "@/components/ui/scramble-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { EVIDENCE_LABEL, labEntries } from "@portfolio/content";
+import { labEntries } from "@portfolio/content";
 import { FRAME_IDS, FRAME_META, isPortfolioFrameId } from "@portfolio/contracts";
 import { FrameHost } from "@/components/lab/FrameHost";
 import { FRAME_URLS } from "@/config/site";
+import { labRelation } from "@/lib/lab-relation";
 
 export function generateStaticParams() {
   return FRAME_IDS.map((framework) => ({ framework }));
@@ -54,7 +55,7 @@ async function LabContent({ params }: { params: Params }) {
   if (!isPortfolioFrameId(framework)) notFound();
   const meta = FRAME_META[framework];
   const lab = labEntries.find((l) => l.frameId === framework)!;
-  const relation = lab.careerRelation.evidence === "not-documented" ? "Sin experiencia profesional documentada" : EVIDENCE_LABEL[lab.careerRelation.evidence];
+  const relation = labRelation(lab).tech;
 
   return (
     <div className="container-pf py-10 sm:py-14">
@@ -78,7 +79,7 @@ async function LabContent({ params }: { params: Params }) {
           <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{lab.focus}</p>
         </div>
         <div className="rounded-lg border border-border bg-surface p-4 text-sm lg:col-span-5">
-          <p className="eyebrow">Relación con la trayectoria</p>
+          <p className="eyebrow">Demostración técnica · relación con la trayectoria</p>
           <p className="mt-1.5 font-medium text-foreground">{relation}</p>
           <p className="mt-1 text-muted-foreground">{lab.careerRelation.note}</p>
         </div>

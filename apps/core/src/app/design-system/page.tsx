@@ -17,10 +17,10 @@ export default async function DesignSystemPage() {
       <PageHeader
         crumbs={[{ href: "/", label: "Inicio" }, { label: "Design System" }]}
         eyebrow="Design System Explorer"
-        title="Un archivo de tokens, cinco frameworks."
+        title="Un archivo de tokens, cinco aplicaciones."
         intro={
           <p>
-            packages/design-tokens/src/tokens.css se proyecta a Tailwind v4 (host, React, Vue, Svelte) y a Bootstrap 5.3 (Angular). Cambia el tema o las
+            El host Next.js y los cuatro microfrontends comparten packages/design-tokens/src/tokens.css, que se proyecta a Tailwind v4 (host, React, Vue, Svelte) y a Bootstrap 5.3 (Angular). Cambia el tema o las
             preferencias en Configuración y los valores de esta tabla cambian con ellos.
           </p>
         }

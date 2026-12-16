@@ -36,4 +36,4 @@ Las demos validan en cliente (esquema Vue, Reactive Forms en Angular) y lo decla
 
 ## Privacidad
 
-El teléfono del propietario se publica por su decisión. Las referencias de terceros no aparecen en las páginas, pero sí en el PDF original descargable, también por decisión del propietario (ver [CONTENT.md](CONTENT.md)). Las páginas de los microfrontends llevan `noindex`; el SEO se concentra en el core.
+El teléfono del propietario se publica por su decisión. Los datos de contacto de terceros (referencias laborales) no aparecen ni en las páginas ni en el PDF descargable, que se publica redactado (ver [CONTENT.md](CONTENT.md)). Las páginas de los microfrontends llevan `noindex`; el SEO se concentra en el core.

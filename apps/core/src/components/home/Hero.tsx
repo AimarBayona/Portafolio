@@ -6,21 +6,22 @@ import { StackStrata } from "./StackStrata";
 
 /** Accesos directos: el visitante elige su recorrido sin desplazarse por toda la portada. */
 const SHORTCUTS = [
-  { href: "/projects", index: "01", label: "Proyectos", hint: "Responsabilidades, arquitectura y stack por proyecto" },
-  { href: "/lab/react", index: "02", label: "Laboratorio React", hint: "Props, estado, renders y errores que se pueden provocar" },
-  { href: "/lab/angular", index: "03", label: "Laboratorio Angular", hint: "Signals, DI, RxJS y formularios reactivos" },
-  { href: "/cockpit", index: "04", label: "Cockpit", hint: "Caso real: frontend, BFF, microservicio, Oracle, MongoDB e IA" },
+  { href: "/projects", index: "01", label: "Proyectos", hint: "SDKs internos, Form.io/Prismic e integración entre cores" },
+  { href: "/cockpit", index: "02", label: "Cockpit", hint: "Caso real anonimizado: frontend, BFF, microservicio, Oracle, MongoDB e IA" },
+  { href: "/architecture", index: "03", label: "Arquitectura", hint: "Decisiones técnicas y ADRs" },
+  { href: "/lab", index: "04", label: "Laboratorios", hint: "Demostraciones técnicas en React, Angular, Vue y Svelte" },
 ] as const;
 
-/** Especialización: qué domina y en qué capa, con el respaldo del CV. */
+/**
+ * Especialización en el orden del CV y la carta: fortaleza principal, arquitectura y
+ * plataformas, backend e integración, datos y, al final, la experiencia complementaria.
+ */
 const FOCUS = [
-  { label: "React · Next.js · TypeScript", note: "Especialidad" },
-  { label: "Angular · servicios · observables", note: "Segunda especialidad" },
-  { label: "SDKs · Atomic Design · microfrontends", note: "Arquitectura" },
-  { label: "Java · Spring Boot · Node.js · Express", note: "Backend" },
-  { label: "REST · Service Bus", note: "Integración" },
-  { label: "Oracle · PL/SQL · MongoDB · MySQL", note: "Datos" },
-  { label: "Form.io · Prismic", note: "Plataformas" },
+  { label: "React · Next.js · TypeScript · Frontend Architecture", note: "Especialización principal" },
+  { label: "Atomic Design · SDKs · Form.io · Prismic", note: "Arquitectura y plataformas" },
+  { label: "Java · Spring Boot · Node.js · REST · Service Bus", note: "Backend e integración" },
+  { label: "Oracle · SQL · PL/SQL · MongoDB", note: "Datos" },
+  { label: "Angular · Node.js · Microfrontends", note: "Experiencia complementaria" },
   { label: "Git · Azure DevOps", note: "Entrega" },
 ] as const;
 

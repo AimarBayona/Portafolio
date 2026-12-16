@@ -6,7 +6,7 @@ export const adrs: Adr[] = [
     id: "ADR-001",
     title: "Integración de microfrontends mediante iframes y postMessage",
     status: "Aceptada",
-    context: "Cinco frameworks (el host Next.js y cuatro microfrontends: React, Angular, Vue y Svelte) con ciclos de vida, runtimes y sistemas de estilos distintos deben convivir en una sola experiencia.",
+    context: "Cinco aplicaciones (el host Next.js y cuatro microfrontends: React, Angular, Vue y Svelte) con ciclos de vida, runtimes y sistemas de estilos distintos deben convivir en una sola experiencia.",
     constraints: ["Independencia tecnológica y de despliegue de cada app", "Aislamiento total de CSS (Tailwind y Bootstrap no deben mezclarse)", "Sin acoplar versiones de React entre host y microfrontend"],
     decision: "Cada microfrontend se despliega de forma independiente y se incrusta en un iframe. La comunicación usa un protocolo postMessage versionado (`@portfolio/contracts`).",
     implementation: "`connectToHost()` en cada frame y `readFrameMessage()` / `postToFrame()` en el host. Validación de origin, source y esquema en ambos lados; handshake FRAME_READY → HOST_READY con reintentos.",

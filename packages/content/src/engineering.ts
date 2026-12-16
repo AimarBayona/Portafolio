@@ -188,7 +188,7 @@ export const labEntries: LabEntry[] = [
     title: "Enterprise Architecture",
     focus: "Modularización por dominio, DI y flujos reactivos.",
     demonstrates: ["Standalone Components + model()", "Signals y effects", "Ámbitos de inyección (root, componente, ruta)", "RxJS: switch/merge/concat/exhaustMap", "Reactive Forms tipados y validadores async", "Guards, resolvers, interceptors y lazy routes", "Dashboard con ErrorHandler", "108 pruebas con vitest"],
-    careerRelation: { evidence: "professional", note: "Angular usado en Fundación Progresar y en proyectos orientados a microfrontends." },
+    careerRelation: { evidence: "complementary", note: "Angular con Node.js en Fundación Progresar y en proyectos orientados a microfrontends: experiencia complementaria a la especialidad React." },
   },
   {
     frameId: "vue",

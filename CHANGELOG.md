@@ -4,6 +4,20 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). L
 
 ## [Sin publicar] — 2026-12-15
 
+### Cambiado (sexta entrega · posicionamiento)
+
+- **Jerarquía de especialización** alineada con el CV y la carta: React · Next.js · TypeScript · Frontend Architecture como especialización principal; Atomic Design, SDKs, Form.io y Prismic como arquitectura y plataformas; Java, Spring Boot, Node.js, REST y Service Bus como backend e integración; Oracle, SQL, PL/SQL y MongoDB como datos; **Angular · Node.js · Microfrontends como experiencia complementaria** (antes «Segunda especialidad»).
+- **Laboratorios como demostraciones técnicas**: cada ficha lleva la etiqueta «Demostración técnica» y, aparte, la experiencia documentada con la tecnología (`lib/lab-relation.ts`). El laboratorio Angular pasa a experiencia complementaria.
+- **Portada orientada a quien contrata**: presentación → proyectos profesionales → experiencia → liderazgo y arquitectura → dominios de ingeniería → demostraciones → tecnologías → contacto. Los accesos del hero llevan a Proyectos, Cockpit, Arquitectura y Laboratorios.
+- Posicionamiento del perfil reescrito con los términos del CV (SDKs y librerías internas, integración, backend y datos).
+- **Integración entre cores**: la ficha muestra el flujo de información paso a paso (conceptual, sólo con piezas documentadas).
+- Conteo unificado: «cinco aplicaciones (host Next.js y cuatro microfrontends)» en lugar de «cinco frameworks».
+- **Apariencia predeterminada sobria**: los efectos pasan a «Sutiles» por defecto (sin retícula, luz ambiental ni desencriptado de títulos); «Completos» sigue disponible en Configuración y en el personalizador.
+
+### Seguridad (sexta entrega)
+
+- El PDF del CV publicado ya no contiene nombres, teléfonos ni correos de las referencias laborales: se redactan del contenido del PDF y se sustituyen por «Referencias laborales disponibles a solicitud». Las versiones anteriores del PDF siguen en el historial de git.
+
 ### Cambiado (quinta entrega · fluidez)
 
 - **Vista previa dual bajo demanda**: /settings ya no carga dos copias del sitio al abrirse. Se activan con «Cargar vista previa», la segunda espera a la primera y «Detener» las descarga. Con producción, /settings pasa de 128 a 43 peticiones, de ~6 900 a ~1 500 nodos DOM y de 13 a 7 MB de heap; en desarrollo dejaba de responder (hasta 60 s) porque cada iframe compilaba rutas en paralelo.

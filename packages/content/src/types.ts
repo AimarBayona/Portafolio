@@ -101,6 +101,8 @@ export type Project = {
   evidenceNotes: string[];
   snippets: CodeSnippet[];
   diagram?: "integration" | "sdk" | "ecosystem";
+  /** Flujo de información conceptual, paso a paso, compuesto sólo con piezas documentadas. */
+  flow?: string[];
 } & Sourced;
 
 export type Capability = {

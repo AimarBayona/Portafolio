@@ -15,7 +15,7 @@ export const LABELS: { [K in Exclude<SettingKey, "layout">]: { title: string; he
   radius: { title: "Radio de componentes", options: { square: "Recto", soft: "Suave", round: "Redondeado" } },
   shadow: { title: "Sombras", options: { flat: "Sin sombra", soft: "Suaves", deep: "Marcadas" } },
   motion: { title: "Animaciones", options: { off: "Desactivadas", fast: "Rápidas", normal: "Normales", slow: "Lentas" } },
-  effects: { title: "Efectos visuales", help: "Retícula, luz ambiental, foco bajo el puntero, desencriptado de títulos.", options: { none: "Ninguno", subtle: "Sutiles", full: "Completos" } },
+  effects: { title: "Efectos visuales", help: "Sutiles (por defecto): foco bajo el puntero. Completos: además retícula, luz ambiental y desencriptado de títulos.", options: { none: "Ninguno", subtle: "Sutiles", full: "Completos" } },
   ambient: { title: "Fondo ambiental", help: "Detrás del contenido; no cambia la estructura ni el contraste del texto.", options: { none: "Ninguno", gradient: "Degradado", bubbles: "Burbujas", aurora: "Aurora" } },
   accent: { title: "Detalles", options: { none: "Ninguno", gradient: "Titulares en degradado", glow: "Halo en tarjetas" } },
   reduceMotion: { title: "Movimiento reducido", options: { system: "Según el sistema", always: "Siempre" } },

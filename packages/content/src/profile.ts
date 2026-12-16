@@ -12,7 +12,7 @@ export const profile: Profile = {
   roles: ["Ingeniero de Sistemas", "Full Stack Developer", "Frontend Technical Lead"],
   location: "Cúcuta, Colombia",
   positioning:
-    "Arquitectura y desarrollo Frontend con React, Next.js y TypeScript para aplicaciones corporativas, con capacidad para intervenir en servicios, integraciones y datos.",
+    "Ingeniero de Sistemas especializado en arquitectura y desarrollo Frontend con React, Next.js y TypeScript. Experiencia en soluciones empresariales, SDKs y librerías internas, integración de servicios y participación en Backend y gestión de datos.",
   summary: [
     "Ingeniero de Sistemas y Full Stack Developer con experiencia en aplicaciones web corporativas y una especialización sólida en arquitectura y desarrollo Frontend.",
     "Su principal fortaleza es la construcción de soluciones con React, Next.js y TypeScript, especialmente mediante Form.io, Prismic y SDKs y librerías internas orientadas a la reutilización y la estandarización.",

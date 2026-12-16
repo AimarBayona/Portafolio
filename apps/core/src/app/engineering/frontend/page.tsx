@@ -5,6 +5,7 @@ import { FRAME_META } from "@portfolio/contracts";
 import { FrontendLayers } from "@/components/diagrams/DomainDiagrams";
 import { Arrow, ButtonLink, EvidenceBadge, Reveal } from "@/components/ui";
 import { Chapter, PageHeader } from "@/components/ui/page-header";
+import { labRelation } from "@/lib/lab-relation";
 
 export const metadata: Metadata = {
   title: "Ingeniería Frontend",
@@ -85,7 +86,7 @@ export default function FrontendPage() {
           </ol>
         </Chapter>
 
-        <Chapter id="frameworks" index="03" title="Cinco frameworks, un criterio">
+        <Chapter id="frameworks" index="03" title="Host y cuatro microfrontends, un criterio">
           <p className="mb-6 max-w-2xl leading-relaxed text-foreground">
             Conocer un framework no es lo mismo que saber cuándo usarlo. Cada laboratorio aborda el problema para el que ese modelo de reactividad encaja mejor.
           </p>
@@ -121,7 +122,7 @@ export default function FrontendPage() {
                         {lab.focus} <span className="text-muted-foreground">— {lab.demonstrates.slice(0, 3).join(", ")}.</span>
                       </td>
                       <td className="block px-4 pb-4 pt-2 md:table-cell md:py-4">
-                        <span className="text-muted-foreground">{lab.careerRelation.evidence === "not-documented" ? "Sólo demostración" : EVIDENCE_LABEL[lab.careerRelation.evidence]}</span>
+                        <span className="text-muted-foreground">{labRelation(lab).tech}</span>
                       </td>
                     </tr>
                   );

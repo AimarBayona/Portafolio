@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * CV generado desde el modelo de contenido, más la descarga del PDF original. La versión
- * web no reproduce las referencias de terceros; el PDF original sí las contiene.
+ * CV generado desde el modelo de contenido, más la descarga del PDF (redactado). La versión
+ * web y el PDF publicado no reproducen datos de contacto de terceros.
  */
 export default function CvPage() {
   const email = profile.contact.find((c) => c.kind === "email");
@@ -96,7 +96,7 @@ export default function CvPage() {
             <p className="mt-2 text-foreground">{profile.languages.map((l) => `${l.name}: ${l.level}`).join(" · ")}</p>
           </div>
         </section>
-        <p className="mt-8 text-xs text-muted-foreground">Referencias disponibles a solicitud.</p>
+        <p className="mt-8 text-xs text-muted-foreground">Referencias laborales disponibles a solicitud.</p>
       </article>
     </div>
   );

@@ -9,11 +9,12 @@ export function prefersReducedMotion(): boolean {
 }
 
 /**
- * Efectos decorativos (desencriptado de títulos, luz que sigue al puntero) desactivados.
+ * Efectos decorativos de JavaScript (desencriptado de títulos) desactivados: sólo corren con
+ * efectos «Completos». La luz bajo el puntero sigue activa con «Sutiles» (PointerSpotlight).
  * También dentro de un iframe del propio sitio (vistas previas): ahí sólo importa el resultado.
  */
 export function decorativeEffectsOff(): boolean {
   if (typeof window === "undefined") return true;
   const d = document.documentElement.dataset;
-  return prefersReducedMotion() || d["effects"] === "none" || d["reading"] === "on" || "embedded" in d;
+  return prefersReducedMotion() || d["effects"] !== "full" || d["reading"] === "on" || "embedded" in d;
 }

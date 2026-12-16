@@ -14,7 +14,7 @@ export function Projects() {
   return (
     <Section
       id="proyectos"
-      index="03"
+      index="02"
       eyebrow="Proyectos seleccionados"
       title="Problema, decisión y evidencia, proyecto por proyecto."
       intro={<p>Lo que no consta en el CV se marca como no documentado. El ecosistema de este portafolio figura aparte, como proyecto demostrativo.</p>}
