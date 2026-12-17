@@ -126,7 +126,7 @@ Neon PostgreSQL           esquemas platform, atlas y pulse; migraciones SQL vers
   - Consulta no modifica nada;
   - Operador crea, toma y gestiona expedientes, y aprueba hasta 5 000 000 si **no es su propio expediente** (segregación de funciones);
   - Administrador lo puede todo, incluida la administración.
-- Se reutiliza el dominio ya escrito: workflow, permisos, motor de formularios y semilla. Ahora vive en `apps/nexus` y se traslada a ATLAS, que a partir de ahí lo usa tanto en el servidor como en la interfaz.
+- Se reutiliza el dominio ya escrito: workflow, permisos, motor de formularios y semilla. Ya está trasladado a `apps/React/src/domain` (y la semilla a `apps/React/server/seed`); `apps/nexus` se eliminó. Lo usan tanto el servidor como la interfaz.
 - **Motion:** sólo si una transición no se resuelve bien con CSS. Si se añade, se justifica en un ADR.
 
 ## 8. COREPULSE (Angular 22, estático)
