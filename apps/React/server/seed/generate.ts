@@ -41,6 +41,9 @@ const COMPANIES = ["Ferretería Los Andes", "Logística del Caribe", "Papelería
 const ITEMS = ["Portátiles", "Licencias de software", "Sillas ergonómicas", "Papel de impresión", "Servicio de mensajería", "Monitores", "Capacitación externa", "Material de oficina"];
 const CITIES = ["Bogotá", "Medellín", "Cali", "Barranquilla", "Bucaramanga", "Cúcuta"];
 
+/** Cambiarla regenera el espacio plantilla en la siguiente migración. */
+export const SEED_VERSION = "2026-12-17.1";
+
 export type Seed = { users: User[]; categories: Category[]; cases: CaseRecord[]; activities: Activity[] };
 
 export function generateSeed(now = new Date(), count = 400): Seed {

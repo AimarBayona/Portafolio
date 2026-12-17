@@ -35,7 +35,7 @@ export type Transition = {
 
 export const TRANSITIONS: Transition[] = [
   { id: "submit", label: "Enviar a revisión", from: ["draft"], to: "submitted", requires: "case.create", creatorOnly: true, tone: "primary" },
-  { id: "take", label: "Tomar para revisión", from: ["submitted"], to: "in_review", requires: "case.transition", tone: "primary" },
+  { id: "take", label: "Tomar para revisión", from: ["submitted"], to: "in_review", requires: "case.transition", notCreator: true, tone: "primary" },
   { id: "request_info", label: "Pedir información", from: ["in_review"], to: "info_requested", requires: "case.transition", assigneeOnly: true, requiresComment: true, tone: "neutral" },
   { id: "resume", label: "Información aportada", from: ["info_requested"], to: "in_review", requires: "case.edit", creatorOnly: true, requiresComment: true, tone: "primary" },
   { id: "approve", label: "Aprobar", from: ["in_review"], to: "approved", requires: "case.approve", notCreator: true, tone: "primary" },
@@ -52,7 +52,8 @@ export function blockReason(t: Transition, c: CaseLike, user: Actor, perms: Role
   if (!can(user, t.requires, perms)) return "Tu rol no tiene permiso.";
   if (t.creatorOnly && c.createdBy !== user.id) return "Sólo quien creó el expediente.";
   if (t.assigneeOnly && c.assigneeId !== user.id && user.role !== "admin") return "Sólo la persona asignada.";
-  if (t.notCreator && c.createdBy === user.id) return "Segregación de funciones: no puedes decidir un expediente que creaste.";
+  if (t.notCreator && c.createdBy === user.id) return "Segregación de funciones: no puedes revisar ni decidir un expediente que creaste.";
+  if (t.id === "take" && c.assigneeId && c.assigneeId !== user.id && user.role !== "admin") return "Está asignado a otra persona.";
   if (t.id === "approve" && user.role !== "admin" && (c.amount ?? 0) > OPERATOR_APPROVAL_LIMIT) return "Supera el límite de aprobación del operador.";
   return null;
 }
