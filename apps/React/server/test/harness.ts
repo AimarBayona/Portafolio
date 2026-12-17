@@ -49,6 +49,8 @@ export async function app<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
 export const clearRateLimits = () => owner((c) => c.query("DELETE FROM platform.rate_limit"));
 export { closePool };
 
+// Las pruebas inspeccionan cuerpos JSON arbitrarios: aquí `any` evita un cast en cada aserción.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Res = { status: number; headers: Headers; body: any };
 
 /** Cliente con su propio tarro de cookies: cada instancia es un visitante distinto. */
