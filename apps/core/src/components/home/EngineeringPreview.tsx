@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Arrow, Reveal, Section } from "@/components/ui";
 
 const DOMAINS = [
-  { href: "/engineering/frontend", index: "01", name: "Frontend", line: "Tokens, componentes, contratos y aplicaciones: el frontend como sistema.", tech: "React · Next.js · TypeScript · Angular" },
-  { href: "/engineering/backend", index: "02", name: "Backend", line: "El recorrido de una petición, explorable capa a capa.", tech: "Spring Boot · Node.js · REST · Service Bus" },
-  { href: "/engineering/data", index: "03", name: "Datos", line: "Oracle y PL/SQL en profundidad, MongoDB y criterios de diseño.", tech: "Oracle · PL/SQL · MongoDB · Prisma" },
+  { href: "/engineering/frontend", index: "01", name: "Frontend", line: "Tokens, componentes, contratos y aplicaciones: el frontend como sistema." },
+  { href: "/engineering/backend", index: "02", name: "Backend", line: "El recorrido de una petición, explorable capa a capa." },
+  { href: "/engineering/data", index: "03", name: "Datos", line: "Oracle y PL/SQL en profundidad, MongoDB y criterios de diseño." },
 ];
 
 /** Puerta a los tres dominios de ingeniería: el detalle vive en /engineering/*. */
@@ -31,7 +31,6 @@ export function EngineeringPreview() {
                 <span className="block font-display text-4xl italic leading-none text-foreground">{d.name}</span>
                 <span className="mt-3 block text-sm leading-relaxed text-muted-foreground">{d.line}</span>
               </span>
-              <span className="mt-auto font-mono text-[0.6875rem] text-muted-foreground">{d.tech}</span>
             </Link>
           </Reveal>
         ))}

@@ -52,7 +52,8 @@ export function Projects() {
       <ol className="projects-rest mt-3 divide-y divide-border overflow-hidden rounded-lg border border-border">
         {rest.map((p, i) => (
           <Reveal as="li" key={p.id} delay={i * 40}>
-            <Link href={`/projects/${p.id}`} className="group/p flex items-start gap-4 bg-surface p-5 transition-colors duration-150 hover:bg-surface-2">
+            <Link href={`/projects/${p.id}`} className="group/p relative flex items-start gap-4 bg-surface p-5 transition-colors duration-150 hover:bg-surface-2">
+              <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 origin-top scale-y-0 bg-accent transition-transform duration-300 ease-emphasized group-hover/p:scale-y-100 group-focus-visible/p:scale-y-100" />
               <span className="mt-1 font-mono text-xs text-subtle-foreground">{String(i + 2).padStart(2, "0")}</span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
@@ -60,6 +61,7 @@ export function Projects() {
                   <EvidenceBadge level={p.evidence} />
                 </span>
                 <span className="mt-1 block text-sm text-muted-foreground">{p.tagline}</span>
+                <span className="mt-2 block font-mono text-[0.6875rem] text-subtle-foreground">{p.stack.slice(0, 5).join(" · ")}</span>
               </span>
               <Arrow className="mt-1 shrink-0 text-muted-foreground transition-transform duration-200 group-hover/p:translate-x-1 group-hover/p:text-foreground" />
             </Link>

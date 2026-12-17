@@ -10,9 +10,12 @@ const FEATURED: Group = {
   id: "frontend",
   title: "Frontend",
   line: "Fortaleza principal: aplicaciones corporativas, componentes reutilizables y arquitectura de interfaz.",
-  names: ["React", "Next.js", "TypeScript", "Angular", "JavaScript", "MUI", "Tailwind CSS", "SCSS"],
+  names: ["React", "Next.js", "TypeScript", "JavaScript", "MUI", "Tailwind CSS", "SCSS"],
   href: "/engineering/frontend",
 };
+
+/** Frontend complementario: fuera de la fortaleza principal, como en el CV. */
+const COMPLEMENTARY = ["Angular"];
 
 const GROUPS: Group[] = [
   { id: "arch", title: "Arquitectura", line: "Estándares, SDKs y plataformas para varias aplicaciones.", names: ["Arquitectura modular", "Atomic Design", "SDKs y librerías internas", "Microfrontends", "Form.io", "Prismic"], href: "/architecture" },
@@ -96,8 +99,9 @@ function Corners() {
  */
 export function SkillsFrame() {
   const featured = resolve(FEATURED.names);
+  const complementary = resolve(COMPLEMENTARY);
   const groups = GROUPS.map((g) => ({ ...g, items: resolve(g.names) }));
-  const all = [...featured, ...groups.flatMap((g) => g.items)];
+  const all = [...featured, ...complementary, ...groups.flatMap((g) => g.items)];
   const professional = all.filter((t) => t.evidence === "professional").length;
   const orgs = new Set(experiences.filter((e) => e.period.start).map((e) => e.company)).size;
   const levels: EvidenceLevel[] = ["professional", "complementary", "skill", "demo"];
@@ -148,6 +152,16 @@ export function SkillsFrame() {
                   <Chip key={t.name} t={t} inverse large />
                 ))}
               </ul>
+              {complementary.length ? (
+                <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[color-mix(in_srgb,var(--color-text-inverse)_18%,transparent)] pt-5">
+                  <p className="font-mono text-[0.6875rem] uppercase tracking-[var(--tracking-label)] opacity-70">Frontend complementario</p>
+                  <ul className="flex flex-wrap gap-2" aria-label="Frontend complementario">
+                    {complementary.map((t) => (
+                      <Chip key={t.name} t={t} inverse />
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </Reveal>
 
             <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:col-span-7">

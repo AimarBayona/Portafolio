@@ -14,10 +14,10 @@ export const profile: Profile = {
   positioning:
     "Ingeniero de Sistemas especializado en arquitectura y desarrollo Frontend con React, Next.js y TypeScript. Experiencia en soluciones empresariales, SDKs y librerías internas, integración de servicios y participación en Backend y gestión de datos.",
   summary: [
-    "Ingeniero de Sistemas y Full Stack Developer con experiencia en aplicaciones web corporativas y una especialización sólida en arquitectura y desarrollo Frontend.",
-    "Su principal fortaleza es la construcción de soluciones con React, Next.js y TypeScript, especialmente mediante Form.io, Prismic y SDKs y librerías internas orientadas a la reutilización y la estandarización.",
-    "Trabaja de forma integral en frontend y backend: servicios y lógica sobre Oracle y MongoDB, integración de APIs REST y sincronización entre múltiples cores y sistemas mediante integraciones y Service Bus, con experiencia en Java Spring Boot y Node.js.",
-    "Ha participado además en proyectos con Angular orientados a arquitecturas de microfrontends.",
+    "Soy Ingeniero de Sistemas y Full Stack Developer, con experiencia en aplicaciones web corporativas y una especialización sólida en arquitectura y desarrollo Frontend.",
+    "Mi principal fortaleza está en la arquitectura y el desarrollo Frontend con React, Next.js y TypeScript, especialmente con Form.io, Prismic y SDKs y librerías internas orientadas a la reutilización y la estandarización.",
+    "Complemento esa especialización con servicios Backend, integración de sistemas y gestión de datos empresariales: lógica sobre Oracle y MongoDB, integración de APIs REST y sincronización entre múltiples cores y sistemas mediante Service Bus, con Java Spring Boot y Node.js.",
+    "También he participado en proyectos con Angular orientados a arquitecturas de microfrontends.",
   ],
   strengths: {
     primary: ["React", "Next.js", "TypeScript"],
@@ -34,7 +34,8 @@ export const profile: Profile = {
     // Publicado por decisión del propietario (figura en el CV actualizado).
     { kind: "phone", label: "+57 312 356 8798", href: "tel:+573123568798", public: true },
     { kind: "linkedin", label: "LinkedIn", href: null, public: true },
-    { kind: "github", label: "GitHub", href: null, public: true },
+    // Repositorio público de este portafolio (remoto del propio proyecto), no un perfil del CV.
+    { kind: "github", label: "GitHub · código de este portafolio", href: "https://github.com/AimarBayona/Portafolio", public: true },
   ],
   careerStartYear: 2023,
 };

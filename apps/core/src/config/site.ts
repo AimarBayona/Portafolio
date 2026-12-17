@@ -14,7 +14,7 @@ export const FRAME_URLS: Record<PortfolioFrameId, string> = resolveFrameUrls({
   svelte: process.env.NEXT_PUBLIC_FRAME_URL_SVELTE,
 });
 
-/** CV original en PDF (copia de CV_Aimar_Bayona.pdf de la raíz). Publicado por decisión del propietario, referencias incluidas. */
+/** CV en PDF: copia del original sin los datos de contacto de las referencias («disponibles a solicitud»). */
 export const CV_PDF = { href: "/documents/CV_Aimar_Bayona.pdf", fileName: "CV_Aimar_Bayona.pdf", size: "123 kB" } as const;
 
 /** Intervalo del latido FRAME_PING → FRAME_PONG una vez conectado. */
@@ -50,6 +50,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
 /** Destinos de segundo nivel: menú móvil, barra lateral y pie (en escritorio, CV es el CTA de cabecera). */
 export const NAV_SECONDARY: readonly NavItem[] = [
   { href: "/responsive", label: "Responsive Lab", hint: "El sitio real en smartphone, tablet, laptop, desktop y TV" },
+  { href: "/sdk-playground", label: "SDK Playground", hint: "Contrato, validación, estados y eventos de un componente compartido" },
   { href: "/design-system", label: "Design System", hint: "Tokens y componentes inspeccionables" },
   { href: "/ai-workflow", label: "IA en el flujo de trabajo", hint: "Dónde interviene la asistencia y dónde decide el ingeniero" },
   { href: "/architecture", label: "Arquitectura y ADRs", hint: "Decisiones documentadas con alternativas" },

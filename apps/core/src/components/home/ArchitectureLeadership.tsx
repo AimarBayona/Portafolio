@@ -1,4 +1,5 @@
-import { architectureConcepts, leadership, type EvidenceLevel } from "@portfolio/content";
+import Link from "next/link";
+import { adrs, architectureConcepts, leadership, type EvidenceLevel } from "@portfolio/content";
 import { EvidenceBadge, Reveal, Section } from "@/components/ui";
 
 /** Estilos arquitectónicos con su respaldo. Se muestra en /architecture. */
@@ -48,6 +49,46 @@ export function LeadershipSection() {
           </Reveal>
         ))}
       </ol>
+      <DecisionMethod />
     </Section>
+  );
+}
+
+/**
+ * Cómo se toma una decisión, con un ejemplo real de este portafolio (ADR-001). Cada paso
+ * muestra el texto del propio registro: el método se comprueba, no se declara.
+ */
+function DecisionMethod() {
+  const adr = adrs[0];
+  if (!adr) return null;
+  const steps = [
+    { title: "Contexto", body: adr.context },
+    { title: "Restricciones", body: adr.constraints.join(" · ") },
+    { title: "Alternativas", body: adr.alternatives.map((a) => `${a.option}: ${a.reason}`).join(" ") },
+    { title: "Decisión", body: adr.decision },
+    { title: "Límites asumidos", body: adr.limitations.join(" · ") },
+  ];
+  return (
+    <Reveal className="mt-10 rounded-lg border border-border bg-surface p-5 sm:p-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <p className="eyebrow">Cómo tomo decisiones</p>
+          <h3 className="mt-2 text-lg font-semibold text-foreground">De la restricción al registro, con un ejemplo de este portafolio: {adr.id}.</h3>
+        </div>
+        <Link href={`/architecture#${adr.id.toLowerCase()}`} className="link-draw text-sm text-foreground">
+          Explorar los ADRs <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+      <ol className="mt-6 grid gap-px overflow-hidden rounded-md border border-border bg-border md:grid-cols-5">
+        {steps.map((s, i) => (
+          <li key={s.title} className="bg-surface p-4">
+            <span className="font-mono text-xs text-subtle-foreground">{String(i + 1).padStart(2, "0")}</span>
+            <p className="mt-1 text-sm font-semibold text-foreground">{s.title}</p>
+            <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-muted-foreground">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-xs text-subtle-foreground">El método se aplica a las decisiones de este portafolio; las de proyectos corporativos no se publican.</p>
+    </Reveal>
   );
 }

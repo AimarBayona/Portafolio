@@ -225,6 +225,16 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
                 ))}
               </ul>
             </div>
+            {project.id === "sdk-sura" ? (
+              <Link href="/sdk-playground" className="group/sdk mt-6 flex items-center justify-between gap-4 rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-strong">
+                <span>
+                  <span className="eyebrow block">Demostración técnica</span>
+                  <span className="mt-1 block font-semibold text-foreground">SDK Playground: contrato, validación, estados y eventos de un componente compartido</span>
+                  <span className="mt-0.5 block text-sm text-muted-foreground">Implementación propia; no reproduce el SDK corporativo.</span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 text-muted-foreground transition-transform group-hover/sdk:translate-x-1">→</span>
+              </Link>
+            ) : null}
           </Chapter>
 
           <Chapter id="tecnologias" index={num("tecnologias")} title="Tecnologías e integraciones">

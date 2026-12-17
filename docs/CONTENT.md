@@ -52,7 +52,7 @@ Los conceptos de arquitectura sin respaldo se marcan `not-documented` y se muest
 | Campo | Motivo |
 |-------|--------|
 | `profile.contact.linkedin` | URL no incluida en CV ni carta |
-| `profile.contact.github` | URL no incluida en CV ni carta |
+| `profile.contact.github` | Resuelto parcialmente: enlaza el repositorio público de este portafolio, no un perfil del CV (por eso queda fuera de `sameAs` en el JSON-LD) |
 | `experiences[*].outcomes` | El CV no documenta métricas cuantitativas de resultados |
 | `experiences.angular-microfrontends.period` | Periodo y empresas no especificados |
 | `certifications` | No se documentan certificaciones |

@@ -670,3 +670,45 @@ html[data-embedded] .reveal {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* ==========================================================================
+   Movimiento que explica (séptima entrega): flujo de arquitectura y trayectoria.
+   Sólo transform y opacity; nada en bucle; fuera con movimiento reducido.
+   ========================================================================== */
+.arch-flow-detail {
+  animation: arch-flow-in var(--motion-base) var(--motion-ease-out) both;
+}
+@keyframes arch-flow-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Línea de la trayectoria que se completa con el scroll (scroll-driven animations; sin JS). */
+@supports (animation-timeline: view()) {
+  html:not([data-motion="off"], [data-reduce-motion="always"], [data-embedded]) .exp-list::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--color-primary);
+    transform-origin: top;
+    transform: scaleY(0);
+    animation: exp-fill linear both;
+    animation-timeline: view();
+    animation-range: entry 15% cover 75%;
+  }
+}
+@keyframes exp-fill {
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exp-list::before {
+    display: none;
+  }
+}

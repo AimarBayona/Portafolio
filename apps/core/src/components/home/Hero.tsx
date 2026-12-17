@@ -2,7 +2,7 @@ import Link from "next/link";
 import { experiences, profile } from "@portfolio/content";
 import { Arrow, ButtonLink } from "@/components/ui";
 import { ScrambleText } from "@/components/ui/scramble-text";
-import { StackStrata } from "./StackStrata";
+import { ArchitectureFlow } from "./ArchitectureFlow";
 
 /** Accesos directos: el visitante elige su recorrido sin desplazarse por toda la portada. */
 const SHORTCUTS = [
@@ -99,7 +99,7 @@ export function Hero() {
           </div>
 
           <div className="hero-aside pf-enter lg:col-span-5" style={{ animationDelay: "200ms" }}>
-            <StackStrata />
+            <ArchitectureFlow />
           </div>
         </div>
 

@@ -423,7 +423,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Lint, typecheck, build y tests de las cinco apps.",
     testing: "—",
     risks: "Un pipeline lento que invita a saltárselo.",
-    basis: "Definido en .github/workflows/ci.yml de este repositorio; pendiente de ejecutar en GitHub (sin remoto propio todavía).",
+    basis: "Definido en .github/workflows/ci.yml de este repositorio; el repositorio es público en GitHub, pero aún no registra ejecuciones del pipeline.",
     projectId: "portfolio-ecosystem",
   },
   {

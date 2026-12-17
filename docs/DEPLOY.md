@@ -72,7 +72,7 @@ Si cambia la versión del protocolo, desplegar host y frames en la misma ventana
 
 ## CI/CD
 
-Pipeline definido en `.github/workflows/ci.yml` (pendiente de ejecutar en GitHub: el repositorio aún no tiene remoto propio):
+Pipeline definido en `.github/workflows/ci.yml` (el repositorio es público en GitHub, pero aún no registra ejecuciones del pipeline):
 
 | Job | Pasos | Bloquea merge |
 |-----|-------|---------------|
@@ -86,6 +86,6 @@ CD recomendado: un proyecto por app en la plataforma de hosting con *root direct
 
 - [ ] Actualizar Next.js por el aviso de seguridad (`next upgrade --agent=security` en `apps/core`).
 - [ ] Definir dominio y `NEXT_PUBLIC_SITE_URL` (campo pendiente `site.url`).
-- [ ] Completar LinkedIn y GitHub en `packages/content/src/profile.ts`.
+- [ ] Completar LinkedIn en `packages/content/src/profile.ts` (GitHub ya enlaza el repositorio del portafolio).
 - [ ] Cabeceras `frame-ancestors` en los cuatro hostings estáticos.
 - [ ] `pnpm build && pnpm e2e` contra los orígenes de staging.

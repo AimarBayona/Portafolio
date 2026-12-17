@@ -8,7 +8,8 @@ function safeJson(value: unknown): string {
 
 export function personJsonLd(): string {
   const current = experiences.find((e) => e.period.end === null && e.evidence === "professional");
-  const sameAs = profile.contact.filter((c) => c.public && c.href && (c.kind === "linkedin" || c.kind === "github")).map((c) => c.href);
+  // sameAs sólo admite perfiles de identidad; el enlace de GitHub apunta al repositorio del portafolio.
+  const sameAs = profile.contact.filter((c) => c.public && c.href && c.kind === "linkedin").map((c) => c.href);
   const phone = profile.contact.find((c) => c.kind === "phone" && c.public && c.href);
   const person = {
     "@type": "Person",

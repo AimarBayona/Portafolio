@@ -2,7 +2,22 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones son del ecosistema completo; el protocolo postMessage tiene su propia versión (`PORTFOLIO_MESSAGE_VERSION`, sigue en 2).
 
-## [Sin publicar] — 2026-12-15
+## [Sin publicar] — 2026-12-16
+
+### Añadido (séptima entrega · evidencia de ingeniería)
+
+- **Flujo de arquitectura interactivo** en el hero (`components/home/ArchitectureFlow.tsx`), en lugar del diagrama de capas: usuario → frontend → servicios → datos → integración → otros sistemas. Cada nodo muestra responsabilidad, contrato hacia el siguiente y, cuando el CV lo respalda, el criterio. Se recorre solo una vez al entrar en pantalla (nunca en bucle ni con movimiento reducido) y a mano en cualquier momento.
+- **SDK Playground** (`/sdk-playground`): componente de formulario propio con contrato tipado, props configurables, validación por change/blur/submit, estados de envío, éxito y error, tiempo de espera, reintento, registro de eventos y el snippet de uso con las props actuales. Rotulado como demostración; no reproduce el SDK corporativo.
+- **ADRs explorables** en /architecture: índice, registro completo y vista «Comparar alternativas» (opción elegida frente a las descartadas). La URL sigue la selección (`#adr-00x`).
+- **«Cómo tomo decisiones»** en Liderazgo técnico: contexto, restricciones, alternativas, decisión y límites, con el texto real de ADR-001.
+- Enlace a GitHub (repositorio público de este portafolio) en contacto.
+
+### Cambiado (séptima entrega)
+
+- El resumen del perfil pasa a primera persona.
+- Angular deja de compartir capa con la especialidad: en «Stack con evidencia» figura como frontend complementario, fuera de la fortaleza principal.
+- Menos repetición del stack: el diagrama de capas del hero se sustituye por el flujo y los dominios de ingeniería de la portada ya no repiten tecnologías.
+- Movimiento que explica: la línea de la trayectoria se completa con el scroll (scroll-driven animations, sin JS) y las filas de proyectos muestran su stack y un acento al pasar el cursor o enfocar. Sin librerías de animación nuevas: CSS con transform y opacity.
 
 ### Cambiado (sexta entrega · posicionamiento)
 
