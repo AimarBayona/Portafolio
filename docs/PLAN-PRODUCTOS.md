@@ -1,12 +1,12 @@
 # ATLAS y COREPULSE: arquitectura final (Vite + Angular + Vercel Functions)
 
-Estado: **validado con correcciones** (2026-12-17). Entrega 1 de ATLAS implementada y probada en local contra PostgreSQL; pendiente de Neon y del primer preview (§12).
+Estado: **diseño técnico pendiente de validación**. No modifica código. Fecha: 2026-12-16.
 
 ## 1. Decisiones aprobadas
 
 | Tema | Decisión |
 |---|---|
-| Despliegues | Exactamente los cinco proyectos y dominios actuales (core, React, Angular, Vue, Svelte). No se crea ningún proyecto, dominio ni despliegue adicional. |
+| Despliegues | Se usan los 5 confirmados (core, React, Angular, Vue, Svelte). El sexto no está identificado: no se crea ni se elimina ningún proyecto hasta verlo en el panel de Vercel. |
 | Backend | TypeScript en Vercel Functions dentro de los proyectos React y Angular existentes. Contratos desacoplados para poder migrar a Spring Boot más adelante (§6). |
 | Persistencia | PostgreSQL administrado (Neon). |
 | Frameworks | **Sin migraciones**: ATLAS sigue en Vite y COREPULSE en Angular con su build estático actual. Los presets de Vercel no cambian. |
@@ -65,10 +65,7 @@ Neon PostgreSQL           esquemas platform, atlas y pulse; migraciones SQL vers
 ```
 
 ### 4.1 Funciones
-- **Funciones por proyecto (límite Hobby: 12):**
-  - React (ATLAS): **2**, `api/index.ts` (toda la API) y `api/cron.ts` (limpieza diaria).
-  - Angular (COREPULSE): **1**, `api/index.ts`. No necesita cron propio: la limpieza de `platform` es común a los dos productos y la hace el cron de ATLAS (Hobby admite un cron diario por proyecto; no hace falta más).
-  - core, Vue y Svelte: **0** (sin cambios).
+- Una sola función por producto (`api/index.ts`), muy por debajo del límite de 12.
 - El router lee la ruta del parámetro de query que pasa el rewrite o, si Vercel conserva la URL original, de `pathname`. Las dos formas quedan cubiertas con pruebas, y el primer despliegue de preview decide cuál se usa.
 - `pg.Pool` a nivel de módulo, más `attachDatabasePool` y la URL pooler de Neon (`DATABASE_URL`).
 - **Desarrollo local sin la CLI de Vercel:**
@@ -84,7 +81,7 @@ Neon PostgreSQL           esquemas platform, atlas y pulse; migraciones SQL vers
   - `audit_log` (workspace_id, actor, acción, objetivo, detalle, correlation_id, at).
 - **`atlas`:** user, role_permission, customer, interaction, segment, category, form_definition, case, case_activity, comment, attachment (bytea, ≤ 1 MB), notification y notification_pref. Todo lleva `workspace_id`.
 - **`pulse`:** system, integration, dependency, transaction, transaction_step, event, dlq_entry, simulator_state y operation_log. Todo lleva `workspace_id`.
-- **Migraciones SQL numeradas, fuera del build** (ver §12, corrección 4).
+- **Migraciones SQL numeradas:** se aplican con un script idempotente con bloqueo consultivo (`pg_advisory_lock`) en el paso de build. Si falla, el despliegue no se publica.
 
 ## 5. Aislamiento multiusuario (en el backend)
 
@@ -96,7 +93,7 @@ Neon PostgreSQL           esquemas platform, atlas y pulse; migraciones SQL vers
 | Roles y permisos | Matriz por workspace, comprobada en cada ruta del servidor. La interfaz oculta lo que el servidor rechazaría y las pruebas de API lo verifican por rol. |
 | Expiración | `expires_at = created_at + 24 h`. Las sesiones caducadas se rechazan con 401. |
 | Limpieza controlada | Al crear un workspace se borran por lotes los caducados (`ON DELETE CASCADE`), y el cron diario hace de respaldo. Ambas limpiezas quedan registradas. |
-| Abuso y capacidad | 10 espacios por IP y hora, 150 activos en total (503 con Retry-After), cuota de 4 MB por espacio medida por consumo real y límites de peticiones (§12, correcciones 5 y 7). La semilla ocupa 446 KB por espacio. |
+| Abuso y capacidad | Máximo 10 workspaces por IP y hora (con el hash de la IP), 150 activos en total (con 503 y mensaje claro al superarlo), límites por workspace (2 000 expedientes, 5 adjuntos de 1 MB) y peticiones por minuto por sesión. Con un seed de unos 0,6 MB por espacio, 150 espacios ocupan unos 90 MB del GB gratuito. |
 | Restablecer | `POST /api/<producto>/workspace/reset` (administrador) borra y vuelve a copiar el seed sólo de su workspace. |
 
 ## 6. Contratos desacoplados (migración futura a Spring Boot)
@@ -144,7 +141,7 @@ Neon PostgreSQL           esquemas platform, atlas y pulse; migraciones SQL vers
 
 - **core:** tarjetas de producto que abren ATLAS y COREPULSE en su URL. Vue y Svelte pasan a «Experimentos» y siguen incrustados.
 - **Vue y Svelte:** sin cambios.
-- React (ATLAS) ya tiene CSP completa (`default-src 'self'`, sin scripts en línea), `Referrer-Policy` y `Permissions-Policy`. `frame-ancestors` sigue limitado al dominio del portafolio hasta que la entrega 4 decida si ATLAS se abre en su URL o incrustado.
+- Se quita `frame-ancestors` de React y Angular, que ya no se incrustan, y se sustituye por `X-Frame-Options: DENY` y cabeceras de seguridad propias.
 
 ## 10. Lo que necesito de ti para la entrega 1
 
@@ -160,21 +157,3 @@ Neon PostgreSQL           esquemas platform, atlas y pulse; migraciones SQL vers
 | 3 | COREPULSE: API, motor perezoso, dashboard, explorador, eventos/DLQ, integraciones, orquestación, mapa de dependencias | E2E: una caída genera DLQ, el reprocesado la resuelve y todo persiste |
 | 4 | Portafolio: tarjetas con capturas reales, Experimentos, textos | Las comprobaciones del portafolio siguen pasando |
 | 5 | Validación final: seguridad, rendimiento (incluido el arranque de Neon), accesibilidad y documentación | Informe con mediciones reales |
-
-## 12. Correcciones obligatorias (validación del 2026-12-17)
-
-| # | Corrección | Implementación | Evidencia |
-|---|---|---|---|
-| 1 | Número real de funciones | React: 2 (`api/index.ts`, `api/cron.ts`). Angular: 1. Resto: 0. Ver §4.1. | `apps/React/api/` contiene exactamente esos dos archivos. |
-| 2 | Roles simulados | Administrador, Operador y Consulta son **actores simulados de la demostración, no autenticación real**: elegir una persona no verifica identidad. Lo que sí es real es el aislamiento: cada visitante obtiene un espacio propio con un token opaco. La pantalla de entrada lo dice expresamente. | E2E: «la entrada aclara que los roles son actores simulados». |
-| 3 | RLS reforzada | Las funciones se conectan con un rol de aplicación (`atlas_app`) que hereda de `atlas_runtime`: **sin propiedad de tablas, sin BYPASSRLS, sin superusuario**. RLS `ENABLE` + `FORCE` en todas las tablas de producto, con políticas separadas para SELECT, INSERT, UPDATE y DELETE sobre `app.workspace_id` (fijado con `set_config(..., true)`, local a la transacción). Las tablas de `platform` no tienen permisos para el rol de aplicación: sólo funciones `SECURITY DEFINER` con `search_path` fijo. La aplicación comprueba su rol al conectar y se niega a operar si podría saltarse RLS. | Pruebas: rol sin privilegios; sin espacio no ve filas; con un espacio no lee, actualiza, borra ni inserta en otro; la plantilla sólo se lee durante la copia; `platform.*` da *permission denied*; con el rol propietario la API se niega. |
-| 4 | Migraciones separadas del build | `pnpm --filter @portfolio/react db:migrate`, **nunca en el build** de previews ni de producción (los previews comparten base). Bloqueo consultivo `pg_try_advisory_lock`: una segunda ejecución simultánea falla de inmediato en vez de esperar. Cada archivo en su transacción, con suma de control registrada (un archivo aplicado no se puede editar). Regla: migraciones compatibles hacia atrás (expandir y luego contraer), porque producción y los previews conviven con el mismo esquema. | Pruebas: idempotencia y rechazo con el bloqueo tomado. |
-| 5 | Almacenamiento por consumo real | Disparadores por sentencia (tablas de transición) suman `pg_column_size` de cada fila escrita y restan la borrada en `platform.workspace_usage`; si un espacio supera su cuota (4 MB, unas 9 veces la semilla de 446 KB), la sentencia se aborta y la API responde 507. Además, el alta de espacios se rechaza si la base supera 800 MB (`pg_database_size`) o hay 150 activos: 150 × 4 MB = 600 MB, por debajo del GB gratuito. JSON de datos limitado a 32 KB por expediente. | Pruebas: el consumo crece con cada escritura (+3 filas al crear un expediente) y una escritura que supera la cuota devuelve 507. |
-| 6 | Idempotencia de eventos de COREPULSE | Diseño para la entrega 3: cada evento simulado tiene una clave natural determinista (`workspace_id`, flujo, minuto, secuencia) con `UNIQUE` e `INSERT … ON CONFLICT DO NOTHING`; el avance del reloj (`last_tick`) se reclama con `UPDATE … WHERE last_tick = $previo RETURNING` (o `SELECT … FOR UPDATE SKIP LOCKED`), de modo que dos peticiones simultáneas no materializan dos veces el mismo intervalo. Las acciones del operador (reintentar, reprocesar) aceptan `Idempotency-Key`. | Se probará con peticiones concurrentes en la entrega 3. |
-| 7 | Rate limiting atómico, proxies y hashes | Una sola sentencia `INSERT … ON CONFLICT DO UPDATE … RETURNING` por petición (ventana fija). **Proxies:** en Vercel se usa `x-real-ip`/`x-forwarded-for`, que el borde de Vercel fija y el cliente no puede falsificar; fuera de Vercel no se confía en ninguna cabecera. **Hashes:** las claves son HMAC-SHA-256 con `RATE_LIMIT_SECRET` (no un hash simple, que con el espacio de IPv4 se invierte por fuerza bruta); los tokens de sesión, SHA-256 de 256 bits aleatorios. Ventanas antiguas purgadas a las 2 h. Límites: 300 peticiones/min por IP, 60 escrituras/min por sesión, 40 inicios de sesión/10 min y 10 espacios/h por IP. | Pruebas: 30 peticiones simultáneas con límite 7 → exactamente 7; el 11.º espacio por IP recibe 429 con Retry-After; la clave guardada es un HMAC de 32 bytes. |
-| 8 | Pruebas en el primer preview | Antes de producción, contra la URL del preview: (a) routing por rewrite (`/api/atlas/personas`, `/api/atlas/cases/EXP-00001/transitions` con GET → 405 con Allow) y conservación de la query (`?view=open`); (b) cookie con sus atributos y ausencia de lectura desde JS; (c) métodos: OPTIONS 204 con Allow, HEAD, 405, 415 y 403 por Origin ajeno; (d) SPA fallback en rutas profundas sin capturar `/api`; (e) cron protegido (401 sin `CRON_SECRET`); (f) primera petición tras la suspensión de Neon (latencia medida). Se reutiliza `e2e/src/atlas.mjs` con `ATLAS_URL` apuntando al preview. | Pendiente del preview: lo bloquea la configuración de Neon. En local ya pasan las 37 pruebas de API y las 40 comprobaciones del E2E. |
-
-### Pruebas en local (2026-12-17)
-
-- `pnpm --filter @portfolio/react test` con `ATLAS_TEST_OWNER_URL` y `ATLAS_TEST_APP_URL` (base `*_test`, se recrea): **37/37**.
-- `node e2e/src/atlas.mjs` contra `vite dev`: **40/40**: tres roles, formulario dinámico con campos condicionales y validación asíncrona, autoguardado y recuperación, persistencia tras recargar, asignación, petición de información, aprobación y cierre, historial ordenado, aislamiento entre visitantes, axe sin violaciones (entrada, bandeja, formulario, detalle, auditoría, móvil oscuro), 375 px sin desbordes y consola limpia.
