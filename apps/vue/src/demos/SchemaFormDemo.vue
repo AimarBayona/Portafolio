@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import SchemaField from "../components/SchemaField.vue";
 import PButton from "../components/ui/PButton.vue";
 import { useLocalStorage } from "../composables/useLocalStorage";
@@ -34,15 +34,16 @@ const schema = ref<FieldSchema[]>([
 ]);
 
 const initial: FormModel = { name: "", email: "", kind: null, system: "", volume: null, urgent: false };
-const { value: model, clear } = useLocalStorage<FormModel>("portfolio-vue-draft", initial);
+const { value: model, savedAt, pending, clear } = useLocalStorage<FormModel>("portfolio-vue-draft", initial);
 const { visibleFields, errors, isValid, payload, touched, touchAll, resetTouched } = useSchemaForm(schema, model);
 const { reportInteraction } = useHost();
 
 const submitted = ref<string | null>(null);
-const savedAt = ref<string | null>(null);
 
-// Watcher con propósito explícito: feedback de autoguardado (la persistencia vive en el composable).
-watch(model, () => (savedAt.value = new Date().toLocaleTimeString("es-CO")), { deep: true });
+// El estado del autoguardado lo expone el composable: sólo dice «guardado» tras escribir de verdad.
+const saveStatus = computed(() =>
+  pending.value ? "Guardando borrador…" : savedAt.value ? `Borrador guardado localmente · ${savedAt.value.toLocaleTimeString("es-CO")}` : "Sin cambios guardados",
+);
 
 const preview = computed(() => JSON.stringify(payload.value, null, 2));
 const errorCount = computed(() => Object.keys(errors.value).length);
@@ -58,7 +59,6 @@ function reset() {
   clear();
   resetTouched();
   submitted.value = null;
-  savedAt.value = null;
 }
 </script>
 
@@ -80,7 +80,7 @@ function reset() {
         <PButton type="submit">Validar y generar payload</PButton>
         <PButton variant="outline" @click="reset">Descartar borrador</PButton>
         <span class="text-xs text-muted-foreground" aria-live="polite">
-          {{ savedAt ? `Borrador guardado localmente · ${savedAt}` : "Sin cambios" }}
+          {{ saveStatus }}
         </span>
       </div>
       <p v-if="Object.keys(touched).length && errorCount" class="text-sm text-danger" role="status">

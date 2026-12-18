@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useEffect, useId, useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
+import { createContext, use, useCallback, useEffect, useEffectEvent, useId, useLayoutEffect, useRef, type ReactNode, type Ref } from "react";
 import { createPortal } from "react-dom";
 import { useControllableState } from "../../../shared/hooks/useControllableState";
 import { mergeRefs } from "../../../shared/lib/refs";
@@ -128,24 +128,27 @@ function Content({ children, label }: { children: ReactNode; label: string }) {
     (first ?? ref.current)?.focus();
   }, [open]);
 
-  // Escape y clic exterior. Listeners en document con limpieza.
+  // Escape y clic exterior. useEffectEvent lee siempre las props y el setOpen actuales sin ser
+  // dependencia: los listeners se registran una vez por apertura, no en cada render del padre.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === "Escape" && closeOnEscape) setOpen(false, "escape");
+  });
+  const onPointer = useEffectEvent((e: PointerEvent) => {
+    const target = e.target as Node;
+    if (!closeOnOutside || ref.current?.contains(target) || getTrigger()?.contains(target)) return;
+    setOpen(false, "outside");
+  });
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && closeOnEscape) setOpen(false, "escape");
-    };
-    const onPointer = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (!closeOnOutside || ref.current?.contains(target) || getTrigger()?.contains(target)) return;
-      setOpen(false, "outside");
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPointer);
+    const key = (e: KeyboardEvent) => onKey(e);
+    const pointer = (e: PointerEvent) => onPointer(e);
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", pointer);
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", pointer);
     };
-  }, [open, closeOnEscape, closeOnOutside, setOpen, getTrigger]);
+  }, [open]);
 
   if (!open) return null;
   const node = (

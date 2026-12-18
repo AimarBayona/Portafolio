@@ -1,4 +1,4 @@
-import { ErrorHandler, type Provider, type Type } from '@angular/core';
+import { ErrorHandler, Injector, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ComponentsPage } from './components/components.page';
@@ -61,5 +61,33 @@ describe('páginas del laboratorio (smoke)', () => {
     expect(document.activeElement?.id).toBe('vf-company-legalName');
     expect(document.activeElement?.getAttribute('aria-describedby')).toContain('vf-company-legalName-err');
     fixture.destroy();
+  });
+
+  it('di destruye el injector hijo anterior al cambiar de provider y al salir', async () => {
+    const created: { destroy: () => void }[] = [];
+    const destroyed: number[] = [];
+    const original = Injector.create.bind(Injector);
+    const spy = vi.spyOn(Injector, 'create').mockImplementation(((options: Parameters<typeof Injector.create>[0]) => {
+      const injector = original(options);
+      if (!options.name?.startsWith('pricing-')) return injector;
+      const index = created.push(injector) - 1;
+      const destroy = injector.destroy.bind(injector);
+      injector.destroy = () => {
+        destroyed.push(index);
+        destroy();
+      };
+      return injector;
+    }) as typeof Injector.create);
+    TestBed.configureTestingModule({ imports: [DiPage], providers: [provideRouter([]), provideBillingDomain('EU')] });
+    const fixture = TestBed.createComponent(DiPage);
+    await fixture.whenStable();
+    expect(created.length).toBe(1);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('#di-useClass')?.click();
+    await fixture.whenStable();
+    expect(created.length).toBe(2);
+    expect(destroyed).toEqual([0]);
+    fixture.destroy();
+    expect(destroyed).toEqual([0, 1]);
+    spy.mockRestore();
   });
 });

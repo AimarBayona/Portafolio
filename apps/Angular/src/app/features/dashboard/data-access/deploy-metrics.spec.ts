@@ -30,7 +30,7 @@ describe('deploy metrics', () => {
     expect(summarize(events, { ...ALL, statuses: ['success'] })).toMatchObject({ total: 2, failed: 0, failureRate: 0 });
   });
 
-  it('deployStream emite la semilla y añade un evento por periodo, salvo en pausa', () => {
+  it('deployStream emite la semilla y añade un evento por periodo; en pausa no re-emite', () => {
     const scheduler = new TestScheduler((a, b) => expect(a).toEqual(b));
     let paused = false;
     const sizes: number[] = [];
@@ -40,6 +40,7 @@ describe('deploy metrics', () => {
       scheduler.schedule(() => sub.unsubscribe(), 45);
       flush();
     });
-    expect(sizes).toEqual([24, 25, 26, 26, 26]);
+    // Ticks en 10 y 20 añaden eventos; los de 30 y 40 (en pausa) no producen emisión.
+    expect(sizes).toEqual([24, 25, 26]);
   });
 });

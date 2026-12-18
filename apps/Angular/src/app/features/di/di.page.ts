@@ -98,11 +98,16 @@ export class DiPage {
 
   constructor() {
     // El consumidor se recrea con el injector hijo: lo que inyecte se resuelve primero ahí.
-    effect(() => {
+    effect((onCleanup) => {
       const injector = this.childInjector();
       const host = this.quoteHost();
       host.clear();
       host.createComponent(PricingQuoteComponent, { injector });
+      // Al cambiar de injector (o destruir la página) se destruye el anterior y sus servicios.
+      onCleanup(() => {
+        host.clear();
+        injector.destroy();
+      });
     });
   }
 

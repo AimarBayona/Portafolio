@@ -1,4 +1,4 @@
-import { defer, interval, scan, startWith, type Observable } from 'rxjs';
+import { defer, distinctUntilChanged, interval, scan, startWith, type Observable } from 'rxjs';
 
 export const SERVICES = ['checkout', 'catalog', 'identity', 'billing'] as const;
 export type Service = (typeof SERVICES)[number];
@@ -83,6 +83,8 @@ export function deployStream(periodMs = 1500, random = seededRandom(42), accept:
     return interval(periodMs).pipe(
       scan((list, _tick) => (accept() ? [...list, generateEvent(++nextId, random)].slice(-BUFFER_SIZE) : list), seed),
       startWith(seed),
+      // En pausa scan devuelve la misma referencia: no se re-emite (ni se recalcula el resumen).
+      distinctUntilChanged(),
     );
   });
 }

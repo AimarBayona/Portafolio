@@ -222,3 +222,56 @@ pnpm --filter @portfolio/e2e workspace        # con el ecosistema en ejecución
 ```
 
 En producción, tras el despliegue del core: `https://portafolio-eight-eta-54.vercel.app/workspace`.
+
+---
+
+## 6. Laboratorios de ingeniería: etapa 0 (línea base de calidad)
+
+Primera etapa del plan aprobado para convertir los microfrontends en laboratorios (React > Angular > Vue > Svelte). Objetivo: corregir los fallos detectados en la auditoría y dejar pruebas automatizadas en las cuatro apps antes de construir encima.
+
+### 6.1 Fallos corregidos
+
+| App | Fallo | Corrección | Prueba que lo cubre |
+| --- | --- | --- | --- |
+| React | El formulario por pasos necesitaba dos clics en «Siguiente» cuando el correo aún no se había comprobado (modo «avanzar») o la comprobación estaba en curso | `useForm.validateFields` es asíncrono: sin errores síncronos, espera a la validación remota (sin debounce) y resuelve con los campos bloqueados. El botón muestra «Comprobando…» y se deshabilita mientras tanto. Los errores remotos vigentes ya no se borran al revalidar | `regressions.test.tsx` (un solo `validateFields` avanza; no se consulta la red si hay errores síncronos) |
+| React | El Popover volvía a registrar sus listeners de `document` en cada render del padre (`setOpen` cambiaba de identidad) | `useEffectEvent` (estable en React 19.2): los listeners se registran una vez por apertura y leen siempre las props actuales | `regressions.test.tsx`. Se comprobó que la prueba **falla** con el código anterior y pasa con el nuevo |
+| React | La lista virtual podía calcular una ventana vacía si la lista se acortaba con un `scrollTop` antiguo | `visibleRange` acota el desplazamiento al máximo posible | `baseline.test.ts` |
+| Angular | El laboratorio de DI creaba un `Injector` hijo en cada cambio y nunca lo destruía | El `effect` destruye el injector anterior (y la vista que lo usa) con `onCleanup`, también al salir de la página. El fragmento de código mostrado se actualizó con el código real (`code-excerpts.spec.ts` lo verifica) | `pages.smoke.spec.ts` (el injector 0 se destruye al cambiar de provider; el 1, al destruir la página) |
+| Angular | Con el flujo del dashboard en pausa, el contador «summary$ emisiones» seguía subiendo | `distinctUntilChanged()` tras `scan`: en pausa no hay emisión ni recálculo | `deploy-metrics.spec.ts` (la prueba anterior esperaba las emisiones repetidas; ahora documenta el comportamiento correcto) |
+| Vue | «Descartar borrador» no descartaba: el borrador se volvía a guardar 300 ms después | `useLocalStorage.clear()` evita que la reasignación del valor inicial dispare el autoguardado | `composables.test.ts` |
+| Vue | «Borrador guardado» aparecía al escribir, antes de guardar | El composable expone `pending` y `savedAt`, que solo cambia tras escribir de verdad en `localStorage` | `composables.test.ts` |
+
+**Revisados y descartados como fallo:**
+
+- `LocalNote` aparece dos veces en el laboratorio de estado de React a propósito: muestra el estado local en cada columna de la comparación.
+- El texto «Siete laboratorios» de Angular coincide con las siete rutas de laboratorio.
+
+### 6.2 Decisión: build de React con perfilador
+
+React se compila en producción con `react-dom/profiling` porque el laboratorio de rendimiento mide con `<Profiler>`, que en el build normal no invoca `onRender`. Se midió su coste real compilando ambas variantes:
+
+| Variante | Chunk principal (gzip) |
+| --- | --- |
+| Con perfilador (actual) | 82,8 KB |
+| Sin perfilador | 77,4 KB |
+
+Se mantiene: 5,4 KB a cambio de mediciones reales en el sitio desplegado. Se documenta en lugar de ocultarlo.
+
+### 6.3 Pruebas nuevas
+
+- **React:** añadidos Vitest 5, Testing Library (react, dom, user-event) y jsdom; script `test`. Hay 13 pruebas: lógica pura (lista virtual, reductor del carrito, reintentos con backoff, esquema de alta) y regresiones de los fallos corregidos. No se añadió `jest-dom` porque no era necesario.
+- **Svelte:** añadidos Vitest 5 y jsdom, en las mismas versiones que ya usa Vue. Hay 4 pruebas, incluido el montaje real de un componente compilado con runes (`mount` y `flushSync`). La condición de resolución `browser` solo se activa con Vitest y no afecta a dev ni al build.
+- **Informe de calidad:** `pnpm quality` incluye ahora React y Svelte. El Quality Center del host lo lee en build.
+
+### 6.4 Verificación
+
+| Comprobación | Resultado |
+| --- | --- |
+| `pnpm quality` (contratos, contenido, contraste, cuatro frameworks y lint de todo el monorepo) | **8/8** |
+| Pruebas por app | React 13/13 · Angular 109/109 · Vue 6/6 · Svelte 4/4 · contratos 45/45 · contenido 24/24 · contraste 20/20 |
+| Builds de producción | React, Angular (prerender de 10 rutas), Vue, Svelte y core: correctos |
+| Lint y tipos | `eslint` en React, `tsc` en Angular (app y specs), `vue-tsc` y `svelte-check` sin errores |
+
+### 6.5 Próxima etapa
+
+React, parte 1: Component Studio, Hooks Lab y comparación de estado con Context, Zustand, Redux Toolkit y TanStack Query. El laboratorio de IA real (etapa 3) empezará documentando sus variables de entorno y cómo configurarlas en Vercel, antes de escribir código.

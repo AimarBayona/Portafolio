@@ -46,9 +46,13 @@ export function useForm<Sh extends Shape>({ schema, initialValues, mode, asyncVa
       return next;
     });
 
-  const runAsync = (name: K, value: Input<Sh>[K]) => {
+  /**
+   * Lanza la validación remota de un campo (con debounce al escribir, inmediata al avanzar).
+   * Resuelve con el error, null si es válido o "cancelled" si una edición posterior la abortó.
+   */
+  const runAsync = (name: K, value: Input<Sh>[K], delayMs = asyncDebounceMs): Promise<string | null | "cancelled"> => {
     const validator = asyncValidators?.[name];
-    if (!validator) return;
+    if (!validator) return Promise.resolve(null);
     const previous = pending.current.get(name);
     if (previous) {
       clearTimeout(previous.timer);
@@ -56,18 +60,22 @@ export function useForm<Sh extends Shape>({ schema, initialValues, mode, asyncVa
     }
     const controller = new AbortController();
     setAsyncStatus((s) => ({ ...s, [name]: "validating" }));
-    const timer = setTimeout(() => {
-      validator(value, controller.signal).then(
-        (error) => {
-          if (controller.signal.aborted) return;
-          pending.current.delete(name);
-          setAsyncStatus((s) => ({ ...s, [name]: error ? "invalid" : "valid" }));
-          if (error) setFieldError(name, error);
-        },
-        () => undefined, // abortado
-      );
-    }, asyncDebounceMs);
-    pending.current.set(name, { timer, controller });
+    return new Promise((resolve) => {
+      controller.signal.addEventListener("abort", () => resolve("cancelled"), { once: true });
+      const timer = setTimeout(() => {
+        validator(value, controller.signal).then(
+          (error) => {
+            if (controller.signal.aborted) return;
+            pending.current.delete(name);
+            setAsyncStatus((s) => ({ ...s, [name]: error ? "invalid" : "valid" }));
+            if (error) setFieldError(name, error);
+            resolve(error);
+          },
+          () => resolve("cancelled"), // abortado o fallo de red: no se da por válido
+        );
+      }, delayMs);
+      pending.current.set(name, { timer, controller });
+    });
   };
 
   const cancelAsync = (name: K) => {
@@ -84,7 +92,7 @@ export function useForm<Sh extends Shape>({ schema, initialValues, mode, asyncVa
     const error = schema.validateField(name, nextValues);
     setFieldError(name, error);
     if (error) cancelAsync(name);
-    else runAsync(name, nextValues[name]);
+    else void runAsync(name, nextValues[name]);
     return error;
   };
 
@@ -102,22 +110,28 @@ export function useForm<Sh extends Shape>({ schema, initialValues, mode, asyncVa
     if (mode !== "submit") validateOne(name, values);
   };
 
-  /** Valida un subconjunto (un paso). Devuelve los nombres con error en orden de declaración. */
-  const validateFields = (names: readonly K[]) => {
+  /**
+   * Valida un subconjunto (un paso). Resuelve con los nombres con error en orden de declaración.
+   * Los errores síncronos bloquean sin esperar a la red; si no hay, se espera a las validaciones
+   * remotas pendientes (sin debounce), de modo que un solo clic basta para avanzar.
+   */
+  const validateFields = async (names: readonly K[]): Promise<K[]> => {
     const result = schema.validate(values, names);
     const failing = result.ok ? [] : names.filter((n) => result.errors[n]);
+    setTouched((t) => ({ ...t, ...Object.fromEntries(names.map((n) => [n, true])) }));
     setErrors((prev) => {
       const next = { ...prev };
-      for (const n of names) delete next[n];
+      // Se conservan los errores remotos vigentes (estado "invalid"): el esquema no los conoce.
+      for (const n of names) if (asyncStatus[n] !== "invalid") delete next[n];
       return result.ok ? next : { ...next, ...result.errors };
     });
-    setTouched((t) => ({ ...t, ...Object.fromEntries(names.map((n) => [n, true])) }));
-    // Campos con validador remoto aún sin comprobar (p. ej. modo "submit"): se lanza ahora.
-    const unchecked = names.filter((n) => asyncValidators?.[n] && !failing.includes(n) && (asyncStatus[n] ?? "idle") === "idle");
-    unchecked.forEach((n) => runAsync(n, values[n]));
-    // Errores asíncronos pendientes o inválidos también bloquean el avance.
-    const asyncBlocking = names.filter((n) => unchecked.includes(n) || asyncStatus[n] === "validating" || asyncStatus[n] === "invalid");
-    return [...new Set([...failing, ...asyncBlocking])];
+    if (failing.length > 0) return failing;
+    // "valid" e "invalid" sólo se mantienen mientras el valor no cambia (setValue los devuelve a
+    // validating/idle): son resultados vigentes y no hace falta repetir la petición.
+    const remote = names.filter((n) => asyncValidators?.[n] && asyncStatus[n] !== "valid" && asyncStatus[n] !== "invalid");
+    const outcomes = await Promise.all(remote.map((n) => runAsync(n, values[n], 0)));
+    const blocked = new Set(remote.filter((_, i) => outcomes[i] !== null));
+    return names.filter((n) => asyncStatus[n] === "invalid" || blocked.has(n));
   };
 
   const focusField = useCallback((name: string) => document.getElementById(`${formId}-${name}`)?.focus(), [formId]);

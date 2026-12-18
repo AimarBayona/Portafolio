@@ -10,6 +10,9 @@ export default defineConfig(({ mode }) => {
   const headers = { "Content-Security-Policy": `frame-ancestors 'self' ${host}`, "X-Content-Type-Options": "nosniff" };
   return {
     plugins: [tailwindcss(), svelte()],
+    // Vitest resuelve por defecto la versión de servidor de Svelte (sin mount); las pruebas de
+    // componentes necesitan la del navegador. No afecta a dev ni al build.
+    ...(process.env["VITEST"] ? { resolve: { conditions: ["browser"] } } : {}),
     server: { headers },
     preview: { headers, port: 3003 },
     build: { target: "es2022", sourcemap: true },

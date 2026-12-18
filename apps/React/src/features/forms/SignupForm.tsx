@@ -46,6 +46,7 @@ export function SignupForm() {
   const [step, setStep] = useState(0);
   const [announce, setAnnounce] = useState("");
   const [submitted, setSubmitted] = useState<unknown>(null);
+  const [checking, setChecking] = useState(false);
 
   const schema = useMemo(() => buildSignupSchema({ phoneRequired }), [phoneRequired]);
   const form = useForm({
@@ -61,8 +62,10 @@ export function SignupForm() {
 
   const visibleFields = current.fields.filter((f) => isCompany || (f !== "company" && f !== "teamSize"));
 
-  const next = () => {
-    const failing = form.validateFields(visibleFields);
+  const next = async () => {
+    if (checking) return;
+    setChecking(true);
+    const failing = await form.validateFields(visibleFields).finally(() => setChecking(false));
     if (failing.length > 0) {
       const first = failing[0] as SignupField;
       setAnnounce(`${failing.length} campo(s) con error o pendientes de validación en el paso ${step + 1}. Foco en el primero.`);
@@ -140,7 +143,7 @@ export function SignupForm() {
           noValidate
           onSubmit={(e) => {
             e.preventDefault();
-            next();
+            void next();
           }}
           className="grid gap-4"
         >
@@ -249,7 +252,9 @@ export function SignupForm() {
             <Button variant="outline" disabled={step === 0} onClick={() => setStep(step - 1)}>
               Anterior
             </Button>
-            <Button type="submit">{step === STEPS.length - 1 ? "Validar y terminar" : "Siguiente"}</Button>
+            <Button type="submit" disabled={checking} aria-busy={checking || undefined}>
+              {checking ? "Comprobando…" : step === STEPS.length - 1 ? "Validar y terminar" : "Siguiente"}
+            </Button>
             <Button variant="outline" onClick={restart}>
               Reiniciar
             </Button>

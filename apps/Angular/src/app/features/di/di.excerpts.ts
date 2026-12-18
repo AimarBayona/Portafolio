@@ -41,11 +41,16 @@ export function pricingProviders(kind: ProviderKind): Provider[] {
     title: 'Consumidor recreado',
     file: 'features/di/di.page.ts',
     code: `
-    effect(() => {
+    effect((onCleanup) => {
       const injector = this.childInjector();
       const host = this.quoteHost();
       host.clear();
       host.createComponent(PricingQuoteComponent, { injector });
+      // Al cambiar de injector (o destruir la página) se destruye el anterior y sus servicios.
+      onCleanup(() => {
+        host.clear();
+        injector.destroy();
+      });
     });`,
   },
   {

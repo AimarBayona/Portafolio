@@ -20,8 +20,10 @@ const CHECKS = [
   { id: "contracts-test", label: "Contratos (unit + contract)", command: "pnpm --filter @portfolio/contracts test", summary: /Tests\s+(.+)/ },
   { id: "content-test", label: "Modelo de contenido", command: "pnpm --filter @portfolio/content test", summary: /Tests\s+(.+)/ },
   { id: "tokens-test", label: "Contraste de paletas (WCAG AA)", command: "pnpm --filter @portfolio/design-tokens test", summary: /ℹ pass (\d+)/ },
+  { id: "react-test", label: "React (vitest + Testing Library)", command: "pnpm --filter @portfolio/react test", summary: /Tests\s+(.+)/ },
   { id: "angular-test", label: "Angular (vitest)", command: "pnpm --filter @portfolio/angular test", summary: /Tests\s+(.+)/ },
   { id: "vue-test", label: "Vue (vitest)", command: "pnpm --filter @portfolio/vue test", summary: /Tests\s+(.+)/ },
+  { id: "svelte-test", label: "Svelte (vitest)", command: "pnpm --filter @portfolio/svelte test", summary: /Tests\s+(.+)/ },
   { id: "lint", label: "Lint y tipos (los cinco frameworks y paquetes)", command: "pnpm lint", summary: /Tasks:\s+(.+)/ },
 ];
 

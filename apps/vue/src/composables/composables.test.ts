@@ -73,4 +73,25 @@ describe("useLocalStorage", () => {
     expect(initial.n).toBe(0);
     expect(localStorage.getItem("k")).toBeNull();
   });
+
+  it("descartar no vuelve a guardar el borrador y savedAt sólo cambia tras escribir", async () => {
+    const { value, savedAt, pending, clear } = useLocalStorage("k", { n: 0 }, { debounceMs: 100 });
+    value.value.n = 3;
+    await nextTick();
+    expect(pending.value).toBe(true);
+    expect(savedAt.value).toBeNull();
+    vi.advanceTimersByTime(100);
+    expect(savedAt.value).toBeInstanceOf(Date);
+    clear();
+    await nextTick();
+    vi.advanceTimersByTime(500);
+    expect(localStorage.getItem("k")).toBeNull();
+    expect(savedAt.value).toBeNull();
+    expect(pending.value).toBe(false);
+    // Tras descartar, una edición nueva sí se persiste.
+    value.value.n = 4;
+    await nextTick();
+    vi.advanceTimersByTime(100);
+    expect(JSON.parse(localStorage.getItem("k")!)).toEqual({ n: 4 });
+  });
 });
