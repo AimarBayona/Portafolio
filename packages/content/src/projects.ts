@@ -223,7 +223,7 @@ if (event.source === expected.source) return data;`,
     return;
   }
   retries += 1;
-  post({ type: "FRAME_READY", frameId, sections: options.sections });
+  post({ type: "FRAME_READY", frameId, sections: options.sections, ...(options.nav ? { nav: options.nav } : {}) });
 };`,
         note: "Reintento acotado: elimina la carrera de inicialización sin bucles infinitos si el host no existe.",
       },

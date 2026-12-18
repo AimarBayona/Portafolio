@@ -2,7 +2,8 @@
 type Node = { name: string; children: Map<string, Node>; path?: string };
 
 export const NOTES: Record<string, string> = {
-  "App.tsx": "shell: navegación standalone + secciones lazy",
+  "App.tsx": "shell: barra superior, mapa, búsqueda y vista de la ruta",
+  lab: "navegación: manifiesto, router por hash, búsqueda y vistas",
   "main.tsx": "punto de entrada (StrictMode + HostProvider)",
   host: "adaptador del host (@portfolio/contracts)",
   shared: "código sin dominio, reutilizable por cualquier feature",
@@ -10,7 +11,7 @@ export const NOTES: Record<string, string> = {
   "shared/hooks": "hooks genéricos",
   "shared/lib": "utilidades puras",
   "shared/errors": "Error Boundary",
-  features: "un directorio por laboratorio (chunk lazy cada uno)",
+  features: "un directorio por área (cada demo es un chunk lazy)",
   styles: "tokens compartidos + Tailwind v4",
 };
 

@@ -12,17 +12,18 @@ const SOURCES = import.meta.glob<string>("/src/**/*.{ts,tsx,css}", { query: "?ra
 const LINES = renderTree(buildTree(Object.keys(SOURCES)));
 
 const LAYERS: [string, string][] = [
-  ["host/", "Único punto de contacto con el host: connectToHost, sección activa, reportInteraction y reportError expuestos por Context. Las features no conocen postMessage."],
+  ["host/", "Único punto de contacto con el host: connectToHost (con navegación propia del frame y migas en ROUTE), reportInteraction y reportError expuestos por Context. Las features no conocen postMessage."],
+  ["lab/", "Shell del laboratorio: manifiesto de navegación (única fuente del mapa, las migas, la búsqueda y las secciones declaradas al host), router por hash y vistas de inicio, área, demo y ruta inexistente."],
   ["shared/", "UI (Tabs, Controls, DemoFrame, CodeViewer), hooks genéricos y utilidades puras. No importa nada de features/."],
   ["features/<lab>/", "Cada laboratorio: componentes, lógica de dominio pura (reducers, esquemas, cálculo de ventana) y adaptadores (store, servicio simulado). Una feature no importa de otra."],
-  ["App.tsx", "Shell: mapa sección → React.lazy. Un Error Boundary y un Suspense envuelven la sección activa."],
+  ["App.tsx", "Barra superior, mapa lateral (panel en móvil), búsqueda y la vista de la ruta actual. Cada demo es un chunk React.lazy con su Error Boundary y Suspense."],
 ];
 
 const TESTS: [string, string][] = [
-  ["Unitarias (sin DOM)", "schema.ts, signup.ts (refine), cart.ts (reducer y selectores), retry.ts con temporizadores falsos, virtual-range.ts, file-tree.ts."],
-  ["Componentes", "Tabs y Popover por rol y teclado (flechas, Inicio/Fin, Escape, retorno de foco); error explícito sin Root; useForm (touched/dirty, foco al primer error)."],
-  ["Integración", "createStore con useSyncExternalStore: selectores que no re-renderizan; rehidratación desde sessionStorage con datos corruptos."],
-  ["Contrato", "Mensajes con el host: ya cubiertos por los tests de packages/contracts (vitest + jsdom)."],
+  ["Unitarias (sin DOM)", "virtual-range.ts, cart.ts (reducer, selectores y validación del estado restaurado), retry.ts con temporizadores falsos, esquema de alta; manifiesto, router y búsqueda del laboratorio."],
+  ["Hooks y componentes", "useForm con validación remota (un solo paso para avanzar; sin red si hay errores síncronos); Popover (listeners estables, Escape y retorno del foco); shell (migas, mapa, búsqueda y ruta inexistente)."],
+  ["Contrato", "Mensajes con el host (ROUTE con ruta y migas, NAVIGATE con path): cubiertos por las pruebas de packages/contracts."],
+  ["E2E", "Navegación del laboratorio dentro del host y en su dominio, en escritorio y móvil: e2e/src/react-lab.mjs."],
 ];
 
 export default function ArchitectureSection() {
@@ -100,7 +101,8 @@ export default function ArchitectureSection() {
         </div>
         <pre tabIndex={0} className="pf-code text-xs">{`features/*  ──►  shared/*  ──►  react, APIs del navegador
 features/*  ──►  host/context (useHost)  ──►  @portfolio/contracts
-App.tsx     ──►  features/*/…Section (React.lazy)`}</pre>
+lab/*       ──►  features/* (React.lazy por demo, declaradas en el manifiesto)
+App.tsx     ──►  lab/*`}</pre>
       </section>
 
       <section aria-labelledby="arch-types" className="grid gap-3">
@@ -109,7 +111,7 @@ App.tsx     ──►  features/*/…Section (React.lazy)`}</pre>
         </h2>
         <ul className="grid gap-2 text-sm text-foreground">
           <li>
-            <code>SectionId</code> se deriva de <code>SECTIONS as const</code>: añadir una sección sin su vista en <code>App.tsx</code> no compila.
+            <code>Resolved</code> (inicio, área, demo o ruta inexistente) se obtiene del manifiesto: las migas, el título del documento y la ruta que recibe el host salen de la misma resolución.
           </li>
           <li>
             Los formularios derivan sus tipos del esquema (<code>Input&lt;Shape&gt;</code>, <code>Output&lt;Shape&gt;</code>); no hay interfaces duplicadas.
@@ -126,9 +128,8 @@ App.tsx     ──►  features/*/…Section (React.lazy)`}</pre>
           Estrategia de pruebas
         </h2>
         <p className="max-w-3xl text-sm text-muted-foreground">
-          Estado actual: esta app no tiene todavía un runner de pruebas propio; la verificación automática es <code>tsc -b</code> (strict,{" "}
-          <code>noUncheckedIndexedAccess</code>) y ESLint con las reglas del React Compiler. La lógica se aisló en módulos puros para que el plan siguiente
-          sea directo:
+          Vitest con jsdom y Testing Library (<code>pnpm --filter @portfolio/react test</code>), además de <code>tsc -b</code> (strict,{" "}
+          <code>noUncheckedIndexedAccess</code>) y ESLint con las reglas del React Compiler. Lo que cubren hoy las pruebas:
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[28rem] text-left text-sm">

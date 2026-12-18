@@ -12,6 +12,8 @@ const FRAMES = {
   svelte: process.env.NEXT_PUBLIC_FRAME_URL_SVELTE ?? "http://localhost:3003",
   angular: process.env.NEXT_PUBLIC_FRAME_URL_ANGULAR ?? "http://localhost:3004",
 };
+// ONLY=react,vue limita los microfrontends; SKIP_HOST=1 omite las rutas del host.
+const ONLY = process.env.ONLY?.split(",");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "chrome", headless: true });
@@ -54,15 +56,30 @@ for (const palette of PALETTES) for (const theme of ["light", "dark"]) {
   // La paleta persistida se lee antes del primer pintado (script de tema del host).
   await ctx.addInitScript((p) => localStorage.setItem("portfolio-palette", p), palette);
   const page = await ctx.newPage();
-  for (const path of HOST_PATHS) {
+  for (const path of process.env.SKIP_HOST ? [] : HOST_PATHS) {
     await page.goto(HOST + path, { waitUntil: "load" });
     await page.waitForTimeout(600);
     await audit(page, `host ${path}`);
   }
   // Cada microfrontend en standalone (mismo documento que se incrusta), en todas las secciones que declara.
   for (const [id, url] of Object.entries(FRAMES)) {
+    if (ONLY && !ONLY.includes(id)) continue;
     await page.goto(`${url}/`, { waitUntil: "load" });
     const count = await page.getByRole("navigation", { name: "Secciones" }).getByRole("button").count();
+    // Laboratorios con navegación propia por hash (#/área/demo): se audita cada ubicación del mapa.
+    if (count === 0) {
+      await page.waitForTimeout(800);
+      const routes = [...new Set(await page.locator('a[href^="#/"]').evaluateAll((as) => as.map((a) => a.getAttribute("href"))))];
+      if (routes.length > 1) {
+        for (const route of routes) {
+          await page.goto(`${url}/${route}`, { waitUntil: "load" });
+          await page.waitForTimeout(1200);
+          await page.evaluate((p) => (document.documentElement.dataset.palette = p), palette);
+          await audit(page, `${id} · ${route}`);
+        }
+        continue;
+      }
+    }
     for (let i = 0; i < Math.max(count, 1); i++) {
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForTimeout(800);

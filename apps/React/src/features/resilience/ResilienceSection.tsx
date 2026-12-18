@@ -56,7 +56,7 @@ function Widget({ title, note, onEvent, onReset, children }: { title: string; no
   );
 }
 
-function ResilienceLab() {
+export function ResilienceLab() {
   const { reportInteraction } = useHost();
   const log = useEventLog(60);
   const [crash, setCrash] = useState(false);

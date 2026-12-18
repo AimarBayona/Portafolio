@@ -1,14 +1,17 @@
 import { HOST_DEV_ORIGIN, detectParentOrigin, parseOriginList, resolveHostOrigin, type PortfolioFrameId } from "./frames";
 import {
   PORTFOLIO_CHANNEL,
+  MAX_TRAIL,
   PORTFOLIO_MESSAGE_VERSION,
   createMessage,
   explainHostToFrameRejection,
   isHostToFrameMessage,
   truncate,
+  type FrameNavMode,
   type FrameSection,
   type FrameToHostPayload,
   type ProbeKind,
+  type RouteCrumb,
 } from "./messages";
 import type { RecordSyncStatus, SharedRecord } from "./records";
 import { applySettingsToElement, type FrameAppearance } from "./settings";
@@ -19,13 +22,15 @@ export type ConnectToHostOptions = {
   frameId: PortfolioFrameId;
   /** Secciones navegables que el host puede mostrar en su propia navegación. */
   sections: FrameSection[];
+  /** `"frame"`: el frame dibuja su propia navegación (el host oculta la suya). */
+  nav?: FrameNavMode;
   /**
    * Orígenes del host autorizados: uno o varios separados por comas (p. ej. producción y
    * dominio personalizado). Por defecto `HOST_DEV_ORIGIN`. Nunca se usa `*`.
    */
   hostOrigin?: string | readonly string[];
   /** El host solicita mostrar una sección. El frame decide cómo navegar. */
-  onNavigate?: (section: string) => void;
+  onNavigate?: (section: string, path?: string) => void;
   /** Tema aplicado. `palette` llega sólo si el host la envía (hosts v2 previos no lo hacen). */
   onTheme?: (theme: ThemeMode, palette?: ThemePalette, custom?: PaletteSeed, appearance?: FrameAppearance) => void;
   onConnectionChange?: (connected: boolean) => void;
@@ -44,7 +49,8 @@ export type HostConnection = {
   /** Origen del host con el que se habla, o `null` si el padre no está autorizado. */
   readonly hostOrigin: string | null;
   isConnected(): boolean;
-  reportRoute(section: string): void;
+  /** Sección actual; `detail` añade la ruta profunda y sus migas (hosts previos lo ignoran). */
+  reportRoute(section: string, detail?: RouteDetail): void;
   reportInteraction(action: string, detail?: string): void;
   reportError(error: unknown, fatal?: boolean): void;
   /**
@@ -54,6 +60,8 @@ export type HostConnection = {
   pushRecord(record: Record<string, unknown>, baseRevision: number): boolean;
   disconnect(): void;
 };
+
+export type RouteDetail = { path: string; trail: RouteCrumb[] };
 
 export type RecordState = { record: SharedRecord; revision: number; status: RecordSyncStatus; reasons: string[] };
 
@@ -94,7 +102,15 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
   let connected = false;
   let disposed = false;
   let lastHeight = -1;
-  let lastRoute = "";
+  let lastRoute: { section: string; detail?: RouteDetail } | null = null;
+  const routePayload = (r: { section: string; detail?: RouteDetail }): FrameToHostPayload => ({
+    type: "ROUTE",
+    frameId,
+    section: r.section,
+    ...(r.detail ? { path: r.detail.path } : {}),
+    // Sin migas (p. ej. en el inicio del frame) se omite: el contrato exige de 1 a MAX_TRAIL.
+    ...(r.detail?.trail.length ? { trail: r.detail.trail.slice(0, MAX_TRAIL) } : {}),
+  });
   let rafId = 0;
   let retries = 0;
   let retryTimer: ReturnType<typeof setInterval> | undefined;
@@ -198,13 +214,14 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
           // Tras el handshake, el host necesita el estado actual completo.
           lastHeight = -1;
           scheduleHeight();
-          if (lastRoute) post({ type: "ROUTE", frameId, section: lastRoute });
+          if (lastRoute) post(routePayload(lastRoute));
           break;
         case "THEME":
           setTheme(data.theme, data.palette, data.custom, data.appearance);
           break;
         case "NAVIGATE":
-          options.onNavigate?.(data.section);
+          if (data.path) options.onNavigate?.(data.section, data.path);
+          else options.onNavigate?.(data.section);
           break;
         case "FRAME_PING":
           if (data.frameId !== frameId) return;
@@ -230,7 +247,7 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
         return;
       }
       retries += 1;
-      post({ type: "FRAME_READY", frameId, sections: options.sections });
+      post({ type: "FRAME_READY", frameId, sections: options.sections, ...(options.nav ? { nav: options.nav } : {}) });
     };
     announce();
     retryTimer = setInterval(announce, retryMs);
@@ -263,10 +280,11 @@ export function connectToHost(options: ConnectToHostOptions): HostConnection {
     embedded,
     hostOrigin,
     isConnected: () => connected,
-    reportRoute(section) {
-      if (section === lastRoute) return;
-      lastRoute = section;
-      if (connected) post({ type: "ROUTE", frameId, section });
+    reportRoute(section, detail) {
+      const next = { section, ...(detail ? { detail } : {}) };
+      if (lastRoute && JSON.stringify(lastRoute) === JSON.stringify(next)) return;
+      lastRoute = next;
+      if (connected) post(routePayload(next));
     },
     reportInteraction(action, detail) {
       if (connected) post({ type: "INTERACTION", frameId, action: truncate(action, 80), ...(detail ? { detail: truncate(detail, 200) } : {}) });

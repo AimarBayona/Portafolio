@@ -40,7 +40,8 @@ export type ZoomLevel = (typeof ZOOM_LEVELS)[number];
 export const MAX_TABS = 8;
 export const MAX_HISTORY = 20;
 export const MAX_PROFILES = 5;
-const SECTION = /^[a-z0-9-]{1,40}$/;
+// Sección o ruta profunda (`area/demo`): mismo formato que FRAME_PATH del protocolo.
+const SECTION = /^[a-z0-9-]{1,40}(?:\/[a-z0-9-]{1,40}){0,3}$/;
 const TAB_ID = /^t[0-9]{1,9}$/;
 const PROFILE_NAME_MAX = 40;
 

@@ -1,33 +1,19 @@
-import type { RecordState } from "@portfolio/contracts";
+import type { RecordState, RouteDetail } from "@portfolio/contracts";
 import { createContext, use } from "react";
-
-/** Secciones declaradas al host (FRAME_READY). id: /^[a-z0-9-]{1,40}$/, label ≤ 60 caracteres. */
-export const SECTIONS = [
-  { id: "overview", label: "Visión general" },
-  { id: "components", label: "Componentes" },
-  { id: "state", label: "Estado" },
-  { id: "performance", label: "Rendimiento" },
-  { id: "resilience", label: "Resiliencia" },
-  { id: "forms", label: "Formularios" },
-  { id: "architecture", label: "Arquitectura" },
-  { id: "exchange", label: "Intercambio con Angular" },
-] as const;
-
-export type SectionId = (typeof SECTIONS)[number]["id"];
-
-export const isSection = (value: string): value is SectionId => SECTIONS.some((s) => s.id === value);
 
 export type HostContextValue = {
   embedded: boolean;
   connected: boolean;
-  section: SectionId;
-  setSection: (section: SectionId) => void;
+  /** Informa al host de la ubicación actual (sección de primer nivel + ruta y migas). */
+  reportRoute: (section: string, detail: RouteDetail) => void;
   reportInteraction: (action: string, detail?: string) => void;
   reportError: (error: unknown) => void;
   /** Último estado del registro compartido recibido del host (RECORD_STATE). */
   record: RecordState | null;
   /** Propone un cambio al host; `false` si no hay conexión. */
   pushRecord: (record: Record<string, unknown>, baseRevision: number) => boolean;
+  /** Origen del portafolio (para «Volver al portafolio» en modo independiente). */
+  portfolioUrl: string | null;
 };
 
 export const HostContext = createContext<HostContextValue | null>(null);

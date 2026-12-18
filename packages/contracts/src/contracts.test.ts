@@ -72,6 +72,29 @@ describe("esquemas de mensajes", () => {
   });
 });
 
+describe("navegación profunda (extensión aditiva)", () => {
+  const route = (extra: Record<string, unknown>) => ({ v: PORTFOLIO_MESSAGE_VERSION, channel: "portfolio", type: "ROUTE", frameId: "react", section: "state", ...extra });
+
+  it("acepta ROUTE y NAVIGATE sin los campos nuevos (compatibilidad con frames y hosts previos)", () => {
+    expect(isFrameToHostMessage(route({}))).toBe(true);
+    expect(isHostToFrameMessage(createMessage({ type: "NAVIGATE", section: "state" }))).toBe(true);
+    expect(isFrameToHostMessage(createMessage({ type: "FRAME_READY", frameId: "vue", sections: [] }))).toBe(true);
+  });
+
+  it("valida path coherente con la sección y migas acotadas", () => {
+    expect(isFrameToHostMessage(route({ path: "state/zustand", trail: [{ path: "state", label: "Estado" }] }))).toBe(true);
+    expect(isFrameToHostMessage(route({ path: "forms/signup" }))).toBe(false); // otra sección
+    expect(isFrameToHostMessage(route({ path: "state/../x" }))).toBe(false);
+    expect(isFrameToHostMessage(route({ path: "state/a/b/c/d" }))).toBe(false); // más de 4 niveles
+    expect(isFrameToHostMessage(route({ trail: [] }))).toBe(false);
+    expect(isFrameToHostMessage(route({ trail: Array.from({ length: 6 }, () => ({ path: "state", label: "x" })) }))).toBe(false);
+    expect(isFrameToHostMessage(route({ trail: [{ path: "state", label: "<".repeat(61) }] }))).toBe(false);
+    expect(isHostToFrameMessage(createMessage({ type: "NAVIGATE", section: "state", path: "forms" }))).toBe(false);
+    expect(isFrameToHostMessage(createMessage({ type: "FRAME_READY", frameId: "vue", sections: [], nav: "frame" }))).toBe(true);
+    expect(isFrameToHostMessage({ ...createMessage({ type: "FRAME_READY", frameId: "vue", sections: [] }), nav: "host" })).toBe(false);
+  });
+});
+
 describe("readFrameMessage (lado host)", () => {
   const source = {} as Window;
   const expected = { origin: "http://localhost:3001", source, frameId: "react" as const };
@@ -187,6 +210,39 @@ describe("connectToHost (lado frame)", () => {
     emit(createMessage({ type: "NAVIGATE", section: "overview" }));
     expect(onNavigate).not.toHaveBeenCalled();
     expect(conn.isConnected()).toBe(false);
+  });
+
+  it("navegación profunda: declara nav, recibe path y reporta ruta con migas (re-enviada tras el handshake)", () => {
+    const { win, parent, emit } = createFrameWindow();
+    const onNavigate = vi.fn();
+    const conn = connectToHost({ frameId: "react", sections: [{ id: "performance", label: "Rendimiento" }], nav: "frame", win, hostOrigin: HOST, onNavigate });
+    expect(parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "FRAME_READY", nav: "frame" }), HOST);
+    const trail = [
+      { path: "performance", label: "Rendimiento" },
+      { path: "performance/bench", label: "Banco de pruebas" },
+    ];
+    // Antes del handshake se guarda; al conectar se envía completa.
+    conn.reportRoute("performance", { path: "performance/bench", trail });
+    expect(parent.postMessage.mock.calls.filter(([m]) => m.type === "ROUTE")).toHaveLength(0);
+    emit(createMessage({ type: "HOST_READY", frameId: "react", theme: "light" }));
+    const routes = parent.postMessage.mock.calls.filter(([m]) => m.type === "ROUTE").map(([m]) => m);
+    expect(routes).toEqual([expect.objectContaining({ section: "performance", path: "performance/bench", trail })]);
+    expect(isFrameToHostMessage(routes[0])).toBe(true);
+    // Misma ruta: no se duplica; otra demo de la misma sección: sí se envía.
+    conn.reportRoute("performance", { path: "performance/bench", trail });
+    conn.reportRoute("performance", { path: "performance/lazy", trail: [trail[0]!, { path: "performance/lazy", label: "Lazy" }] });
+    expect(parent.postMessage.mock.calls.filter(([m]) => m.type === "ROUTE")).toHaveLength(2);
+
+    emit(createMessage({ type: "NAVIGATE", section: "performance", path: "performance/bench" }));
+    expect(onNavigate).toHaveBeenLastCalledWith("performance", "performance/bench");
+
+    // Inicio del frame: sin migas. Se omite `trail` y el mensaje sigue siendo válido.
+    conn.reportRoute("overview", { path: "overview", trail: [] });
+    const home = parent.postMessage.mock.calls.map(([m]) => m).filter((m) => m.type === "ROUTE").at(-1);
+    expect(home).toMatchObject({ section: "overview", path: "overview" });
+    expect(home).not.toHaveProperty("trail");
+    expect(isFrameToHostMessage(home)).toBe(true);
+    conn.disconnect();
   });
 
   it("en modo standalone no publica mensajes", () => {

@@ -32,7 +32,12 @@ const Row = ({ name, layer }: { name: string; layer: string }) => {
   );
 };
 
-const ResultList = memo(function ResultList({ query }: { query: string }) {
+/**
+ * El Profiler vive dentro del componente memoizado: si el padre se re-renderiza (p. ej. al
+ * registrar un commit) y la lista se salta el render, el Profiler no se toca y no hay
+ * onRender. Con el Profiler fuera, cada registro provocaba otro commit: bucle infinito.
+ */
+const ResultList = memo(function ResultList({ query, onRender }: { query: string; onRender: ProfilerOnRenderCallback }) {
   const renders = useRenderCount<HTMLSpanElement>();
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -40,19 +45,19 @@ const ResultList = memo(function ResultList({ query }: { query: string }) {
   }, [query]);
   const visible = matches.slice(0, 600);
   return (
-    <div>
+    <Profiler id="deferred-list" onRender={onRender}>
       <p className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
         <span>
           {matches.length} coincidencias · se muestran {visible.length}
         </span>
         <RenderBadge counterRef={renders} label="commits de la lista" />
       </p>
-      <ul className="mt-2 max-h-64 overflow-y-auto rounded-md border border-border">
+      <ul tabIndex={0} aria-label="Resultados del filtro" className="mt-2 max-h-64 overflow-y-auto rounded-md border border-border focus-visible:outline-2">
         {visible.map((i) => (
           <Row key={i.id} name={i.name} layer={i.layer} />
         ))}
       </ul>
-    </div>
+    </Profiler>
   );
 });
 
@@ -68,7 +73,7 @@ export function DeferredFilter() {
   const stale = deferredMode && query !== deferred;
   const inputId = useId();
 
-  // El Profiler envuelve sólo la lista memoizada: actualizar este estado no la vuelve a renderizar.
+  // Estable (useCallback): si cambiara en cada render, el memo de la lista no serviría.
   const onRender = useCallback<ProfilerOnRenderCallback>((_id, phase, actualDuration) => {
     setCommits((prev) => [{ id: (prev[0]?.id ?? 0) + 1, phase, ms: actualDuration }, ...prev].slice(0, 8));
   }, []);
@@ -98,9 +103,7 @@ export function DeferredFilter() {
         />
       </div>
       <div className={`transition-opacity duration-200 ${stale ? "opacity-60" : "opacity-100"}`} aria-busy={stale}>
-        <Profiler id="deferred-list" onRender={onRender}>
-          <ResultList query={listQuery} />
-        </Profiler>
+        <ResultList query={listQuery} onRender={onRender} />
       </div>
     </div>
   );

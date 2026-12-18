@@ -56,13 +56,25 @@ for (const id of frames) {
   const h1 = await iframe.evaluate((el) => el.getBoundingClientRect().height);
   ok(h1 > 480, `altura dinámica del iframe aplicada (${Math.round(h1)} px)`);
 
-  // Navegación host → frame
-  const second = page.getByRole("navigation", { name: /Secciones de/ }).getByRole("button").nth(1);
-  const target = (await second.innerText()).trim();
-  await second.click();
-  await page.waitForTimeout(700);
-  const active = (await page.getByRole("navigation", { name: /Secciones de/ }).locator('[aria-current="true"]').innerText()).trim();
-  ok(active === target, `NAVIGATE → ROUTE sincroniza la sección activa (${active})`);
+  // Navegación. Con nav "frame" el laboratorio navega por sí mismo (el host no muestra
+  // botones de sección) y el host refleja su ubicación en el hash y en las migas.
+  const pills = page.getByRole("navigation", { name: /Secciones de/ });
+  const frameNav = (await pills.count()) === 0;
+  const crumbs = page.getByRole("navigation", { name: "Ruta de navegación" });
+  if (frameNav) {
+    const link = frame.getByRole("navigation", { name: "Mapa del laboratorio" }).locator("visible=true").getByRole("link").nth(1);
+    const target = (await link.innerText()).split("\n")[0].trim();
+    await link.click();
+    await page.waitForTimeout(700);
+    ok((await crumbs.innerText()).includes(target), `ROUTE con migas: el host muestra la ubicación del frame (${target})`);
+  } else {
+    const second = pills.getByRole("button").nth(1);
+    const target = (await second.innerText()).trim();
+    await second.click();
+    await page.waitForTimeout(700);
+    const active = (await pills.locator('[aria-current="true"]').innerText()).trim();
+    ok(active === target, `NAVIGATE → ROUTE sincroniza la sección activa (${active})`);
+  }
   const hash = new URL(page.url()).hash;
   ok(hash.length > 1 && hash !== "#overview", `el host refleja la sección en el hash (${hash})`);
 
@@ -81,8 +93,10 @@ for (const id of frames) {
   await page.goto(`${HOST}/lab/${id}#architecture`);
   await page.getByRole("status").filter({ hasText: "Conectado" }).waitFor({ timeout: 30000 });
   await page.waitForTimeout(800);
-  const active2 = await page.getByRole("navigation", { name: /Secciones de/ }).locator('[aria-current="true"]').innerText();
-  ok(/Arquitectura/i.test(active2), `deep link #architecture abre la sección (${active2})`);
+  const active2 = frameNav
+    ? await crumbs.innerText()
+    : await page.getByRole("navigation", { name: /Secciones de/ }).locator('[aria-current="true"]').innerText();
+  ok(/Arquitectura/i.test(active2), `deep link #architecture abre la sección (${active2.replace(/\s+/g, " ").trim()})`);
 
   for (const w of [320, 375, 768]) {
     await page.setViewportSize({ width: w, height: 800 });

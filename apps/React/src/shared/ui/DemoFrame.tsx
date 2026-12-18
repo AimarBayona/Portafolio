@@ -8,7 +8,7 @@ export type Decision = {
 };
 
 /**
- * Plantilla común de cada demo: Demo (ejecutable), Estado (observable en vivo), la decisión
+ * Plantilla común de cada demo (una por página: su título es el h1): Demo (ejecutable), Estado (observable en vivo), la decisión
  * técnica en una línea y, plegados, el contexto y el código real importado con `?raw`.
  */
 export function DemoFrame({
@@ -31,9 +31,9 @@ export function DemoFrame({
   return (
     <section aria-labelledby={`${id}-title`} className="grid gap-4">
       <header>
-        <h2 id={`${id}-title`} className="text-xl font-semibold text-foreground">
+        <h1 id={`${id}-title`} data-page-title tabIndex={-1} className="text-2xl font-semibold leading-tight text-foreground outline-none sm:text-3xl">
           {title}
-        </h2>
+        </h1>
         <div className="mt-1 max-w-3xl text-sm text-muted-foreground">{summary}</div>
       </header>
 
@@ -83,7 +83,9 @@ export function SectionHeader({ eyebrow, title, children }: { eyebrow: string; t
   return (
     <header>
       <p className="pf-eyebrow">{eyebrow}</p>
-      <h1 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">{title}</h1>
+      <h1 data-page-title tabIndex={-1} className="mt-2 text-2xl font-semibold text-foreground outline-none sm:text-3xl">
+        {title}
+      </h1>
       {children ? <div className="mt-3 max-w-3xl text-[0.9375rem] text-muted-foreground">{children}</div> : null}
     </header>
   );

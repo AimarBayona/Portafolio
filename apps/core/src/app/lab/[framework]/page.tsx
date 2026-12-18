@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { labEntries } from "@portfolio/content";
 import { FRAME_IDS, FRAME_META, isPortfolioFrameId } from "@portfolio/contracts";
 import { FrameHost } from "@/components/lab/FrameHost";
+import { LabBreadcrumb } from "@/components/lab/LabBreadcrumb";
 import { FRAME_URLS } from "@/config/site";
 import { labRelation } from "@/lib/lab-relation";
 
@@ -59,15 +60,7 @@ async function LabContent({ params }: { params: Params }) {
 
   return (
     <div className="container-pf py-10 sm:py-14">
-      <nav aria-label="Ruta de navegación" className="text-sm text-muted-foreground">
-        <ol className="flex flex-wrap items-center gap-2">
-          <li><Link href="/" className="hover:text-foreground">Inicio</Link></li>
-          <li aria-hidden="true">/</li>
-          <li><Link href="/lab" className="hover:text-foreground">Laboratorio</Link></li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" className="text-foreground">{meta.label}</li>
-        </ol>
-      </nav>
+      <LabBreadcrumb frameId={framework} />
 
       <header className="mt-6 grid gap-6 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-7">

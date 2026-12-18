@@ -1,12 +1,13 @@
 "use client";
 
-import { FRAME_META, PORTFOLIO_MESSAGE_VERSION, resolveAppPreferences, type PortfolioFrameId } from "@portfolio/contracts";
+import { FRAME_META, PORTFOLIO_MESSAGE_VERSION, isFramePath, resolveAppPreferences, type PortfolioFrameId } from "@portfolio/contracts";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useExperience } from "@/components/workspace/experience-store";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useSettings } from "@/components/settings/SettingsProvider";
 import { Button } from "@/components/ui/button";
+import { publishLabLocation } from "./lab-location";
 import { useFrameBridge, type FrameStatus } from "./useFrameBridge";
 
 type Props = { frameId: PortfolioFrameId; src: string };
@@ -21,7 +22,7 @@ const STATUS_LABEL: Record<FrameStatus, string> = {
 function readHash() {
   if (typeof window === "undefined") return undefined;
   const h = window.location.hash.slice(1);
-  return /^[a-z0-9-]{1,40}$/.test(h) ? h : undefined;
+  return isFramePath(h) ? h : undefined;
 }
 
 export function FrameHost({ frameId, src }: Props) {
@@ -48,6 +49,16 @@ export function FrameHost({ frameId, src }: Props) {
   const rejected = bridge.metrics.rejected;
   const valid = bridge.metrics.received;
   const live = bridge.status === "connected" || bridge.status === "disconnected";
+  // El frame dibuja su propia navegación: el host no la duplica y le da altura de ventana
+  // (el laboratorio desplaza su contenido y su barra lateral queda fija).
+  const frameNav = bridge.nav === "frame";
+  const { route, navigate, sections } = bridge;
+  const home = sections[0]?.id ?? null;
+  useEffect(() => {
+    publishLabLocation(frameId, { trail: route?.trail ?? [], home, navigate });
+  }, [frameId, route, home, navigate]);
+  useEffect(() => () => publishLabLocation(frameId, null), [frameId]);
+  const workspaceHref = `/workspace?open=${frameId}${route ? `&at=${encodeURIComponent(route.path)}` : ""}`;
 
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:gap-8">
@@ -61,11 +72,11 @@ export function FrameHost({ frameId, src }: Props) {
             />
             <span className="font-medium text-foreground">{statusLabel}</span>
             <span className="hidden font-mono text-xs text-subtle-foreground sm:inline">{src}</span>
-            <Link href={`/workspace?open=${frameId}`} className="ml-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+            <Link href={workspaceHref} className="ml-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
               Abrir en Workspace{effective.overridden.length ? ` · ${effective.overridden.length} pref. propias` : ""}
             </Link>
           </p>
-          {bridge.sections.length ? (
+          {bridge.sections.length && !frameNav ? (
             <nav aria-label={`Secciones de ${meta.label}`} className="-mx-1 max-w-full overflow-x-auto">
               <ul className="flex gap-1 px-1">
                 {bridge.sections.map((s) => {
@@ -105,7 +116,7 @@ export function FrameHost({ frameId, src }: Props) {
               sandbox="allow-scripts allow-same-origin allow-forms"
               referrerPolicy="strict-origin-when-cross-origin"
               className={`block w-full border-0 transition-opacity duration-300 ${live ? "opacity-100" : "opacity-0"}`}
-              style={{ height: bridge.height ? `${bridge.height}px` : "70vh", minHeight: 480 }}
+              style={frameNav ? { height: "calc(100dvh - 6rem)", minHeight: 520 } : { height: bridge.height ? `${bridge.height}px` : "70vh", minHeight: 480 }}
             />
           ) : null}
 

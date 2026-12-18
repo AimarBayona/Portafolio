@@ -4,11 +4,15 @@ import {
   PORTFOLIO_CHANNEL,
   PORTFOLIO_MESSAGE_VERSION,
   createMessage,
+  isFramePath,
   postToFrame,
   readFrameMessage,
+  sectionOfPath,
   toOrigin,
   type FrameAppearance,
+  type FrameNavMode,
   type FrameSection,
+  type RouteCrumb,
   type PaletteSeed,
   type ProbeKind,
   type PortfolioFrameId,
@@ -75,6 +79,12 @@ const json = (data: unknown) => {
   }
 };
 
+/** NAVIGATE para una sección o una ruta profunda: `path` sólo viaja si añade profundidad. */
+function navigateMessage(location: string) {
+  const section = sectionOfPath(location);
+  return { type: "NAVIGATE" as const, section, ...(location !== section ? { path: location } : {}) };
+}
+
 /** Motivo de rechazo de un mensaje que sí procede del iframe (mismo `source`). */
 function rejection(event: MessageEvent, expectedOrigin: string): string {
   if (event.origin !== expectedOrigin) return `origin no autorizado (${event.origin})`;
@@ -103,9 +113,15 @@ type Options = {
   syncHash?: boolean;
   /** Propuesta de cambio del registro compartido (página de intercambio Angular ↔ React). */
   onRecordPush?: (push: { frameId: PortfolioFrameId; record: Record<string, unknown>; baseRevision: number }) => void;
-  /** Sección anunciada por el frame (ROUTE): el Workspace la usa para su historial atrás/adelante. */
-  onRoute?: (section: string) => void;
+  /**
+   * Ubicación anunciada por el frame (ROUTE): la ruta profunda si el frame la envía, si no la
+   * sección. El Workspace la usa para su historial atrás/adelante.
+   */
+  onRoute?: (location: string, route: FrameRoute) => void;
 };
+
+/** Ubicación actual del frame: sección, ruta profunda y migas (si el frame las envía). */
+export type FrameRoute = { section: string; path: string; trail: RouteCrumb[] };
 
 /**
  * Puente host ↔ frame. Encapsula el ciclo de vida de un microfrontend:
@@ -118,6 +134,9 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
   const [height, setHeight] = useState<number | null>(null);
   const [sections, setSections] = useState<FrameSection[]>([]);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [route, setRoute] = useState<FrameRoute | null>(null);
+  /** `"frame"`: el frame dibuja su propia navegación (FRAME_READY.nav). */
+  const [nav, setNav] = useState<FrameNavMode | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
   const [metrics, setMetrics] = useState<BridgeMetrics>(EMPTY_METRICS);
@@ -235,23 +254,26 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
             logIn(event, "FRAME_READY", `${msg.sections.length} secciones · ${ms} ms`);
           }
           setSections(msg.sections);
+          setNav(msg.nav ?? null);
           setStatus("connected");
           setLastError(null);
           send({ type: "HOST_READY", frameId, ...themePayload() });
           const target = pendingSection.current;
-          if (target && msg.sections.some((s) => s.id === target)) send({ type: "NAVIGATE", section: target });
+          if (target && msg.sections.some((s) => s.id === sectionOfPath(target))) send(navigateMessage(target));
           pendingSection.current = undefined;
           break;
         }
         case "RESIZE":
           setHeight(msg.height);
           break;
-        case "ROUTE":
+        case "ROUTE": {
+          const location = msg.path ?? msg.section;
           setActiveSection(msg.section);
-          logIn(event, "ROUTE", msg.section);
-          routeRef.current?.(msg.section);
-          // El host refleja la sección en su URL; el frame nunca navega al host.
-          if (syncHash) window.history.replaceState(window.history.state, "", `#${msg.section}`);
+          setRoute({ section: msg.section, path: location, trail: msg.trail ?? [] });
+          logIn(event, "ROUTE", location);
+          routeRef.current?.(location, { section: msg.section, path: location, trail: msg.trail ?? [] });
+          // El host refleja la ubicación en su URL; el frame nunca navega al host.
+          if (syncHash) window.history.replaceState(window.history.state, "", `#${location}`);
           // El iframe no tiene scroll propio: si el inicio quedó fuera de vista, el host lo trae.
           if (syncHash) {
             const el = iframeRef.current;
@@ -261,6 +283,7 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
             }
           }
           break;
+        }
         case "FRAME_ERROR":
           logIn(event, msg.fatal ? "FRAME_ERROR (fatal)" : "FRAME_ERROR", msg.message);
           if (msg.fatal) {
@@ -324,21 +347,23 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
     if (readyRef.current) send({ type: "THEME", ...themePayload() });
   }, [theme, palette, customKey, appearanceKey, send, themePayload]);
 
+  /** Acepta una sección (`state`) o una ruta profunda (`state/zustand`). */
   const navigate = useCallback(
-    (section: string) => {
-      if (readyRef.current) send({ type: "NAVIGATE", section });
-      else pendingSection.current = section;
+    (location: string) => {
+      if (!isFramePath(location)) return;
+      if (readyRef.current) send(navigateMessage(location));
+      else pendingSection.current = location;
     },
     [send],
   );
 
-  // Deep links: cambios manuales del hash (o enlaces #seccion) se traducen en NAVIGATE.
+  // Deep links: cambios manuales del hash (o enlaces #seccion/demo) se traducen en NAVIGATE.
   // `history.replaceState` (usado al recibir ROUTE) no dispara hashchange: no hay bucle.
   useEffect(() => {
     if (!syncHash) return;
     const onHashChange = () => {
       const hash = window.location.hash.slice(1);
-      if (/^[a-z0-9-]{1,40}$/.test(hash)) navigate(hash);
+      if (isFramePath(hash)) navigate(hash);
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
@@ -399,5 +424,5 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
 
   const clearLog = useCallback(() => setLog([]), []);
 
-  return { status, attempt, height, sections, activeSection, lastError, log, metrics, partitioned, navigate, retry, probe, send, sendRaw, setPartition, unload, clearLog, origin };
+  return { status, attempt, height, sections, activeSection, route, nav, lastError, log, metrics, partitioned, navigate, retry, probe, send, sendRaw, setPartition, unload, clearLog, origin };
 }

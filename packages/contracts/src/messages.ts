@@ -26,6 +26,29 @@ export const PORTFOLIO_CHANNEL = "portfolio" as const;
 export type FrameSection = { id: string; label: string };
 
 /**
+ * Navegación profunda (extensión aditiva de v2):
+ * - `FRAME_READY.nav = "frame"`: el frame dibuja su propia navegación (barra lateral, migas,
+ *   búsqueda). El host deja de mostrar la fila de secciones y le da altura fija al iframe.
+ * - `ROUTE.path` / `ROUTE.trail`: ruta completa dentro del frame (`area/demo`) y sus migas
+ *   legibles, para que la miga del host llegue hasta la demo.
+ * - `NAVIGATE.path`: el host pide una ruta profunda. Un frame previo la ignora y usa `section`.
+ * Los validadores ignoran campos desconocidos: host y frames de distintas versiones conviven.
+ */
+export const FRAME_PATH = /^[a-z0-9-]{1,40}(?:\/[a-z0-9-]{1,40}){0,3}$/;
+export type FrameNavMode = "frame";
+export type RouteCrumb = { path: string; label: string };
+export const MAX_TRAIL = 5;
+
+export function isFramePath(value: unknown): value is string {
+  return typeof value === "string" && FRAME_PATH.test(value);
+}
+
+/** Primer segmento de una ruta: la sección de primer nivel que entiende cualquier host. */
+export function sectionOfPath(path: string): string {
+  return path.split("/")[0] ?? path;
+}
+
+/**
  * Sondas de diagnóstico que el host puede pedir a un frame. Todas recorren el canal real:
  * - `state`: el frame responde con el tema y la apariencia que tiene aplicados.
  * - `emit-*`: el frame envía a propósito un mensaje inválido; la validación real del host lo rechaza.
@@ -45,7 +68,7 @@ export type HostToFrameMessage = Envelope &
   (
     | { type: "HOST_READY"; frameId: PortfolioFrameId; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed; appearance?: FrameAppearance }
     | { type: "THEME"; theme: ThemeMode; palette?: ThemePalette; custom?: PaletteSeed; appearance?: FrameAppearance }
-    | { type: "NAVIGATE"; section: string }
+    | { type: "NAVIGATE"; section: string; path?: string }
     /** Latido del host: el frame debe contestar FRAME_PONG con el mismo `nonce`. */
     | { type: "FRAME_PING"; frameId: PortfolioFrameId; nonce: number }
     /** Diagnóstico: el frame contesta PROBE_RESULT con el mismo `nonce`. */
@@ -57,9 +80,9 @@ export type HostToFrameMessage = Envelope &
 /** Frame → Host */
 export type FrameToHostMessage = Envelope &
   (
-    | { type: "FRAME_READY"; frameId: PortfolioFrameId; sections: FrameSection[] }
+    | { type: "FRAME_READY"; frameId: PortfolioFrameId; sections: FrameSection[]; nav?: FrameNavMode }
     | { type: "RESIZE"; frameId: PortfolioFrameId; height: number }
-    | { type: "ROUTE"; frameId: PortfolioFrameId; section: string }
+    | { type: "ROUTE"; frameId: PortfolioFrameId; section: string; path?: string; trail?: RouteCrumb[] }
     | { type: "FRAME_ERROR"; frameId: PortfolioFrameId; message: string; fatal: boolean }
     | { type: "INTERACTION"; frameId: PortfolioFrameId; action: string; detail?: string }
     | { type: "FRAME_PONG"; frameId: PortfolioFrameId; nonce: number }
@@ -116,6 +139,18 @@ function isSections(value: unknown): value is FrameSection[] {
   );
 }
 
+/** Ruta opcional coherente con su sección: `path` debe empezar por `section`. */
+function isOptionalPathOf(path: unknown, section: unknown): boolean {
+  return path === undefined || (isFramePath(path) && sectionOfPath(path) === section);
+}
+
+function isOptionalTrail(value: unknown): boolean {
+  return (
+    value === undefined ||
+    (Array.isArray(value) && value.length >= 1 && value.length <= MAX_TRAIL && value.every((c) => isRecord(c) && isFramePath(c["path"]) && isShortText(c["label"], 60)))
+  );
+}
+
 /** Campo opcional: ausente es válido; presente debe ser una paleta conocida. */
 function isOptionalPalette(value: unknown): boolean {
   return value === undefined || isThemePalette(value);
@@ -147,7 +182,7 @@ export function isHostToFrameMessage(data: unknown): data is HostToFrameMessage 
     case "THEME":
       return isThemeMode(data["theme"]) && isOptionalPalette(data["palette"]) && isOptionalSeed(data["custom"]) && isOptionalAppearance(data["appearance"]);
     case "NAVIGATE":
-      return isSectionId(data["section"]);
+      return isSectionId(data["section"]) && isOptionalPathOf(data["path"], data["section"]);
     case "FRAME_PING":
       return isPortfolioFrameId(data["frameId"]) && isNonce(data["nonce"]);
     case "PROBE":
@@ -183,7 +218,7 @@ export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage 
   if (!hasEnvelope(data) || !isPortfolioFrameId(data["frameId"])) return false;
   switch (data["type"]) {
     case "FRAME_READY":
-      return isSections(data["sections"]);
+      return isSections(data["sections"]) && (data["nav"] === undefined || data["nav"] === "frame");
     case "RESIZE":
       return (
         typeof data["height"] === "number" &&
@@ -192,7 +227,7 @@ export function isFrameToHostMessage(data: unknown): data is FrameToHostMessage 
         data["height"] <= MAX_HEIGHT
       );
     case "ROUTE":
-      return isSectionId(data["section"]);
+      return isSectionId(data["section"]) && isOptionalPathOf(data["path"], data["section"]) && isOptionalTrail(data["trail"]);
     case "FRAME_ERROR":
       return isShortText(data["message"]) && typeof data["fatal"] === "boolean";
     case "INTERACTION":

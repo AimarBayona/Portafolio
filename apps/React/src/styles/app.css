@@ -9,6 +9,53 @@
   --color-brand-ink: var(--brand-react-ink);
 }
 
+/* Encabezado de página: recibe el foco al navegar (lo anuncia el lector de pantalla) sin marco visible. */
+[data-page-title]:focus {
+  outline: none;
+}
+
+/* Diálogos del shell (búsqueda y mapa en móvil): <dialog> nativo con fondo atenuado. */
+.lab-dialog::backdrop,
+.lab-drawer::backdrop {
+  background: color-mix(in srgb, var(--color-foreground) 35%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.lab-drawer {
+  inset: 0 auto 0 0;
+}
+
+.lab-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  animation: lab-drawer-in var(--motion-base, 200ms) var(--motion-ease-out, ease-out);
+}
+
+.lab-dialog[open] {
+  animation: lab-dialog-in var(--motion-fast, 150ms) var(--motion-ease-out, ease-out);
+}
+
+@keyframes lab-drawer-in {
+  from {
+    transform: translateX(-12px);
+    opacity: 0;
+  }
+}
+
+@keyframes lab-dialog-in {
+  from {
+    transform: translateY(-6px) scale(0.99);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-drawer[open],
+  .lab-dialog[open] {
+    animation: none;
+  }
+}
+
 /* Resaltado de commit para los contadores de render (useRenderCount + data-flash). */
 .lab-flash {
   animation: lab-flash 700ms var(--motion-ease-out, ease-out);

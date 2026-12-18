@@ -7,6 +7,7 @@ import {
   EXPERIENCE_URL_PARAM,
   FRAME_IDS,
   FRAME_META,
+  isFramePath,
   isPortfolioFrameId,
   LAYOUT_SLOTS,
   openApp,
@@ -38,14 +39,16 @@ const seg = (on: boolean) =>
 function readParams(q: URLSearchParams) {
   const xp = q.get(EXPERIENCE_URL_PARAM);
   const open = q.get("open");
+  const at = q.get("at");
   const shared = xp ? decodeExperience(xp) : null;
-  return { shared, invalidShared: Boolean(xp) && !shared, open: isPortfolioFrameId(open) ? open : null };
+  return { shared, invalidShared: Boolean(xp) && !shared, open: isPortfolioFrameId(open) ? open : null, at: isFramePath(at) ? at : null };
 }
 
 function stripParams() {
   const url = new URL(window.location.href);
   url.searchParams.delete(EXPERIENCE_URL_PARAM);
   url.searchParams.delete("open");
+  url.searchParams.delete("at");
   window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
 }
 
@@ -73,20 +76,21 @@ function WorkspaceClient({ frameUrls, search }: { frameUrls: Record<PortfolioFra
   const [shared, setShared] = useState(params.shared);
   const [panel, setPanel] = useState<"prefs" | "inspector" | null>(null);
   const handled = useRef<string | null>(null);
-  const open = readParams(new URLSearchParams(search)).open;
+  const { open, at } = readParams(new URLSearchParams(search));
 
-  // `?open=react` (desde la página de cada laboratorio o la propia página): abre la app y limpia la URL.
+  // `?open=react[&at=area/demo]` (desde la página de cada laboratorio): abre la app en esa
+  // ubicación y limpia la URL. Se reutiliza una pestaña sólo si ya está en el mismo sitio.
   useEffect(() => {
     if (handled.current === search) return;
     handled.current = search;
     if (open) {
       update((p) => {
-        const existing = p.workspace.tabs.find((t) => t.app === open);
-        return { ...p, workspace: existing ? showTab(p.workspace, existing.id, p.workspace.focus) : openApp(p.workspace, open) };
+        const existing = p.workspace.tabs.find((t) => t.app === open && (!at || t.history[t.index] === at));
+        return { ...p, workspace: existing ? showTab(p.workspace, existing.id, p.workspace.focus) : openApp(p.workspace, open, at ?? undefined) };
       });
     }
     if (open || params.invalidShared) stripParams();
-  }, [search, open, params.invalidShared, update]);
+  }, [search, open, at, params.invalidShared, update]);
 
   const setWs = (fn: (w: typeof ws) => typeof ws) => update((p) => ({ ...p, workspace: fn(p.workspace) }));
   const visibleApps = [...new Set(ws.panes.map((id) => ws.tabs.find((t) => t.id === id)?.app).filter((a): a is PortfolioFrameId => Boolean(a)))];

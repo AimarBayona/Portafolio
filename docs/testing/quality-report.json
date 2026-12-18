@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-18T19:45:19.833Z",
-  "commit": "dc7975a",
+  "generatedAt": "2026-12-18T22:03:22.057Z",
+  "commit": "bf84628",
   "node": "v24.15.0",
   "checks": [
     {
@@ -8,15 +8,15 @@
       "label": "Contratos (unit + contract)",
       "command": "pnpm --filter @portfolio/contracts test",
       "status": "passed",
-      "durationMs": 10287,
-      "summary": "45 passed (45)"
+      "durationMs": 5492,
+      "summary": "48 passed (48)"
     },
     {
       "id": "content-test",
       "label": "Modelo de contenido",
       "command": "pnpm --filter @portfolio/content test",
       "status": "passed",
-      "durationMs": 13379,
+      "durationMs": 2575,
       "summary": "24 passed (24)"
     },
     {
@@ -24,7 +24,7 @@
       "label": "Contraste de paletas (WCAG AA)",
       "command": "pnpm --filter @portfolio/design-tokens test",
       "status": "passed",
-      "durationMs": 2041,
+      "durationMs": 1940,
       "summary": "20 pruebas superadas"
     },
     {
@@ -32,15 +32,15 @@
       "label": "React (vitest + Testing Library)",
       "command": "pnpm --filter @portfolio/react test",
       "status": "passed",
-      "durationMs": 16274,
-      "summary": "13 passed (13)"
+      "durationMs": 14306,
+      "summary": "24 passed (24)"
     },
     {
       "id": "angular-test",
       "label": "Angular (vitest)",
       "command": "pnpm --filter @portfolio/angular test",
       "status": "passed",
-      "durationMs": 78037,
+      "durationMs": 46718,
       "summary": "109 passed (109)"
     },
     {
@@ -48,7 +48,7 @@
       "label": "Vue (vitest)",
       "command": "pnpm --filter @portfolio/vue test",
       "status": "passed",
-      "durationMs": 22501,
+      "durationMs": 5950,
       "summary": "6 passed (6)"
     },
     {
@@ -56,7 +56,7 @@
       "label": "Svelte (vitest)",
       "command": "pnpm --filter @portfolio/svelte test",
       "status": "passed",
-      "durationMs": 17427,
+      "durationMs": 9478,
       "summary": "4 passed (4)"
     },
     {
@@ -64,7 +64,7 @@
       "label": "Lint y tipos (los cinco frameworks y paquetes)",
       "command": "pnpm lint",
       "status": "passed",
-      "durationMs": 72236,
+      "durationMs": 52213,
       "summary": "8 successful, 8 total"
     }
   ]
