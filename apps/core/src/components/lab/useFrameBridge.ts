@@ -103,13 +103,15 @@ type Options = {
   syncHash?: boolean;
   /** Propuesta de cambio del registro compartido (página de intercambio Angular ↔ React). */
   onRecordPush?: (push: { frameId: PortfolioFrameId; record: Record<string, unknown>; baseRevision: number }) => void;
+  /** Sección anunciada por el frame (ROUTE): el Workspace la usa para su historial atrás/adelante. */
+  onRoute?: (section: string) => void;
 };
 
 /**
  * Puente host ↔ frame. Encapsula el ciclo de vida de un microfrontend:
  * ver `FrameStatus`. Cada iframe tiene su propio puente: un fallo no afecta a los demás.
  */
-export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef, initialSection, appearance, handshakeTimeoutMs = FRAME_HANDSHAKE_TIMEOUT_MS, syncHash = true, onRecordPush }: Options) {
+export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef, initialSection, appearance, handshakeTimeoutMs = FRAME_HANDSHAKE_TIMEOUT_MS, syncHash = true, onRecordPush, onRoute }: Options) {
   const origin = toOrigin(src) ?? src;
   const [status, setStatus] = useState<FrameStatus>("connecting");
   const [attempt, setAttempt] = useState(0);
@@ -134,9 +136,11 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
   const partitionRef = useRef(false);
   const appearanceRef = useRef(appearance);
   const recordPushRef = useRef(onRecordPush);
+  const routeRef = useRef(onRoute);
   useEffect(() => {
     recordPushRef.current = onRecordPush;
-  }, [onRecordPush]);
+    routeRef.current = onRoute;
+  }, [onRecordPush, onRoute]);
 
   const bump = useCallback((patch: (m: BridgeMetrics) => Partial<BridgeMetrics>) => setMetrics((m) => ({ ...m, ...patch(m) })), []);
 
@@ -245,6 +249,7 @@ export function useFrameBridge({ frameId, src, theme, palette, custom, iframeRef
         case "ROUTE":
           setActiveSection(msg.section);
           logIn(event, "ROUTE", msg.section);
+          routeRef.current?.(msg.section);
           // El host refleja la sección en su URL; el frame nunca navega al host.
           if (syncHash) window.history.replaceState(window.history.state, "", `#${msg.section}`);
           // El iframe no tiene scroll propio: si el inicio quedó fuera de vista, el host lo trae.

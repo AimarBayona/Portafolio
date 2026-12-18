@@ -34,7 +34,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@portfolio/contracts", "@portfolio/design-tokens", "@portfolio/content"],
+  transpilePackages: ["@portfolio/contracts", "@portfolio/design-tokens", "@portfolio/content", "@portfolio/onboarding"],
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

@@ -14,7 +14,8 @@
     "next": "16.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "@portfolio/content": "workspace:*"
+    "@portfolio/content": "workspace:*",
+    "@portfolio/onboarding": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.3",

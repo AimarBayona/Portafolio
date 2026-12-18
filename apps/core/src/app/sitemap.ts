@@ -3,7 +3,7 @@ import { projects } from "@portfolio/content";
 import { FRAME_IDS } from "@portfolio/contracts";
 import { SITE_URL } from "@/config/site";
 
-const PRIMARY = ["", "/projects", "/engineering", "/architecture", "/lab", "/lab/monitor", "/lab/integration", "/cockpit", "/sdk-playground", "/design-system", "/ai-workflow", "/responsive", "/settings", "/cv"];
+const PRIMARY = ["", "/projects", "/engineering", "/architecture", "/lab", "/lab/monitor", "/lab/integration", "/workspace", "/cockpit", "/sdk-playground", "/design-system", "/ai-workflow", "/responsive", "/settings", "/cv"];
 const DOMAINS = ["/engineering/frontend", "/engineering/backend", "/engineering/data", "/engineering/oracle", "/engineering/mongodb"];
 
 export default function sitemap(): MetadataRoute.Sitemap {

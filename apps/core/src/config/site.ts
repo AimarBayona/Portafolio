@@ -49,6 +49,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
 
 /** Destinos de segundo nivel: menú móvil, barra lateral y pie (en escritorio, CV es el CTA de cabecera). */
 export const NAV_SECONDARY: readonly NavItem[] = [
+  { href: "/workspace", label: "Workspace", hint: "Computadora virtual: varias apps, pantalla dividida y preferencias por app" },
+  { href: "/?recorridos", label: "Recorridos guiados", hint: "Opcionales: reclutador (5 min) o desarrollador (15 min)" },
   { href: "/responsive", label: "Responsive Lab", hint: "El sitio real en smartphone, tablet, laptop, desktop y TV" },
   { href: "/sdk-playground", label: "SDK Playground", hint: "Contrato, validación, estados y eventos de un componente compartido" },
   { href: "/design-system", label: "Design System", hint: "Tokens y componentes inspeccionables" },

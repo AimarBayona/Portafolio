@@ -10,6 +10,7 @@
     "scenarios": "node src/scenarios-vue.mjs && node src/scenarios-svelte.mjs",
     "a11y": "node src/a11y.mjs",
     "vitals": "node src/vitals.mjs",
+    "workspace": "node src/workspace.mjs",
     "all": "pnpm integration && pnpm overflow && pnpm scenarios && pnpm a11y"
   },
   "devDependencies": {

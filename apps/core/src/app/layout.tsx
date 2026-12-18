@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { profile } from "@portfolio/content";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { ContextPanel, FloatingNav, SiteSidebar } from "@/components/layout/ShellNavigation";
+import { Onboarding } from "@/components/onboarding/Onboarding";
 import { Customizer } from "@/components/settings/Customizer";
 import { SettingsProvider } from "@/components/settings/SettingsProvider";
 import { settingsInitSnippet } from "@portfolio/contracts";
@@ -96,6 +98,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
             <FloatingNav />
             <Customizer />
+            <Suspense fallback={null}>
+              <Onboarding />
+            </Suspense>
           </SettingsProvider>
         </ThemeProvider>
       </body>

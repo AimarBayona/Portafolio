@@ -12,6 +12,8 @@
  * el contrato THEME de siempre (`theme.ts`). Nada sensible: sólo preferencias visuales.
  */
 
+import { fromBase64Url, toBase64Url } from "./base64url";
+
 export const SETTINGS_VERSION = 1 as const;
 export const SETTINGS_STORAGE_KEY = "portfolio-settings";
 /** Parámetro de URL para compartir una configuración (`?cfg=`). */
@@ -148,19 +150,6 @@ export function exportSettings(settings: PortfolioSettings, theme?: Record<strin
 }
 
 /* ---- Enlace compartible: base64url del JSON de diferencias, sin dependencias ---- */
-
-function toBase64Url(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function fromBase64Url(value: string): string {
-  const b64 = value.replace(/-/g, "+").replace(/_/g, "/");
-  const bin = atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4));
-  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
-}
 
 export function encodeSettings(settings: PortfolioSettings): string {
   return toBase64Url(JSON.stringify(diffSettings(settings)));

@@ -1,7 +1,9 @@
 "use client";
 
-import { FRAME_META, PORTFOLIO_MESSAGE_VERSION, type PortfolioFrameId } from "@portfolio/contracts";
+import { FRAME_META, PORTFOLIO_MESSAGE_VERSION, resolveAppPreferences, type PortfolioFrameId } from "@portfolio/contracts";
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { useExperience } from "@/components/workspace/experience-store";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useSettings } from "@/components/settings/SettingsProvider";
 import { Button } from "@/components/ui/button";
@@ -26,8 +28,20 @@ export function FrameHost({ frameId, src }: Props) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const { theme, palette, customSeed } = useTheme();
   const { appearance } = useSettings();
+  const { prefs } = useExperience();
+  // Nivel 2: preferencias propias de esta app (Workspace) sobre las globales.
+  const effective = resolveAppPreferences({ theme, palette, appearance }, prefs.apps[frameId]);
   const [initialSection] = useState(readHash);
-  const bridge = useFrameBridge({ frameId, src, theme, palette, custom: customSeed, iframeRef, initialSection, appearance });
+  const bridge = useFrameBridge({
+    frameId,
+    src,
+    theme: effective.theme,
+    palette: effective.palette,
+    custom: effective.palette === "custom" ? customSeed : undefined,
+    iframeRef,
+    initialSection,
+    appearance: effective.appearance,
+  });
   const meta = FRAME_META[frameId];
 
   const statusLabel = STATUS_LABEL[bridge.status];
@@ -47,6 +61,9 @@ export function FrameHost({ frameId, src }: Props) {
             />
             <span className="font-medium text-foreground">{statusLabel}</span>
             <span className="hidden font-mono text-xs text-subtle-foreground sm:inline">{src}</span>
+            <Link href={`/workspace?open=${frameId}`} className="ml-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
+              Abrir en Workspace{effective.overridden.length ? ` · ${effective.overridden.length} pref. propias` : ""}
+            </Link>
           </p>
           {bridge.sections.length ? (
             <nav aria-label={`Secciones de ${meta.label}`} className="-mx-1 max-w-full overflow-x-auto">
