@@ -2,8 +2,11 @@
 import { defineAsyncComponent, type Component } from "vue";
 import { SECTIONS, useHost, type SectionId } from "./host/host";
 import OverviewView from "./views/OverviewView.vue";
+import { useLabGuide } from "./host/guide";
 
 const { section, embedded } = useHost();
+// Recorridos guiados del laboratorio (kit compartido, carga diferida).
+useLabGuide(section, embedded);
 
 // La landing va en el bundle inicial; el resto de vistas se cargan bajo demanda.
 const VIEWS: Record<SectionId, Component> = {

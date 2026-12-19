@@ -48,7 +48,7 @@ export type LabGuide = {
 export const GUIDE_TAG = "pf-lab-guide";
 
 const CSS = `
-:host { all: initial; font-family: var(--font-sans, system-ui, sans-serif); color: var(--color-foreground, #111); }
+:host { all: initial; font-family: var(--font-sans, system-ui, sans-serif); color: var(--color-foreground, var(--color-text, #111)); }
 * { box-sizing: border-box; }
 button { font: inherit; color: inherit; }
 .launch { position: fixed; z-index: 2147482000; right: 1rem; bottom: 1rem; display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: 0 1rem;
@@ -61,16 +61,16 @@ button { font: inherit; color: inherit; }
 :host([data-top]) .toast { top: .75rem; bottom: auto; }
 .toast[hidden], dialog:not([open]) { display: none; }
 .t { margin: 0; font-weight: 700; font-size: .9375rem; }
-.m { margin: 0; font-size: .8125rem; color: var(--color-muted-foreground, #555); line-height: 1.45; }
+.m { margin: 0; font-size: .8125rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); line-height: 1.45; }
 .row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .35rem; align-items: center; }
 .btn { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.5rem; padding: 0 .9rem; border-radius: var(--radius-sm, 8px); border: 1px solid var(--color-border-strong, #999);
   background: var(--color-surface, #fff); cursor: pointer; font-size: .8125rem; font-weight: 500; }
 .btn:hover:not(:disabled) { background: var(--color-surface-2, #f3f3f3); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
-.primary { background: var(--color-foreground, #111); border-color: var(--color-foreground, #111); color: var(--color-background, #fff); }
-.primary:hover:not(:disabled) { background: var(--color-foreground, #111); opacity: .9; }
+.primary { background: var(--color-foreground, var(--color-text, #111)); border-color: var(--color-foreground, var(--color-text, #111)); color: var(--color-background, #fff); }
+.primary:hover:not(:disabled) { background: var(--color-foreground, var(--color-text, #111)); opacity: .9; }
 :is(.btn, .launch, .x):focus-visible { outline: 2px solid var(--color-ring, #2563eb); outline-offset: 2px; }
-dialog { border: 1px solid var(--color-border, #ddd); border-radius: var(--radius-lg, 16px); padding: 0; background: var(--color-background, #fff); color: var(--color-foreground, #111);
+dialog { border: 1px solid var(--color-border, #ddd); border-radius: var(--radius-lg, 16px); padding: 0; background: var(--color-background, #fff); color: var(--color-foreground, var(--color-text, #111));
   box-shadow: var(--shadow-lg, 0 10px 40px rgb(0 0 0 / .25)); width: min(42rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); }
 dialog.full { width: min(84rem, calc(100vw - 1.5rem)); height: calc(100dvh - 1.5rem); }
 dialog::backdrop { background: rgb(0 0 0 / .35); }
@@ -82,8 +82,8 @@ footer { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 1.25rem; bo
 .x { margin-left: auto; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--radius-sm, 8px); border: 0; background: transparent; cursor: pointer; font-size: 1.25rem; }
 ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
 li.card { border: 1px solid var(--color-border, #ddd); border-radius: var(--radius-md, 12px); padding: .85rem; display: grid; gap: .35rem; background: var(--color-surface, #fff); }
-.chip { display: inline-flex; padding: .05rem .5rem; border-radius: 999px; border: 1px solid var(--color-border, #ddd); font-family: var(--font-mono, monospace); font-size: .6875rem; color: var(--color-muted-foreground, #555); margin-left: .35rem; }
-.chip.on { border-color: var(--color-brand, var(--color-primary, #2563eb)); color: var(--color-foreground, #111); }
+.chip { display: inline-flex; padding: .05rem .5rem; border-radius: 999px; border: 1px solid var(--color-border, #ddd); font-family: var(--font-mono, monospace); font-size: .6875rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); margin-left: .35rem; }
+.chip.on { border-color: var(--color-brand, var(--color-primary, #2563eb)); color: var(--color-foreground, var(--color-text, #111)); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) { .toast { animation: rise .2s ease-out; } @keyframes rise { from { opacity: 0; transform: translateY(8px); } } }
 :host-context([data-reduce-motion="always"]) .toast, :host-context([data-motion="off"]) .toast { animation: none; }

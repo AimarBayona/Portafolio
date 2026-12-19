@@ -2,9 +2,12 @@
   import { onDestroy } from "svelte";
   import { HostState, SECTIONS, setHost } from "./lib/host.svelte";
   import Overview from "./views/Overview.svelte";
+  import { useLabGuide } from "./lib/guide.svelte";
 
   const host = setHost(new HostState());
   onDestroy(() => host.disconnect());
+  // Recorridos guiados del laboratorio (kit compartido, carga diferida).
+  useLabGuide(host);
 
   // La landing va en el bundle inicial; el resto de vistas se cargan bajo demanda.
   const lazyViews = {

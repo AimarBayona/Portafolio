@@ -31,13 +31,13 @@ export type TourEditorElement = HTMLElement & {
 export const EDITOR_TAG = "pf-tour-editor";
 
 const STYLE = `
-:host { display: block; color: var(--color-foreground, #14161f); font: inherit; --acc: var(--color-brand, #149eca); }
+:host { display: block; color: var(--color-foreground, var(--color-text, #14161f)); font: inherit; --acc: var(--color-brand, #149eca); }
 * { box-sizing: border-box; }
 .ed { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .ed { grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr); align-items: start; } .pv { position: sticky; top: 0; } }
 .tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--color-border, #ddd); margin-bottom: 0.75rem; }
-.tabs button { all: unset; cursor: pointer; padding: 0.6rem 0.75rem; font-size: 0.875rem; color: var(--color-muted-foreground, #555); border-bottom: 2px solid transparent; margin-bottom: -1px; }
-.tabs button[aria-selected="true"] { color: var(--color-foreground, #111); border-color: var(--acc); font-weight: 600; }
+.tabs button { all: unset; cursor: pointer; padding: 0.6rem 0.75rem; font-size: 0.875rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--color-foreground, var(--color-text, #111)); border-color: var(--acc); font-weight: 600; }
 .tabs button:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .tpl:focus-within { outline: 2px solid var(--acc); outline-offset: 2px; }
 [role="tabpanel"][hidden] { display: none; }
 .tpls { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
@@ -45,7 +45,7 @@ const STYLE = `
 .tpl:has(input:checked) { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc); }
 .tpl input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
 .tpl b { font-size: 0.9rem; }
-.tpl span { font-size: 0.78rem; color: var(--color-muted-foreground, #555); line-height: 1.4; }
+.tpl span { font-size: 0.78rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); line-height: 1.4; }
 .tpl svg { width: 100%; height: auto; border-radius: 6px; background: var(--color-surface-2, #f3f3f3); }
 fieldset { border: 0; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.6rem; }
 legend { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-subtle-foreground, #777); margin-bottom: 0.4rem; padding: 0; }
@@ -53,7 +53,7 @@ legend { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.7r
 .row label { font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem; }
 .row .mod { width: 0.45rem; height: 0.45rem; border-radius: 99px; background: var(--acc); }
 .row .ctl { grid-column: 1 / -1; display: flex; gap: 0.5rem; align-items: center; }
-.row output { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; min-width: 3.5rem; text-align: right; color: var(--color-muted-foreground, #555); }
+.row output { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; min-width: 3.5rem; text-align: right; color: var(--color-muted-foreground, var(--color-text-muted, #555)); }
 select, input[type="text"], textarea { font: inherit; font-size: 0.875rem; width: 100%; min-height: 2.5rem; padding: 0.4rem 0.6rem; border-radius: var(--radius-sm, 6px); border: 1px solid var(--color-border-strong, #bbb); background: var(--color-surface, #fff); color: inherit; }
 textarea { min-height: 4.5rem; resize: vertical; line-height: 1.45; }
 input[type="range"] { flex: 1; accent-color: var(--acc); min-height: 2rem; }
@@ -62,7 +62,7 @@ input[type="color"] { width: 3rem; height: 2.25rem; padding: 0.15rem; border: 1p
 .btn:hover:not([disabled]) { background: var(--color-surface-2, #f3f3f3); }
 .btn[disabled] { opacity: 0.45; cursor: default; }
 .btn.primary { background: var(--acc); border-color: var(--acc); color: var(--color-brand-contrast, #0b1320); font-weight: 600; }
-.btn.link { border-color: transparent; padding: 0 0.4rem; min-height: 1.9rem; color: var(--color-muted-foreground, #555); }
+.btn.link { border-color: transparent; padding: 0 0.4rem; min-height: 1.9rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); }
 .btn.warn { color: var(--color-danger, #b42318); }
 .foot { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; margin-top: 0.75rem; border-top: 1px solid var(--color-border, #ddd); }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
@@ -73,13 +73,13 @@ input[type="color"] { width: 3rem; height: 2.25rem; padding: 0.15rem; border: 1p
 .step-head .n { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; color: var(--color-subtle-foreground, #777); min-width: 1.6rem; }
 .step-head label { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; margin-right: auto; }
 .step-head .where { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.7rem; color: var(--color-subtle-foreground, #777); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 10rem; }
-.step .lbl { font-size: 0.75rem; color: var(--color-muted-foreground, #555); }
+.step .lbl { font-size: 0.75rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); }
 .edited { font-size: 0.7rem; color: var(--acc); font-weight: 600; }
 .pv { display: grid; gap: 0.5rem; }
 .pv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
-.pv-head .grow { flex: 1; color: var(--color-muted-foreground, #555); }
+.pv-head .grow { flex: 1; color: var(--color-muted-foreground, var(--color-text-muted, #555)); }
 .stage { position: relative; overflow: hidden; height: clamp(24rem, 62vh, 34rem); border: 1px solid var(--color-border, #ddd); border-radius: var(--radius-lg, 14px); background: var(--color-background, #faf8f3); container-type: inline-size; }
-.mock { position: absolute; inset: 0; display: grid; grid-template-rows: 2.6rem minmax(0, 1fr); font-size: 0.7rem; color: var(--color-muted-foreground, #555); }
+.mock { position: absolute; inset: 0; display: grid; grid-template-rows: 2.6rem minmax(0, 1fr); font-size: 0.7rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); }
 .m-top { display: flex; align-items: center; gap: 0.5rem; padding: 0 0.75rem; border-bottom: 1px solid var(--color-border, #ddd); }
 .m-top .logo { width: 1.3rem; height: 1.3rem; border-radius: 5px; background: var(--acc); }
 .m-top .crumbs { flex: 1; } .m-top .pill { padding: 0.3rem 0.6rem; border: 1px solid var(--color-border, #ddd); border-radius: 6px; }
@@ -92,7 +92,7 @@ input[type="color"] { width: 3rem; height: 2.25rem; padding: 0.15rem; border: 1p
 .m-box { border: 1px solid var(--color-border, #ddd); border-radius: 8px; background: var(--color-surface, #fff); padding: 0.6rem; display: grid; gap: 0.4rem; min-height: 6.5rem; }
 [data-mock-target] { outline: 1px dashed color-mix(in srgb, var(--acc) 60%, transparent); outline-offset: 2px; }
 @container (max-width: 34rem) { .m-body { grid-template-columns: minmax(0, 1fr); } .m-side { display: none; } .m-grid { grid-template-columns: 1fr; } }
-.empty { font-size: 0.85rem; color: var(--color-muted-foreground, #555); padding: 0.5rem 0; }
+.empty { font-size: 0.85rem; color: var(--color-muted-foreground, var(--color-text-muted, #555)); padding: 0.5rem 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 `;
 
@@ -106,7 +106,7 @@ function schematic(id: TemplateId): string {
     : a.anchor === "corner" ? `<rect x="74" y="36" width="40" height="22" rx="4" fill="var(--color-surface,#fff)" stroke="currentColor" stroke-opacity=".3"/>`
     : a.anchor === "center" ? `<rect x="22" y="10" width="76" height="44" rx="6" fill="var(--color-surface,#fff)" stroke="currentColor" stroke-opacity=".3"/><line x1="44" y1="14" x2="44" y2="50" stroke="currentColor" stroke-opacity=".25"/>`
     : `<rect x="14" y="36" width="${a.width > 340 ? 54 : 44}" height="20" rx="${a.radius / 3}" fill="var(--color-surface,#fff)" fill-opacity="${a.opacity / 100}" stroke="currentColor" stroke-opacity=".3"/>`;
-  return `<svg viewBox="0 0 120 64" aria-hidden="true" style="color:var(--color-foreground,#111)">${dim}${a.anchor === "center" ? "" : target}${card}</svg>`;
+  return `<svg viewBox="0 0 120 64" aria-hidden="true" style="color:var(--color-foreground, var(--color-text, #111))">${dim}${a.anchor === "center" ? "" : target}${card}</svg>`;
 }
 
 /** Región de la maqueta que corresponde al elemento real del paso. */

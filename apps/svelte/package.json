@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@portfolio/contracts": "workspace:*",
-    "@portfolio/design-tokens": "workspace:*"
+    "@portfolio/design-tokens": "workspace:*",
+    "@portfolio/onboarding": "workspace:*"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.0",

@@ -3,6 +3,8 @@
 // navegar por cuenta propia, continuación, centro de recorridos y editor; escritorio y móvil;
 // también dentro del host (/lab/<id>) si HOST_URL responde.
 // Uso: node src/lab-guides.mjs  (ONLY=angular,vue,svelte · ANGULAR_URL, VUE_URL, SVELTE_URL, HOST_URL)
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { chromium } from "playwright-core";
 
 const LABS = {
@@ -134,6 +136,36 @@ async function runEmbedded(id) {
   await ctx.close();
 }
 
+// axe (WCAG 2.2 A/AA) con la tarjeta del recorrido abierta y con el centro abierto, en claro y oscuro.
+const require = createRequire(import.meta.url);
+const AXE = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+async function axeOverlays(id, url) {
+  for (const colorScheme of ["light", "dark"]) {
+    const ctx = await browser.newContext({ colorScheme, viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(url, { waitUntil: "load" });
+    await waitFor(page, (x) => x.toast === "tour-invite", 20000);
+    const run = async (label) => {
+      await page.waitForTimeout(600);
+      await page.addScriptTag({ content: AXE });
+      const v = await page.evaluate(async () => {
+        // eslint-disable-next-line no-undef
+        const r = await axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] }, resultTypes: ["violations"] });
+        return r.violations.map((x) => `${x.id}: ${x.nodes.slice(0, 2).map((n) => n.target.join(" ")).join(" | ")}`);
+      });
+      ok(v.length === 0, `${id} ${colorScheme}: axe con ${label}${v.length ? ` — ${v.join(" ; ")}` : ""}`);
+    };
+    await press(page, "[data-start-intro]");
+    await waitFor(page, (x) => x.open && x.fits);
+    await run("la tarjeta del recorrido");
+    await tourButton(page, ".skip");
+    await press(page, ".launch");
+    await waitFor(page, (x) => x.centerOpen);
+    await run("el centro de recorridos");
+    await ctx.close();
+  }
+}
+
 const hostUp = await up(HOST);
 for (const [id, url] of Object.entries(LABS)) {
   if (ONLY && !ONLY.includes(id)) continue;
@@ -144,6 +176,7 @@ for (const [id, url] of Object.entries(LABS)) {
   console.log(`\n# ${id}`);
   await run(id, url, { width: 1280, height: 900 });
   await run(id, url, { width: 375, height: 667 });
+  await axeOverlays(id, url);
   if (hostUp) await runEmbedded(id);
 }
 await browser.close();

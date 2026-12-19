@@ -91,9 +91,9 @@ const STYLE = `
   backdrop-filter: blur(var(--t-blur, 0px)); -webkit-backdrop-filter: blur(var(--t-blur, 0px));
   border-radius: var(--t-radius, 12px); border: 1px solid var(--bd); box-shadow: var(--sh);
   font-size: var(--t-size, 0.9375rem); line-height: 1.5; container-type: inline-size; transition: left var(--t-move, 0ms) ease, top var(--t-move, 0ms) ease; }
-.card[data-surface="surface"] { --bg: var(--color-surface, #fff); --fg: var(--color-foreground, #14161f); --mut: var(--color-muted-foreground, #4b5160); }
-.card[data-surface="tinted"] { --bg: color-mix(in srgb, var(--acc) 9%, var(--color-surface, #fff)); --fg: var(--color-foreground, #14161f); --mut: var(--color-muted-foreground, #4b5160); }
-.card[data-surface="inverse"] { --bg: var(--color-foreground, #14161f); --fg: var(--color-background, #fff); --mut: color-mix(in srgb, var(--color-background, #fff) 74%, transparent); }
+.card[data-surface="surface"] { --bg: var(--color-surface, #fff); --fg: var(--color-foreground, var(--color-text, #14161f)); --mut: var(--color-muted-foreground, var(--color-text-muted, #4b5160)); }
+.card[data-surface="tinted"] { --bg: color-mix(in srgb, var(--acc) 9%, var(--color-surface, #fff)); --fg: var(--color-foreground, var(--color-text, #14161f)); --mut: var(--color-muted-foreground, var(--color-text-muted, #4b5160)); }
+.card[data-surface="inverse"] { --bg: var(--color-foreground, var(--color-text, #14161f)); --fg: var(--color-background, #fff); --mut: color-mix(in srgb, var(--color-background, #fff) 74%, transparent); }
 .card[data-border="none"] { --bd: transparent; }
 .card[data-border="subtle"] { --bd: color-mix(in srgb, var(--fg) 14%, transparent); }
 .card[data-border="strong"] { --bd: color-mix(in srgb, var(--fg) 40%, transparent); }

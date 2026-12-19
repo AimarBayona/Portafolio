@@ -227,6 +227,9 @@ importers:
       '@portfolio/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@portfolio/onboarding':
+        specifier: workspace:*
+        version: link:../../packages/onboarding
     devDependencies:
       '@sveltejs/vite-plugin-svelte':
         specifier: ^7.3.0
@@ -270,6 +273,9 @@ importers:
       '@portfolio/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens
+      '@portfolio/onboarding':
+        specifier: workspace:*
+        version: link:../../packages/onboarding
       vue:
         specifier: ^3.5.42
         version: 3.5.44(typescript@6.0.3)

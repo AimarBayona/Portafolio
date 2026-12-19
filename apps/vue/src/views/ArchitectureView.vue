@@ -27,7 +27,7 @@ const CARDS = [
       <h1 class="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">Estructura y flujo de datos</h1>
     </header>
     <pre class="pf-code">{{ TREE }}</pre>
-    <div class="grid gap-4 md:grid-cols-3">
+    <div class="grid gap-4 md:grid-cols-3" data-tour="flow">
       <PCard v-for="[t, d] in CARDS" :key="t">
         <h2 class="font-semibold text-foreground">{{ t }}</h2>
         <p class="mt-2 text-sm text-muted-foreground">{{ d }}</p>
