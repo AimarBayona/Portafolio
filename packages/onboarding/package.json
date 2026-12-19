@@ -9,6 +9,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./kit": {
+      "types": "./src/kit.ts",
+      "default": "./src/kit.ts"
+    },
     "./dom": {
       "types": "./src/dom.ts",
       "default": "./src/dom.ts"
@@ -26,6 +30,9 @@
     "lint": "tsc --noEmit",
     "build": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "jsdom": "^30.0.0",
