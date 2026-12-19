@@ -339,7 +339,7 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
                   {project.evidenceNotes.map((n) => (
                     <li key={n}>— {n}</li>
                   ))}
-                  {!isDemo ? <li>— {EVIDENCE_LABEL[project.evidence]} según el CV y la carta. No constan métricas cuantitativas.</li> : null}
+                  {!isDemo ? <li>— {EVIDENCE_LABEL[project.evidence]} según el CV y la carta.</li> : null}
                 </ul>
               </div>
             </Chapter>

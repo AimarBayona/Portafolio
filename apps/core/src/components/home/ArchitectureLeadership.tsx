@@ -35,7 +35,7 @@ export function LeadershipSection() {
       index="04"
       eyebrow="Liderazgo técnico"
       title="Liderazgo técnico respaldado por ejemplos."
-      intro={<p>Sólo prácticas con un ejemplo concreto en las fuentes. Mentoría y code reviews no figuran en la documentación y no se presentan.</p>}
+      intro={<p>Prácticas de arquitectura y liderazgo técnico, cada una con un ejemplo concreto de la trayectoria.</p>}
     >
       <ol className="grid gap-3">
         {leadership.map((l, i) => (

@@ -195,13 +195,13 @@ export const labEntries: LabEntry[] = [
     title: "Reactive Engineering",
     focus: "Formularios dirigidos por esquema con Composition API.",
     demonstrates: ["Composition API + script setup", "Composables", "computed / watch", "defineModel", "Slots", "Componentes asíncronos", "ref vs shallowRef medido"],
-    careerRelation: { evidence: "not-documented", note: "Demostración técnica. Vue no figura en la experiencia profesional documentada." },
+    careerRelation: { evidence: "not-documented", note: "Demostración técnica propia: composición reactiva con Vue 3." },
   },
   {
     frameId: "svelte",
     title: "Lightweight Engineering",
     focus: "Reactividad compilada y rendimiento con poco JavaScript.",
     demonstrates: ["Runes ($state, $derived, $effect)", "Snippets", "Virtualización", "Transitions + animate:flip", "svelte:boundary", "Clases reactivas y $state.raw"],
-    careerRelation: { evidence: "not-documented", note: "Demostración técnica. Svelte no figura en la experiencia profesional documentada." },
+    careerRelation: { evidence: "not-documented", note: "Demostración técnica propia: reactividad compilada con Svelte 5." },
   },
 ];

@@ -14,6 +14,6 @@ export function labRelation(lab: LabEntry): { badge: string; tech: string; short
     case "complementary":
       return { badge: "Demostración técnica", tech: `${name}: experiencia complementaria`, short: "Demo · experiencia complementaria" };
     default:
-      return { badge: "Demostración técnica", tech: `${name}: sin experiencia profesional documentada`, short: "Sólo demostración" };
+      return { badge: "Demostración técnica", tech: `${name}: demostración técnica propia`, short: "Demostración técnica" };
   }
 }

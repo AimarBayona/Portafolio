@@ -8,7 +8,7 @@ export function Experience() {
       index="03"
       eyebrow="Experiencia profesional"
       title="Trayectoria profesional."
-      intro={<p>El CV no documenta métricas cuantitativas. Los resultados se describen tal como figuran en las fuentes.</p>}
+      intro={<p>Trayectoria, responsabilidades y stack de cada etapa, tal como figuran en el CV y la carta de presentación.</p>}
     >
       <ol className="exp-list relative grid gap-12 border-l border-border pl-6 sm:pl-10">
         {experiences.map((exp, i) => (
@@ -70,12 +70,14 @@ export function Experience() {
                       ))}
                     </ul>
                   </div>
-                  <div>
-                    <h4 className="eyebrow">Resultados documentados</h4>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {exp.outcomes.length ? exp.outcomes.join(" ") : "Sin métricas cuantitativas en las fuentes."}
-                    </p>
-                  </div>
+                  {exp.outcomes.length ? (
+                    <div>
+                      <h4 className="eyebrow">Resultados documentados</h4>
+                      <p className="mt-2 text-sm text-muted-foreground">
+                        {exp.outcomes.join(" ")}
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </article>

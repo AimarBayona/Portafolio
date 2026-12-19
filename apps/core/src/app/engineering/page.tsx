@@ -103,7 +103,7 @@ export default function EngineeringPage() {
             }}
           />
           <p className="mt-6 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Representa la relación conceptual entre las tecnologías y responsabilidades documentadas, no la topología de SURA ni de otro cliente. Lo que no consta en el CV aparece como arquitectura o práctica de referencia, nunca como experiencia.
+            Representa la relación conceptual entre las tecnologías y responsabilidades de la trayectoria. Las piezas de arquitectura de referencia se distinguen visualmente de la experiencia profesional.
           </p>
         </div>
       </section>

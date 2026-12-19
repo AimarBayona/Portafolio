@@ -435,7 +435,7 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
               <svg width="28" height="6" aria-hidden="true"><line x1="0" y1="3" x2="28" y2="3" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 5" /></svg>Secuencia de trabajo
             </li>
             <li className="flex items-center gap-2">
-              <svg width="18" height="12" aria-hidden="true"><rect x="1" y="1" width="16" height="10" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 2" /></svg>Borde discontinuo: arquitectura de referencia, no acreditada
+              <svg width="18" height="12" aria-hidden="true"><rect x="1" y="1" width="16" height="10" rx="3" fill="none" stroke="currentColor" strokeDasharray="3 2" /></svg>Borde discontinuo: arquitectura de referencia
             </li>
           </ul>
         </div>
@@ -621,7 +621,7 @@ export function FullStackExplorer({ domains, nodes, edges, journeys, evidenceLab
         </aside>
       </div>
       <p className="border-t border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        Mapa conceptual construido con las tecnologías y responsabilidades del CV. No representa la topología de ningún cliente; los escenarios usan datos ficticios. Las piezas con borde discontinuo completan la arquitectura de referencia y no se presentan como experiencia.
+        Mapa conceptual construido con las tecnologías y responsabilidades del CV; los escenarios usan datos ficticios. Las piezas con borde discontinuo completan la arquitectura de referencia.
       </p>
     </div>
   );
@@ -645,7 +645,7 @@ function EdgeInspector({
   // El respaldo de una conexión es el de su extremo más débil.
   const basis =
     from.evidence === "reference" || to.evidence === "reference"
-      ? `${evidenceLabels.reference}: al menos un extremo no consta en el CV.`
+      ? `${evidenceLabels.reference}: conecta con una pieza de referencia.`
       : from.evidence === "professional" && to.evidence === "professional"
         ? "Ambos extremos constan en el CV como experiencia profesional."
         : `Extremos: ${evidenceLabels[from.evidence].toLowerCase()} y ${evidenceLabels[to.evidence].toLowerCase()}.`;

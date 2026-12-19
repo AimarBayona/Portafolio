@@ -165,8 +165,8 @@ describe("mapa Full Stack", () => {
     for (const n of MAP_NODES.filter((x) => x.evidence === "professional")) for (const t of n.tech) expect(stack.has(t), `${n.id}: ${t}`).toBe(true);
   });
 
-  it("los nodos de referencia declaran que no constan en el CV", () => {
-    for (const n of MAP_NODES.filter((x) => x.evidence === "reference")) expect(n.basis, n.id).toMatch(/No consta en el CV/);
+  it("los nodos de referencia se declaran como arquitectura de referencia", () => {
+    for (const n of MAP_NODES.filter((x) => x.evidence === "reference")) expect(n.basis, n.id).toMatch(/referencia/i);
   });
 
   it("los proyectos enlazados existen", () => {

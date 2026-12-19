@@ -17,7 +17,7 @@ export function Projects() {
       index="02"
       eyebrow="Proyectos seleccionados"
       title="Problema, decisión y evidencia, proyecto por proyecto."
-      intro={<p>Lo que no consta en el CV se marca como no documentado. El ecosistema de este portafolio figura aparte, como proyecto demostrativo.</p>}
+      intro={<p>Problema, arquitectura y decisiones de cada proyecto. El ecosistema de este portafolio figura aparte, como proyecto demostrativo.</p>}
       aside={
         <ButtonLink href="/projects" variant="outline">
           Todos los proyectos <Arrow />

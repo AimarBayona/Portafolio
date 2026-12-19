@@ -118,7 +118,7 @@ export function SiteSidebar() {
 /** Descripción de cada zona del sitio para el panel contextual (la primera coincidencia gana). */
 const CONTEXT: { match: (p: string) => boolean; title: string; body: string; links: NavItem[] }[] = [
   { match: (p) => p === "/", title: "Portada", body: "Resumen: identidad, trayectoria, proyectos y acceso a los laboratorios. La profundidad está en las rutas propias.", links: [byHref("/projects"), byHref("/lab/react")] },
-  { match: (p) => p.startsWith("/projects"), title: "Proyectos", body: "Cada ficha separa lo documentado en el CV de lo que no consta. El ecosistema de este portafolio figura como proyecto demostrativo.", links: [byHref("/architecture"), byHref("/#experiencia")] },
+  { match: (p) => p.startsWith("/projects"), title: "Proyectos", body: "Cada ficha recoge problema, arquitectura, stack y decisiones. El ecosistema de este portafolio figura como proyecto demostrativo.", links: [byHref("/architecture"), byHref("/#experiencia")] },
   { match: (p) => p.startsWith("/lab/react"), title: "React", body: "Microfrontend React 19 cargado en un iframe. Cada demostración tiene vista previa, inspector e implementación real.", links: [byHref("/lab"), byHref("/lab/angular")] },
   { match: (p) => p.startsWith("/lab/angular"), title: "Angular", body: "Microfrontend Angular 22 (zoneless, standalone) con Bootstrap sobre los mismos tokens.", links: [byHref("/lab"), byHref("/lab/react")] },
   { match: (p) => p.startsWith("/lab/integration"), title: "Angular ↔ React", body: "Las dos aplicaciones editan el mismo registro a través del host: validación de contrato, revisiones, conflictos y enlace cortado.", links: [byHref("/lab/angular"), byHref("/lab/react")] },

@@ -15,7 +15,7 @@ export const MAP_EVIDENCE_LABEL: Record<MapEvidence, string> = {
   complementary: "Experiencia complementaria",
   skill: "Competencia declarada",
   demo: "Implementado en este portafolio",
-  reference: "Arquitectura de referencia (no acreditada)",
+  reference: "Arquitectura de referencia",
 };
 
 export type MapDomainId = "identity" | "apps" | "platform" | "api" | "services" | "integration" | "data" | "quality" | "delivery" | "observability";
@@ -67,7 +67,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Identidad verificada y tokens de corta duración para el backend (BFF) que gestiona la sesión.",
     testing: "Flujos de login, renovación y revocación; acceso denegado con token expirado.",
     risks: "Compartir tokens entre frontends o guardarlos en almacenamiento accesible desde JavaScript.",
-    basis: "No consta en el CV. Pieza de referencia: sin ella el recorrido no empieza.",
+    basis: "Arquitectura de referencia: sin esta pieza el recorrido no empieza.",
   },
   {
     id: "session",
@@ -80,7 +80,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Sesión validada en cada petición; cierre global.",
     testing: "Expiración por inactividad, cierre global y reintento tras revocar.",
     risks: "Tratar la expiración como un temporizador del cliente.",
-    basis: "No consta en el CV. Arquitectura de referencia.",
+    basis: "Arquitectura de referencia.",
   },
   {
     id: "permissions",
@@ -211,7 +211,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Peticiones filtradas y trazables (Correlation ID).",
     testing: "Peticiones malformadas, orígenes no permitidos, exceso de peticiones.",
     risks: "Un único punto de fallo sin alta disponibilidad.",
-    basis: "No consta en el CV. En este portafolio sí hay CSP, frame-ancestors y validación de origin en postMessage.",
+    basis: "Arquitectura de referencia. Este portafolio aplica CSP, frame-ancestors y validación de origin en postMessage.",
   },
 
   // ── Servicios backend ──
@@ -284,7 +284,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Cola de mensajes fallidos con su motivo.",
     testing: "Consumidor que falla siempre; reprocesamiento tras la corrección.",
     risks: "Una DLQ que nadie vigila.",
-    basis: "No consta en el CV. Patrón de referencia para el escenario de fallo.",
+    basis: "Arquitectura de referencia: patrón para el escenario de fallo.",
   },
 
   // ── Datos ──
@@ -410,7 +410,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Builds y artefactos para cada entorno.",
     testing: "Validación del pipeline por rama.",
     risks: "Secretos en variables sin proteger.",
-    basis: "CV: Azure DevOps en el stack de SURA México. El detalle de los pipelines no consta.",
+    basis: "CV: Azure DevOps en el stack de SURA México.",
   },
   {
     id: "ci",
@@ -466,7 +466,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Una traza consultable por operación.",
     testing: "Que el ID se propaga de la petición al mensaje.",
     risks: "Datos personales en los logs.",
-    basis: "No consta en el CV. Arquitectura de referencia.",
+    basis: "Arquitectura de referencia.",
   },
   {
     id: "tracing",
@@ -479,7 +479,7 @@ export const MAP_NODES: MapNode[] = [
     produces: "Paneles y alertas.",
     testing: "Alerta disparada por un error inyectado.",
     risks: "Métricas sin dueño ni umbrales.",
-    basis: "No consta en el CV. Arquitectura de referencia.",
+    basis: "Arquitectura de referencia.",
   },
 ];
 
@@ -791,7 +791,7 @@ export const JOURNEYS: Journey[] = [
     steps: [
       {
         title: "Inicio de sesión centralizado",
-        detail: "El proveedor de identidad autentica una vez; la sesión vive en el servidor. Pieza de referencia: no consta en el CV.",
+        detail: "El proveedor de identidad autentica una vez; la sesión vive en el servidor. Arquitectura de referencia.",
         nodes: ["idp", "session"],
         edges: ["idp>session"],
       },
@@ -895,7 +895,7 @@ export const JOURNEYS: Journey[] = [
       },
       {
         title: "A la cola de fallidos",
-        detail: "Superado el límite de entregas, el mensaje pasa a la DLQ con su motivo. Patrón de referencia: no consta en el CV.",
+        detail: "Superado el límite de entregas, el mensaje pasa a la DLQ con su motivo. Patrón de arquitectura de referencia.",
         nodes: ["servicebus", "dlq"],
         edges: ["servicebus>dlq"],
         sample: { label: "Mensaje en DLQ (ficticio)", code: '{\n  "messageId": "msg-0192",\n  "deliveryCount": 10,\n  "deadLetterReason": "ReferenciaInexistente",\n  "correlationId": "demo-7f3a"\n}' },
@@ -927,7 +927,7 @@ export const JOURNEYS: Journey[] = [
     id: "access",
     label: "Sesión y acceso",
     summary:
-      "Inicio de sesión único, permisos, una segunda aplicación sin volver a autenticarse, expiración y cierre global. Arquitectura de referencia: el SSO y la gestión de sesiones no constan en el CV; los módulos de usuarios y permisos, sí.",
+      "Inicio de sesión único, permisos, una segunda aplicación sin volver a autenticarse, expiración y cierre global. El SSO y la gestión de sesiones son arquitectura de referencia; los módulos de usuarios y permisos proceden de la trayectoria.",
     steps: [
       {
         title: "Acceso sin sesión",
