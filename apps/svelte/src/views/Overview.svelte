@@ -43,7 +43,7 @@
   <Card>
     <p class="pf-eyebrow">Nota de integridad</p>
     <p class="mt-2 text-sm text-foreground">
-      Svelte no figura como tecnología de la trayectoria profesional documentada en el CV. Este laboratorio es una demostración técnica propia y
+      Este laboratorio es una demostración técnica propia y
       se presenta como tal.
     </p>
   </Card>
