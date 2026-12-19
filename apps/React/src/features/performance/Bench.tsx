@@ -314,7 +314,7 @@ export function Bench() {
 
   const inspector = (
     <>
-      <Panel title="Resultados · medido en este navegador">
+      <Panel title="Resultados · medido en este navegador" tour="bench-results">
         {results.length === 0 ? (
           <p className="text-xs text-muted-foreground">Ejecuta la misma interacción con distintas configuraciones y compara aquí.</p>
         ) : (

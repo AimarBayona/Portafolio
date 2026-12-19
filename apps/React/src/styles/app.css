@@ -3,66 +3,484 @@
 @source "../**/*.{tsx,ts,jsx,js}";
 @source "../../index.html";
 
-/* Identidad del frame: sólo cambia la marca; el resto del sistema es compartido. */
+/*
+ * React Lab · Component Engineering Studio.
+ * Identidad: un entorno de trabajo de ingeniería (explorador, barra de comandos, paneles de
+ * inspección) sobre los tokens compartidos del portafolio. Todo color, radio, sombra, espacio y
+ * duración sale de los tokens: tema, paleta, densidad, radios, sombras, movimiento y contraste
+ * del panel de configuración se aplican sin reglas propias por variante.
+ */
 :root {
   --color-brand: var(--brand-react);
   --color-brand-ink: var(--brand-react-ink);
+  --lab-brand-soft: color-mix(in srgb, var(--color-brand) 14%, transparent);
+  --lab-grid: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  --lab-topbar: 3.5rem;
+  --lab-gap: calc(1rem * var(--density-scale, 1));
+  --lab-pad: calc(1.25rem * var(--density-scale, 1));
 }
 
-/* Encabezado de página: recibe el foco al navegar (lo anuncia el lector de pantalla) sin marco visible. */
-[data-page-title]:focus {
-  outline: none;
-}
-
-/* Diálogos del shell (búsqueda y mapa en móvil): <dialog> nativo con fondo atenuado. */
-.lab-dialog::backdrop,
-.lab-drawer::backdrop {
-  background: color-mix(in srgb, var(--color-foreground) 35%, transparent);
-  backdrop-filter: blur(2px);
-}
-
-.lab-drawer {
-  inset: 0 auto 0 0;
-}
-
-.lab-drawer[open] {
-  display: flex;
-  flex-direction: column;
-  animation: lab-drawer-in var(--motion-base, 200ms) var(--motion-ease-out, ease-out);
-}
-
-.lab-dialog[open] {
-  animation: lab-dialog-in var(--motion-fast, 150ms) var(--motion-ease-out, ease-out);
-}
-
-@keyframes lab-drawer-in {
-  from {
-    transform: translateX(-12px);
-    opacity: 0;
+/* Componentes del shell en la capa «components»: las utilidades de Tailwind (md:hidden, sr-only…) siguen ganando. */
+@layer components {
+  /* ───────────── Superficies: «Paneles y tarjetas» (configuración) ───────────── */
+  .lab-card,
+  .lab-panel {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    transition:
+      border-color var(--motion-fast, 120ms) var(--motion-ease, ease),
+      box-shadow var(--motion-fast, 120ms) var(--motion-ease, ease),
+      transform var(--motion-fast, 120ms) var(--motion-ease, ease);
   }
-}
-
-@keyframes lab-dialog-in {
-  from {
-    transform: translateY(-6px) scale(0.99);
-    opacity: 0;
+  :root[data-lab-surface="elevated"] :is(.lab-card, .lab-panel) {
+    border-color: color-mix(in srgb, var(--color-border) 55%, transparent);
+    box-shadow: var(--shadow-sm);
   }
-}
+  :root[data-lab-surface="filled"] :is(.lab-card, .lab-panel) {
+    border-color: transparent;
+    background: var(--color-surface-2);
+  }
+  a.lab-card:hover,
+  .lab-card-link:hover {
+    border-color: var(--color-border-strong);
+  }
+  :root[data-lab-surface="elevated"] a.lab-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
 
-@media (prefers-reduced-motion: reduce) {
-  .lab-drawer[open],
+  /* ───────────── Controles ───────────── */
+  .lab-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color var(--motion-fast, 120ms),
+      border-color var(--motion-fast, 120ms),
+      transform var(--motion-fast, 120ms);
+  }
+  .lab-btn:hover:not(:disabled) {
+    background: var(--color-surface-2);
+  }
+  .lab-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .lab-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .lab-btn-primary {
+    background: var(--color-foreground);
+    border-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+  .lab-btn-primary:hover:not(:disabled) {
+    background: color-mix(
+      in srgb,
+      var(--color-foreground) 86%,
+      var(--color-brand)
+    );
+  }
+  .lab-btn:focus-visible,
+  .lab-tool:focus-visible,
+  .lab-link:focus-visible,
+  .lab-segmented input:focus-visible + span,
+  .lab-swatch:has(input:focus-visible) {
+    outline: 2px solid var(--color-ring, var(--color-brand));
+    outline-offset: 2px;
+  }
+
+  /* Herramientas de la barra superior: icono + texto opcional. */
+  .lab-tool {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    min-width: 2.5rem;
+    justify-content: center;
+    padding: 0 0.6rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-muted-foreground);
+    font-size: 0.8125rem;
+    transition:
+      background-color var(--motion-fast, 120ms),
+      color var(--motion-fast, 120ms);
+  }
+  .lab-tool:hover,
+  .lab-tool[aria-expanded="true"] {
+    background: var(--color-surface-2);
+    color: var(--color-foreground);
+  }
+
+  /* Barra de comandos (abre la búsqueda): parece un campo, se comporta como botón. */
+  .lab-command {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.5rem 0 0.75rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-muted-foreground);
+    font-size: 0.8125rem;
+    transition: border-color var(--motion-fast, 120ms);
+  }
+  .lab-command:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-foreground);
+  }
+  .lab-command:focus-visible {
+    outline: 2px solid var(--color-ring, var(--color-brand));
+    outline-offset: 2px;
+  }
+
+  .lab-kbd {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--color-border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-muted-foreground);
+    background: var(--color-background);
+  }
+
+  .lab-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--color-border);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+  }
+  .lab-chip-brand {
+    border-color: color-mix(in srgb, var(--color-brand) 50%, transparent);
+    background: var(--lab-brand-soft);
+    color: var(--color-foreground);
+  }
+
+  .lab-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-subtle-foreground);
+  }
+
+  .lab-link {
+    color: var(--color-muted-foreground);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    border-radius: 2px;
+  }
+  .lab-link:hover {
+    color: var(--color-foreground);
+  }
+
+  .lab-input {
+    min-height: 2.5rem;
+    width: 100%;
+    padding: 0 0.6rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-size: 0.8125rem;
+  }
+
+  /* Control segmentado accesible (radios nativos: flechas, Tab, lectores de pantalla). */
+  .lab-segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.2rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .lab-segmented label {
+    flex: 1 1 auto;
+    display: flex;
+    position: relative;
+  }
+  .lab-segmented input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .lab-segmented span {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 2.25rem;
+    padding: 0 0.6rem;
+    border-radius: calc(var(--radius-sm) * 0.8);
+    font-size: 0.8125rem;
+    color: var(--color-muted-foreground);
+    white-space: nowrap;
+  }
+  .lab-segmented input:checked + span {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .lab-segmented input:hover:not(:checked) + span {
+    color: var(--color-foreground);
+  }
+
+  .lab-swatch {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.35rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    color: var(--color-muted-foreground);
+  }
+  .lab-swatch:hover {
+    background: var(--color-surface-2);
+  }
+  .lab-swatch.is-on {
+    border-color: var(--color-foreground);
+    color: var(--color-foreground);
+  }
+
+  /* ───────────── Shell ───────────── */
+  .lab-header {
+    background: color-mix(in srgb, var(--color-background) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+  }
+  .lab-topbar {
+    height: var(--lab-topbar);
+  }
+  .lab-mark {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: calc(var(--radius-sm) + 2px);
+    background: var(--color-foreground);
+    color: var(--color-brand);
+  }
+
+  .lab-sidebar {
+    background: color-mix(
+      in srgb,
+      var(--color-surface-2) 55%,
+      var(--color-background)
+    );
+  }
+
+  /* Lienzo de trabajo: rejilla técnica muy tenue detrás del contenido (sólo decoración). */
+  .lab-canvas {
+    background-image:
+      linear-gradient(var(--lab-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--lab-grid) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: -1px -1px;
+  }
+  :root[data-contrast="high"] .lab-canvas {
+    background-image: none;
+  }
+
+  /* Avisos no bloqueantes (invitación, pausa): esquina inferior, encima del contenido. */
+  .lab-toast {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 60;
+    display: flex;
+    gap: 0.75rem;
+    width: min(24rem, calc(100vw - 2rem));
+    padding: 0.9rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    animation: lab-rise var(--motion-base, 200ms)
+      var(--motion-ease-out, ease-out);
+  }
+  /* Dentro del portafolio: arriba, visible en cuanto el laboratorio entra en pantalla. */
+  .lab-toast-top {
+    top: calc(var(--lab-topbar) + 0.75rem);
+    bottom: auto;
+  }
+  @keyframes lab-rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-distance, 8px));
+    }
+  }
+
+  /* Resaltado del área actual en el mapa. */
+  .lab-nav-item[aria-current="page"],
+  .lab-nav-item[aria-current="location"] {
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    box-shadow: inset 2px 0 0 var(--color-brand);
+  }
+
+  /* Banda de nota por tipo de área (medido, simulado, requiere el portafolio). */
+  .lab-note {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--color-border-strong);
+    font-size: 0.8125rem;
+    color: var(--color-muted-foreground);
+  }
+
+  /* Diagrama de anatomía de una demo (portada). */
+  .lab-anatomy {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: auto auto auto;
+    gap: 0.5rem;
+  }
+  .lab-anatomy > * {
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    padding: 0.6rem 0.7rem;
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+  }
+  .lab-anatomy .n {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-brand-ink);
+  }
+
+  /* ───────────── Diálogos ───────────── */
+  .lab-dialog::backdrop,
+  .lab-drawer::backdrop,
+  .lab-sheet::backdrop {
+    background: color-mix(in srgb, var(--color-foreground) 35%, transparent);
+    backdrop-filter: blur(2px);
+  }
+
+  .lab-drawer {
+    inset: 0 auto 0 0;
+  }
+  .lab-drawer[open] {
+    display: flex;
+    flex-direction: column;
+    animation: lab-drawer-in var(--motion-base, 200ms)
+      var(--motion-ease-out, ease-out);
+  }
   .lab-dialog[open] {
-    animation: none;
+    animation: lab-dialog-in var(--motion-fast, 150ms)
+      var(--motion-ease-out, ease-out);
+  }
+
+  .lab-sheet {
+    max-width: none;
+    max-height: none;
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+  }
+  .lab-sheet[open] {
+    display: block;
+  }
+  .lab-sheet[data-side="right"] {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    width: min(30rem, 100vw);
+    border-radius: 0;
+    animation: lab-sheet-in var(--motion-base, 200ms)
+      var(--motion-ease-out, ease-out);
+  }
+  .lab-sheet[data-side="center"] {
+    margin: auto;
+    width: min(44rem, calc(100vw - 1.5rem));
+    max-height: min(46rem, calc(100dvh - 1.5rem));
+    height: fit-content;
+    border-radius: var(--radius-lg);
+    animation: lab-dialog-in var(--motion-fast, 150ms)
+      var(--motion-ease-out, ease-out);
+  }
+  .lab-sheet[data-side="center"] > div {
+    max-height: min(46rem, calc(100dvh - 1.5rem));
+  }
+  .lab-sheet[data-side="full"] {
+    margin: auto;
+    width: min(84rem, calc(100vw - 1.5rem));
+    height: calc(100dvh - 1.5rem);
+    border-radius: var(--radius-lg);
+    animation: lab-dialog-in var(--motion-fast, 150ms)
+      var(--motion-ease-out, ease-out);
+  }
+
+  @keyframes lab-drawer-in {
+    from {
+      transform: translateX(-12px);
+      opacity: 0;
+    }
+  }
+  @keyframes lab-sheet-in {
+    from {
+      transform: translateX(16px);
+      opacity: 0;
+    }
+  }
+  @keyframes lab-dialog-in {
+    from {
+      transform: translateY(-6px) scale(0.99);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lab-drawer[open],
+    .lab-dialog[open],
+    .lab-sheet[open],
+    .lab-toast {
+      animation: none;
+    }
+  }
+
+  /* Resaltado de commit para los contadores de render (useRenderCount + data-flash). */
+  .lab-flash {
+    animation: lab-flash 700ms var(--motion-ease-out, ease-out);
+  }
+
+  @keyframes lab-flash {
+    from {
+      background-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
+    }
   }
 }
 
-/* Resaltado de commit para los contadores de render (useRenderCount + data-flash). */
-.lab-flash {
-  animation: lab-flash 700ms var(--motion-ease-out, ease-out);
-}
-
-@keyframes lab-flash {
-  from {
-    background-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
-  }
+/* Encabezado de página: recibe el foco al navegar (lo anuncia el lector de pantalla) sin marco visible.
+   Fuera de capa para imponerse al estilo global de foco. */
+h1[data-page-title]:focus,
+h1[data-page-title]:focus-visible {
+  outline: none;
 }

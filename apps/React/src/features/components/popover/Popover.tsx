@@ -75,7 +75,8 @@ function Root({
   );
 }
 
-function Trigger({ children, ref }: { children: ReactNode; ref?: Ref<HTMLButtonElement> }) {
+/** `className` sustituye el estilo por defecto (el shell del laboratorio lo usa como herramienta). */
+function Trigger({ children, ref, className }: { children: ReactNode; ref?: Ref<HTMLButtonElement>; className?: string }) {
   const ctx = usePopover("Trigger");
   return (
     <button
@@ -85,7 +86,7 @@ function Trigger({ children, ref }: { children: ReactNode; ref?: Ref<HTMLButtonE
       aria-expanded={ctx.open}
       aria-controls={ctx.open ? ctx.contentId : undefined}
       onClick={() => ctx.setOpen(!ctx.open, "trigger")}
-      className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border-strong px-4 text-sm text-foreground hover:bg-surface-2"
+      className={className ?? "inline-flex min-h-10 items-center gap-2 rounded-full border border-border-strong px-4 text-sm text-foreground hover:bg-surface-2"}
     >
       {children}
       <span aria-hidden="true" className="text-xs">{ctx.open ? "▲" : "▼"}</span>

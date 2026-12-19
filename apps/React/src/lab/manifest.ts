@@ -25,6 +25,8 @@ export type Area = {
   demos: readonly Demo[];
   /** Áreas relacionadas que se proponen al terminar. */
   related: readonly string[];
+  /** Qué tipo de datos muestra el área (medido, simulado, requiere el portafolio). */
+  note?: { kind: "measured" | "simulated" | "host"; text: string };
 };
 
 export type AreaGroup = { label: string; areas: readonly Area[] };
@@ -88,6 +90,7 @@ export const GROUPS: readonly AreaGroup[] = [
         intro:
           "Validador de esquemas escrito para este laboratorio, con inferencia de tipos, campos dependientes, validación asíncrona con cancelación y errores anunciados a tecnologías de asistencia.",
         related: ["components", "resilience"],
+        note: { kind: "simulated", text: "La comprobación del correo usa una red simulada (600 ms): no se envía nada." },
         demos: [
           {
             id: "signup",
@@ -127,6 +130,7 @@ export const GROUPS: readonly AreaGroup[] = [
         icon: "exchange",
         intro: "React y Angular editan el mismo registro a través del host, con control de revisión y validación en ambos lados.",
         related: ["state", "architecture"],
+        note: { kind: "host", text: "Necesita el portafolio: el registro vive en el host y Angular lo edita desde su propio laboratorio." },
         demos: [
           {
             id: "shared-record",
@@ -150,6 +154,7 @@ export const GROUPS: readonly AreaGroup[] = [
         intro:
           "Todas las cifras se calculan en tu navegador al pulsar los controles, con <Profiler> y performance.now(). Dependen del dispositivo, de la carga del sistema y del tipo de build.",
         related: ["state", "resilience"],
+        note: { kind: "measured", text: "Cifras medidas en este navegador al pulsar los controles; varían con el dispositivo y el build." },
         demos: [
           {
             id: "bench",
@@ -181,6 +186,7 @@ export const GROUPS: readonly AreaGroup[] = [
         icon: "shield",
         intro: "Error Boundaries, Suspense y estados de carga, vacío y error explícitos. Los errores capturados se envían al host como FRAME_ERROR no fatal.",
         related: ["performance", "forms"],
+        note: { kind: "simulated", text: "Los fallos se provocan a propósito sobre un servicio simulado; la recuperación es real." },
         demos: [
           {
             id: "isolation",

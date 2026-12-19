@@ -182,7 +182,7 @@ export function TabsPlayground() {
 
   const inspector = (
     <>
-      <Panel title="Props">
+      <Panel tour="demo-props" title="Props">
         <JsonView label="Props actuales de Tabs.Root" value={{ "Tabs.Root": rootProps, "Tabs.Trigger[]": items.map((t, i) => ({ value: t.value, disabled: i === 1 && disableSecond })) }} />
       </Panel>
       <Panel

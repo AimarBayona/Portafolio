@@ -44,7 +44,7 @@ describe("motor", () => {
     engine.next();
     engine.next();
     expect(engine.getState().active).toBeNull();
-    expect(store.read()).toEqual({ v: 1, completed: ["t"], dismissed: true });
+    expect(store.read()).toEqual({ v: 2, completed: ["t"], dismissed: true, paused: {} });
   });
 
   it("omite pasos que no aplican al viewport", () => {
@@ -57,7 +57,7 @@ describe("motor", () => {
 
   it("saltar no marca como completado; progreso corrupto vuelve al inicio", () => {
     const engine = createOnboardingEngine([TOUR], memory({ v: 9, completed: "x" }), () => ({ viewportWidth: 1280 }));
-    expect(engine.getState()).toEqual({ active: null, completed: [], dismissed: false });
+    expect(engine.getState()).toEqual({ active: null, completed: [], dismissed: false, paused: {} });
     engine.start("t");
     engine.skip();
     expect(engine.getState().completed).toEqual([]);

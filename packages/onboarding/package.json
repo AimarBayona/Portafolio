@@ -8,6 +8,18 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./dom": {
+      "types": "./src/dom.ts",
+      "default": "./src/dom.ts"
+    },
+    "./renderer": {
+      "types": "./src/renderer.ts",
+      "default": "./src/renderer.ts"
+    },
+    "./editor": {
+      "types": "./src/editor.ts",
+      "default": "./src/editor.ts"
     }
   },
   "scripts": {
@@ -16,6 +28,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "jsdom": "^30.0.0",
     "typescript": "^5.8.2",
     "vitest": "^5.0.0"
   }

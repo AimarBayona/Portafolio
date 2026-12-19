@@ -21,9 +21,10 @@ const LAYERS: [string, string][] = [
 
 const TESTS: [string, string][] = [
   ["Unitarias (sin DOM)", "virtual-range.ts, cart.ts (reducer, selectores y validación del estado restaurado), retry.ts con temporizadores falsos, esquema de alta; manifiesto, router y búsqueda del laboratorio."],
-  ["Hooks y componentes", "useForm con validación remota (un solo paso para avanzar; sin red si hay errores síncronos); Popover (listeners estables, Escape y retorno del foco); shell (migas, mapa, búsqueda y ruta inexistente)."],
+  ["Hooks y componentes", "useForm con validación remota (un solo paso para avanzar; sin red si hay errores síncronos); Popover (listeners estables, Escape y retorno del foco); shell (migas, mapa, búsqueda y ruta inexistente); onboarding (invitación, pausa y continuación, navegación por pasos, centro de recorridos, pasos desactivados) y configuración (herencia, sobrescritura, alcance de sesión, datos corruptos)."],
+  ["Contenido de los recorridos", "Cada paso apunta a una ruta canónica existente y cada ancla (data-tour, id o aria-label) está en el código: src/lab/onboarding.test.tsx."],
   ["Contrato", "Mensajes con el host (ROUTE con ruta y migas, NAVIGATE con path): cubiertos por las pruebas de packages/contracts."],
-  ["E2E", "Navegación del laboratorio dentro del host y en su dominio, en escritorio y móvil: e2e/src/react-lab.mjs."],
+  ["E2E", "Navegación del laboratorio dentro del host y en su dominio, en escritorio y móvil (e2e/src/react-lab.mjs); recorridos, configuración y editor en escritorio, tableta y móvil, en su dominio y en el host (e2e/src/react-onboarding.mjs)."],
 ];
 
 export default function ArchitectureSection() {

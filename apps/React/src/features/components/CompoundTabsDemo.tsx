@@ -92,7 +92,7 @@ export function CompoundTabsDemo() {
           <Panel title="Estado actual">
             <p className="font-mono text-xs text-foreground">padre.env = “{env}”</p>
           </Panel>
-          <Panel title="Eventos">
+          <Panel tour="tabs-events" title="Eventos">
             <EventLog entries={log.entries} label="Eventos de ambas instancias" />
           </Panel>
         </>

@@ -41,6 +41,34 @@ async function audit(page, label) {
   }
 }
 
+/** React: estados que no son rutas (recorrido activo, centro de recorridos, configuración, editor). */
+async function auditReactOverlays(page, url, palette) {
+  const fresh = async () => {
+    await page.goto(`${url}/`, { waitUntil: "load" });
+    await page.waitForTimeout(800);
+    await page.evaluate((p) => (document.documentElement.dataset.palette = p), palette);
+  };
+  await fresh();
+  await page.getByTestId("tour-invite").getByRole("button", { name: /Empezar recorrido/ }).click();
+  await page.waitForTimeout(900);
+  await audit(page, "react · recorrido activo (paso 1)");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /Ayuda/ }).click();
+  await page.getByRole("button", { name: /Todos los recorridos/ }).click();
+  await page.waitForTimeout(500);
+  await audit(page, "react · centro de recorridos");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Configuración" }).click();
+  await page.waitForTimeout(500);
+  await audit(page, "react · configuración");
+  await page.getByRole("button", { name: /Abrir el editor/ }).click();
+  await page.locator("pf-tour-editor").waitFor();
+  await page.waitForTimeout(800);
+  await audit(page, "react · editor del onboarding");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => localStorage.clear());
+}
+
 const HOST_PATHS = [
   "/", "/projects", "/projects/integracion-cores", "/projects/portfolio-ecosystem",
   "/engineering", "/engineering/frontend", "/engineering/backend", "/engineering/data", "/engineering/oracle", "/engineering/mongodb",
@@ -58,6 +86,10 @@ for (const palette of PALETTES) for (const theme of ["light", "dark"]) {
   const page = await ctx.newPage();
   for (const path of process.env.SKIP_HOST ? [] : HOST_PATHS) {
     await page.goto(HOST + path, { waitUntil: "load" });
+    // Páginas con un microfrontend: se mide tras el handshake (sus mensajes entran animados en el inspector).
+    if (/^\/lab\/(react|angular|vue|svelte)$/.test(path)) {
+      await page.getByRole("status").filter({ hasText: "Conectado" }).first().waitFor({ timeout: 20_000 }).catch(() => {});
+    }
     await page.waitForTimeout(600);
     await audit(page, `host ${path}`);
   }
@@ -77,6 +109,7 @@ for (const palette of PALETTES) for (const theme of ["light", "dark"]) {
           await page.evaluate((p) => (document.documentElement.dataset.palette = p), palette);
           await audit(page, `${id} · ${route}`);
         }
+        if (id === "react") await auditReactOverlays(page, url, palette);
         continue;
       }
     }

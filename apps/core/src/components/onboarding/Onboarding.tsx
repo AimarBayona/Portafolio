@@ -21,7 +21,7 @@ function getEngine(): OnboardingEngine {
   return engine;
 }
 
-const SERVER_STATE: OnboardingState = { active: null, completed: [], dismissed: true };
+const SERVER_STATE: OnboardingState = { active: null, completed: [], dismissed: true, paused: {} };
 const subscribe = (l: () => void) => getEngine().subscribe(l);
 const getState = () => getEngine().getState();
 const getServerState = () => SERVER_STATE;

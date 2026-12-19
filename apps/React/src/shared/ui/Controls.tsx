@@ -86,9 +86,10 @@ export function Segmented<T extends string>({
 }
 
 /** Bloque etiquetado (eyebrow + contenido) para paneles del inspector. */
-export function Panel({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
+/** `tour`: ancla estable para los recorridos guiados (data-tour). */
+export function Panel({ title, children, actions, tour }: { title: string; children: ReactNode; actions?: ReactNode; tour?: string }) {
   return (
-    <section className="min-w-0 rounded-md border border-border bg-surface p-3">
+    <section data-tour={tour} className="lab-panel min-w-0 rounded-md border border-border bg-surface p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h4 className="pf-eyebrow">{title}</h4>
         {actions}
@@ -110,7 +111,7 @@ export function JsonView({ value, label }: { value: unknown; label: string }) {
 /** Contador de renders: recibe el ref devuelto por useRenderCount del componente medido. */
 export function RenderBadge({ counterRef, label = "renders" }: { counterRef: Ref<HTMLSpanElement>; label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground">
+    <span data-tour="render-badge" className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 font-mono text-[0.6875rem] text-muted-foreground">
       {label}
       <span ref={counterRef} data-flash="" className="min-w-5 rounded-sm px-1 text-center text-foreground">
         0

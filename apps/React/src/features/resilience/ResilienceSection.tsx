@@ -101,7 +101,7 @@ export function ResilienceLab() {
       preview={preview}
       inspector={
         <>
-          <Panel title="Resumen">
+          <Panel tour="resilience-summary" title="Resumen">
             <p className="text-xs text-foreground">
               Eventos: <span className="font-mono">{log.entries.length}</span> · errores registrados: <span className="font-mono">{errors}</span>
             </p>

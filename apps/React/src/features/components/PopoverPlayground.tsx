@@ -97,7 +97,7 @@ export function PopoverPlayground() {
 
   const inspector = (
     <>
-      <Panel title="Props">
+      <Panel tour="demo-props" title="Props">
         <JsonView
           label="Props actuales de Popover.Root"
           value={{ ...(controlled ? { open } : { defaultOpen: false }), portal, align, closeOnEscape, closeOnOutside, onOpenChange: "ƒ (open, { reason })" }}

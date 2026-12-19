@@ -111,7 +111,8 @@ console.log("\n# Enlace compartible y apertura desde el laboratorio");
   ok(await page.getByText("Móvil · 390px · 90%").isVisible(), "el enlace aplica dispositivo y zoom");
   ok(!page.url().includes("xp="), "el parámetro se retira de la URL tras aplicarlo");
   await page.goto(`${HOST}/workspace?xp=AAAA`);
-  ok(await page.getByRole("alert").filter({ hasText: "no contiene una configuración válida" }).isVisible(), "un enlace inválido se ignora con aviso");
+  // El aviso se muestra tras hidratar la página: se espera (antes se comprobaba en el instante de la carga).
+  ok(await attempt(() => page.getByRole("alert").filter({ hasText: "no contiene una configuración válida" }).waitFor({ timeout: 5_000 })), "un enlace inválido se ignora con aviso");
 
   await page.goto(`${HOST}/lab/react`);
   await page.getByRole("link", { name: /Abrir en Workspace/ }).click();

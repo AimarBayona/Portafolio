@@ -67,7 +67,7 @@ export function LazyProbe() {
         </div>
       }
       inspector={
-        <Panel title="Medido en este navegador">
+        <Panel tour="lazy-measure" title="Medido en este navegador">
           {attempts.length === 0 ? (
             <p className="text-xs text-muted-foreground">Monta el panel para medir.</p>
           ) : (

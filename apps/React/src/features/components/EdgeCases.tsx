@@ -94,7 +94,7 @@ export function EdgeCases() {
       summary="Un subcomponente fuera de su Root falla en render con un mensaje que indica cómo corregirlo, en lugar de comportarse de forma silenciosa. El estado vacío (0 pestañas) está en el playground de Tabs."
       preview={preview}
       inspector={
-        <Panel title="Errores capturados">
+        <Panel tour="edge-errors" title="Errores capturados">
           <EventLog entries={log.entries} label="Errores capturados" empty="Ningún error capturado." />
           <p className="mt-2 text-xs text-muted-foreground">Cada error se envía al host como FRAME_ERROR no fatal.</p>
         </Panel>

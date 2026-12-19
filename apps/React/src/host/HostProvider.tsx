@@ -2,6 +2,7 @@ import { connectToHost, isFramePath, parseOriginList, type HostConnection, type 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { HOME_SECTION, SECTIONS } from "../lab/manifest";
 import { navigate } from "../lab/router";
+import { labSettings } from "../lab/settings/store";
 import { HostContext, type HostContextValue } from "./context";
 
 const embedded = typeof window !== "undefined" && window.parent !== window;
@@ -34,6 +35,9 @@ export function HostProvider({ children }: { children: ReactNode }) {
         const target = path ?? section;
         if (isFramePath(target)) navigate(target === HOME_SECTION ? "" : target);
       },
+      // El host (o el sistema, fuera del portafolio) define lo heredado; la sobrescritura de
+      // React se vuelve a aplicar encima en cada THEME.
+      onTheme: (theme, palette, custom, appearance) => labSettings.setInherited(theme, palette, custom, appearance, embedded),
       onConnectionChange: setConnected,
       onRecord: setRecord,
     });

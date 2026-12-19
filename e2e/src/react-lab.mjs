@@ -22,6 +22,13 @@ const attempt = async (fn) => {
 
 async function newPage(viewport) {
   const ctx = await browser.newContext({ viewport });
+  // Visitante que ya respondió «Ahora no» a la invitación del recorrido (el onboarding tiene su
+  // propio E2E: react-onboarding.mjs). Sólo en el origen del laboratorio.
+  await ctx.addInitScript((origin) => {
+    if (location.origin === origin && !localStorage.getItem("portfolio-onboarding:react")) {
+      localStorage.setItem("portfolio-onboarding:react", JSON.stringify({ v: 2, completed: [], dismissed: true, paused: {} }));
+    }
+  }, new URL(REACT).origin);
   const page = await ctx.newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -108,6 +115,32 @@ for (const [label, viewport] of [
 
   ok(!(await overflowX(page)), "sin desbordamiento horizontal en el host");
   ok(errors.length === 0, `sin errores de consola${errors.length ? `: ${errors.slice(0, 3).join(" | ")}` : ""}`);
+  await ctx.close();
+}
+
+console.log("\n# Menú «Laboratorios» del host");
+{
+  const { ctx, page, errors } = await newPage({ width: 1440, height: 900 });
+  await page.goto(`${HOST}/`);
+  const toggle = page.getByRole("navigation", { name: "Principal" }).getByRole("button", { name: "Laboratorios" });
+  ok(await attempt(() => toggle.waitFor({ timeout: 15_000 })), "la cabecera agrupa los laboratorios en «Laboratorios»");
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  ok((await toggle.getAttribute("aria-expanded")) === "true", "Enter lo abre (aria-expanded)");
+  const panel = page.locator(`[id="${await toggle.getAttribute("aria-controls")}"]`);
+  const links = panel.getByRole("link");
+  const texts = await links.allInnerTexts();
+  for (const [name, tagline] of [["React", "componentes"], ["Angular", "empresarial"], ["Vue", "reactiva"], ["Svelte", "ligeras"]]) {
+    ok(texts.some((t) => t.includes(name) && t.toLowerCase().includes(tagline)), `incluye ${name} con su descripción`);
+  }
+  ok(texts.some((t) => t.includes("Los cuatro laboratorios")), "enlaza a la vista general de los laboratorios");
+  await page.keyboard.press("Escape");
+  ok((await toggle.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.textContent?.includes("Laboratorios"))), "Escape cierra y devuelve el foco");
+  await toggle.click();
+  await links.filter({ hasText: "Vue" }).click();
+  ok(await attempt(() => page.waitForURL(/\/lab\/vue/, { timeout: 15_000 })), "lleva al laboratorio elegido");
+  ok((await toggle.getAttribute("aria-expanded")) === "false", "se cierra al navegar");
+  ok(errors.length === 0, `sin errores de consola${errors.length ? ` (${errors.slice(0, 2).join(" | ")})` : ""}`);
   await ctx.close();
 }
 

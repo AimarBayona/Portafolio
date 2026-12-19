@@ -4,6 +4,8 @@ type Node = { name: string; children: Map<string, Node>; path?: string };
 export const NOTES: Record<string, string> = {
   "App.tsx": "shell: barra superior, mapa, búsqueda y vista de la ruta",
   lab: "navegación: manifiesto, router por hash, búsqueda y vistas",
+  "lab/onboarding": "recorridos: motor de @portfolio/onboarding, capa del recorrido, centro y editor",
+  "lab/settings": "configuración propia: heredado del host + sobrescritura de React",
   "main.tsx": "punto de entrada (StrictMode + HostProvider)",
   host: "adaptador del host (@portfolio/contracts)",
   shared: "código sin dominio, reutilizable por cualquier feature",

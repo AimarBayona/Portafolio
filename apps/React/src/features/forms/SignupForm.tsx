@@ -280,7 +280,7 @@ export function SignupForm() {
           <Panel title="errors">
             <JsonView label="Errores actuales" value={errors} />
           </Panel>
-          <Panel title="touched · dirty · async">
+          <Panel tour="form-state" title="touched · dirty · async">
             <JsonView label="Metadatos del formulario" value={{ step: step + 1, mode, touched: Object.keys(form.touched), dirty: form.dirty, async: form.asyncStatus }} />
           </Panel>
         </>

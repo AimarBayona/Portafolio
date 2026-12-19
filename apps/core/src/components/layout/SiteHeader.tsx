@@ -6,7 +6,9 @@ import { profile } from "@portfolio/content";
 import { useEffect, useId, useRef, useState } from "react";
 import { CV_PDF, matchNav, NAV_ITEMS, NAV_SECONDARY, type NavItem } from "@/config/site";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
+import { FRAME_META } from "@portfolio/contracts";
 import { AvatarLightbox } from "./AvatarLightbox";
+import { LabsMenu, LAB_HREFS, LAB_IDS } from "./LabsMenu";
 
 /** Anclas de la portada que tienen entrada de navegación. */
 const SPY_IDS = [...NAV_ITEMS, ...NAV_SECONDARY].filter((i) => i.href.startsWith("/#")).map((i) => i.href.slice(2));
@@ -144,6 +146,14 @@ export function SiteHeader() {
         <nav aria-label="Principal" className="nav-desktop">
           <ul className="flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
+              // Los laboratorios se agrupan en un único desplegable, en la posición del primero.
+              if (LAB_HREFS.includes(item.href)) {
+                return item.href === NAV_ITEMS.find((i) => LAB_HREFS.includes(i.href))?.href ? (
+                  <li key="labs">
+                    <LabsMenu pathname={pathname} />
+                  </li>
+                ) : null;
+              }
               const active = isActive(item);
               const isAnchor = item.href.startsWith("/#");
               return (
@@ -228,15 +238,19 @@ export function SiteHeader() {
       <div id={menuId} ref={panelRef} hidden={!open} className="nav-panel border-t border-border bg-background">
         <nav aria-label="Principal (menú)" className="container-pf grid gap-6 py-4 md:grid-cols-2">
           {[
-            { title: "Principal", items: NAV_ITEMS },
+            { title: "Principal", items: NAV_ITEMS.filter((i) => !LAB_HREFS.includes(i.href)) },
+            {
+              title: "Laboratorios",
+              items: [...LAB_IDS.map((lab) => ({ href: `/lab/${lab}`, label: `${FRAME_META[lab].label} ${FRAME_META[lab].version}`, hint: FRAME_META[lab].tagline })), NAV_ITEMS.find((i) => i.href === "/lab")!],
+            },
             { title: "Más", items: NAV_SECONDARY },
-          ].map((group, g) => (
+          ].map((group, g, groups) => (
             <div key={group.title}>
               <p className="eyebrow px-3 pb-2">{group.title}</p>
               <ul className="grid gap-1">
                 {group.items.map((item, i) => {
                   const active = isActive(item);
-                  const n = g * NAV_ITEMS.length + i + 1;
+                  const n = groups.slice(0, g).reduce((sum, x) => sum + x.items.length, 0) + i + 1;
                   return (
                     <li key={item.href} className="pf-enter" style={{ animationDelay: `${n * 25}ms` }}>
                       <Link

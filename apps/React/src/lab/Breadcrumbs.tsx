@@ -6,7 +6,7 @@ import { hrefFor } from "./router";
 export function Breadcrumbs({ current, className = "" }: { current: Resolved; className?: string }) {
   const trail = trailOf(current);
   return (
-    <nav aria-label="Ubicación en el laboratorio" className={`min-w-0 text-sm ${className}`}>
+    <nav aria-label="Ubicación en el laboratorio" data-tour="crumbs" className={`min-w-0 text-sm ${className}`}>
       <ol className="flex min-w-0 items-center gap-1 text-muted-foreground">
         <li className="shrink-0">
           {trail.length ? (

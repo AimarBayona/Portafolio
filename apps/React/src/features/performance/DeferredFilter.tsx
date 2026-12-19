@@ -126,7 +126,7 @@ export function DeferredFilter() {
               <dd className="text-foreground">{String(stale)}</dd>
             </dl>
           </Panel>
-          <Panel title="Commits de la lista · medido (Profiler)">
+          <Panel title="Commits de la lista · medido (Profiler)" tour="profiler-commits">
             {commits.length === 0 ? (
               <p className="text-xs text-muted-foreground">Escribe en el filtro.</p>
             ) : (

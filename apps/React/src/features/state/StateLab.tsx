@@ -143,7 +143,7 @@ function StoreInspector({ contextState }: { contextState: unknown }) {
   const [stored, setStored] = useState<string | null>(null);
   return (
     <>
-      <Panel title="Store externo (getSnapshot)">
+      <Panel tour="store-snapshot" title="Store externo (getSnapshot)">
         <JsonView label="Estado del store externo" value={state} />
       </Panel>
       <Panel title="Context (useReducer)">
